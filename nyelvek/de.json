@@ -1375,5 +1375,11 @@
     "stats_pictures": "Hochgeladene Bilder",
     "stats_games": "Goats-Game-Spiele",
     "stats_footnote": "Aktiv ist, wer im Zeitraum abgestimmt, eine Schuld, einen Ausgleich oder einen Kalendertermin erfasst oder ein Bild hochgeladen hat.",
-    "err_stats_load": "Die Statistik konnte nicht geladen werden. Wurde das SQL für admin_statisztika ausgeführt?"
+    "err_stats_load": "Die Statistik konnte nicht geladen werden. Wurde das SQL für admin_statisztika ausgeführt?",
+    "standings": "Stand",
+    "standings_hint": "Tippe auf einen Namen für die Punkte pro Spiel",
+    "matches": "Partien",
+    "filter_by_game": "Nach Spiel filtern",
+    "match_count": "Partien: {n}",
+    "no_matches_yet": "Noch keine Partien gespielt."
 }

@@ -1,9 +1,10 @@
-// GoatsGame – megjelenítés: a tábla (nevek, meccsoszlopok, összpontok), a játéklista és az új játék ablaka.
+// GoatsGame – megjelenítés: az Állás (rangsor), a Meccsek kártyái, a játéklista és az új játék ablaka.
 // Minden az állapotból épül újra, így az összpont sosem csúszik el. Az adatbázist nem ismeri; a gombok a
 // vezérlőtől kapott callbackeket hívják:
 //   muveletek = { szinValtaskor(userId, picker), meccsHozzaadasakor(jatek, gomb),
 //                 meccsTorlesekor(jatek, meccs), jatekTorlesekor(jatek, gomb) }
-// A színek CSS-osztályként kerülnek az elemekre (window.szinOsztaly), nem inline stílusként.
+// A színek CSS-osztályként kerülnek az elemekre (window.szinOsztaly), nem inline stílusként; a sávok
+// hossza is osztály (sav-0 … sav-20, 5%-os lépésekben, css/pages/goatsgame.css).
 // A felhasználói szövegek (játéknév, játékosnév) textContent-tel kerülnek be, nem innerHTML-lel (XSS).
 
 import { uresAllapot } from '../../segedek/ures-allapot.js';
@@ -12,70 +13,139 @@ const KUKA = '<span class="rajz-ikon rajz-kuka" aria-hidden="true"></span>' // a
 
 export const ALAP_SZIN = '#4caf50';
 
-function szinesOsztalyok(szin) {
-    const osztaly = typeof window.szinOsztaly === 'function' ? window.szinOsztaly(szin || ALAP_SZIN) : 'szin-ures';
-    return ['szines-hatter', osztaly];
-}
+// a megjelenítés saját állapota: kinek látszik a játékonkénti bontása, és melyik játékra szűr a Meccsek lista
+const kinyitva = new Set();
+let szuroJatekId = null;
+let utolsoAllapot = null;
+let utolsoMuveletek = null;
 
 function szinBeallitasa(elem, szin) {
     [...elem.classList].filter(o => o.startsWith('szin-')).forEach(o => elem.classList.remove(o));
-    elem.classList.add(...szinesOsztalyok(szin));
+    const osztaly = typeof window.szinOsztaly === 'function' ? window.szinOsztaly(szin || ALAP_SZIN) : 'szin-ures';
+    elem.classList.add('szines', osztaly);
 }
 
 export function jatekosSzine(jatekosSzinek, userId) {
     return jatekosSzinek.get(userId) || ALAP_SZIN;
 }
 
-// Egy játékos sorának és összpontjának átszínezése (újrarajzolás nélkül, pl. színválasztáskor)
+// Egy játékos elemeinek átszínezése (újrarajzolás nélkül, pl. színválasztáskor)
 export function jatekosSzinFrissitese(userId, szin) {
-    document.querySelectorAll(`#nevekOszlop .nev-sor[data-user-id="${userId}"], #osszOszlop .pontOssz[data-user-id="${userId}"]`)
+    document.querySelectorAll(`#allasLista [data-user-id="${userId}"], #meccsLista [data-user-id="${userId}"]`)
         .forEach(elem => szinBeallitasa(elem, szin));
 }
 
-// Az egész tábla újrarajzolása az állapotból: a nevek és összpontok, a meccsoszlopok és a játéklista
+// Az egész oldal újrarajzolása az állapotból: Állás, Meccsek és a játéklista
 export function tablaKirajzolasa(allapot, muveletek) {
-    renderTabellaFejlecek(allapot, muveletek);
-    renderOszlopok(allapot, muveletek);
+    utolsoAllapot = allapot;
+    utolsoMuveletek = muveletek;
+    allasKirajzolasa(allapot);
+    meccsekKirajzolasa(allapot, muveletek);
     jatekListaKirajzolasa(allapot.jatekok, muveletek);
 }
 
-function renderTabellaFejlecek({ jatekosok, jatekosSzinek, jatekok }, muveletek) {
-    const nevekContainer = document.getElementById('nevekOszlop');
-    const osszContainer = document.getElementById('osszOszlop');
-    if (!nevekContainer || !osszContainer) return;
+function elem(tag, osztaly, szoveg) {
+    const e = document.createElement(tag);
+    if (osztaly) e.className = osztaly;
+    if (szoveg !== undefined) e.textContent = szoveg;
+    return e;
+}
 
-    nevekContainer.innerHTML = `<div class="fejlec">${tr('name', 'Név')}</div>`;
-    osszContainer.innerHTML = `<div class="fejlec">${tr('total_score', 'Összpont')}</div>`;
+// a sáv hossza a legnagyobb értékhez mérve, 5%-os lépésekben (0 pontnál üres)
+function savOsztaly(ertek, max) {
+    if (!(max > 0) || !(ertek > 0)) return 'sav-0';
+    return 'sav-' + Math.max(1, Math.round((ertek / max) * 20));
+}
+
+function sav(ertek, max) {
+    const kulso = elem('span', 'sav');
+    kulso.append(elem('span', 'sav-tolt ' + savOsztaly(ertek, max)));
+    return kulso;
+}
+
+function monogram(nev) {
+    const m = elem('span', 'monogram', (String(nev || '?').trim()[0] || '?').toUpperCase());
+    m.setAttribute('aria-hidden', 'true');
+    return m;
+}
+
+function meccsSzamSzoveg(db) {
+    return tr('match_count', '{n} meccs', { n: db });
+}
+
+// --- Állás: rangsor összpont szerint, a sáv a vezetőhöz mért állás ---
+
+function allasKirajzolasa({ jatekosok, jatekosSzinek, jatekok }) {
+    const lista = document.getElementById('allasLista');
+    const szamlalo = document.getElementById('meccsSzam');
+    const tipp = document.getElementById('allasTipp');
+    if (!lista) return;
+    lista.replaceChildren();
+
+    const meccsDb = jatekok.reduce((ossz, j) => ossz + j.meccsek.length, 0);
+    if (szamlalo) szamlalo.textContent = meccsDb ? meccsSzamSzoveg(meccsDb) : '';
+    if (tipp) tipp.hidden = !meccsDb || !jatekosok.length;
 
     if (jatekosok.length === 0) {
-        const uzenet = document.createElement('div');
-        uzenet.className = 'nev-sor ures-uzenet';
-        uzenet.textContent = tr('err_members_load', 'A csoport tagjai nem tölthetők be.');
-        nevekContainer.appendChild(uzenet);
+        lista.append(elem('p', 'ures-uzenet', tr('err_members_load', 'A csoport tagjai nem tölthetők be.')));
         return;
     }
 
     const osszpontok = osszpontSzamitas(jatekok);
-    jatekosok.forEach(jatekos => {
-        const sor = document.createElement('div');
-        sor.className = 'nev-sor';
+    const sorrend = jatekosok
+        .map((j, i) => ({ ...j, pont: osszpontok.get(j.user_id) || 0, i }))
+        .sort((a, b) => b.pont - a.pont || a.i - b.i);
+    const max = Math.max(0, ...sorrend.map(j => j.pont));
+
+    let helyezes = 0;
+    sorrend.forEach((jatekos, idx) => {
+        // holtversenyben ugyanaz a helyezés
+        if (idx === 0 || jatekos.pont !== sorrend[idx - 1].pont) helyezes = idx + 1;
+
+        const sor = elem('button', 'allas-sor');
+        sor.type = 'button';
         sor.dataset.userId = jatekos.user_id;
         szinBeallitasa(sor, jatekosSzine(jatekosSzinek, jatekos.user_id));
 
-        const nevSpan = document.createElement('span');
-        nevSpan.textContent = jatekos.display_name;
+        const nevResz = elem('span', 'allas-nev');
+        nevResz.append(elem('span', 'allas-nev-szoveg', jatekos.display_name), sav(jatekos.pont, max));
+        sor.append(elem('span', 'allas-hely', String(helyezes)), monogram(jatekos.display_name), nevResz,
+            elem('span', 'allas-pont', String(jatekos.pont)));
 
-        // a saját színt a Beállításokban (A színed) lehet állítani, itt csak megjelenik
-        sor.append(nevSpan);
-        nevekContainer.appendChild(sor);
+        const bontas = bontasElem(jatekos.user_id, jatekok);
+        bontas.id = 'bontas-' + jatekos.user_id;
+        const nyitva = kinyitva.has(jatekos.user_id);
+        bontas.hidden = !nyitva;
+        sor.setAttribute('aria-expanded', String(nyitva));
+        sor.setAttribute('aria-controls', bontas.id);
+        sor.addEventListener('click', () => {
+            const most = bontas.hidden;
+            bontas.hidden = !most;
+            sor.setAttribute('aria-expanded', String(most));
+            if (most) kinyitva.add(jatekos.user_id); else kinyitva.delete(jatekos.user_id);
+        });
 
-        const ossz = document.createElement('div');
-        ossz.className = 'pontOssz';
-        ossz.dataset.userId = jatekos.user_id;
-        ossz.textContent = String(osszpontok.get(jatekos.user_id) || 0);
-        szinBeallitasa(ossz, jatekosSzine(jatekosSzinek, jatekos.user_id));
-        osszContainer.appendChild(ossz);
+        lista.append(sor, bontas);
     });
+}
+
+// egy játékos pontjai játékonként (csak amelyik játékban már volt meccs)
+function bontasElem(userId, jatekok) {
+    const doboz = elem('div', 'allas-bontas');
+    const sorok = jatekok
+        .filter(j => j.meccsek.length)
+        .map(j => ({ jatek: j, pont: j.meccsek.reduce((s, m) => s + (m.pontok.get(userId) || 0), 0) }));
+    if (!sorok.length) {
+        doboz.append(elem('span', 'ures-uzenet', tr('no_matches_yet', 'Még nincs lejátszott meccs.')));
+        return doboz;
+    }
+    sorok.forEach(({ jatek, pont }) => {
+        const chip = elem('span', 'bontas-chip');
+        szinBeallitasa(chip, jatek.szin);
+        chip.append(elem('span', 'bontas-potty'), document.createTextNode(`${jatek.nev} ${pont}`));
+        doboz.append(chip);
+    });
+    return doboz;
 }
 
 function osszpontSzamitas(jatekok) {
@@ -86,42 +156,85 @@ function osszpontSzamitas(jatekok) {
     return ossz;
 }
 
-function renderOszlopok({ jatekosok, jatekok }, muveletek) {
-    const kontener = document.getElementById('pontJatekOszlopok');
-    if (!kontener) return;
-    kontener.replaceChildren();
+// --- Meccsek: kártyánként a játékosok pontjai sávval, a legújabb felül, játékonként szűrhető ---
 
-    jatekok.forEach(jatek => jatek.meccsek.forEach(meccs => {
-        const oszlop = document.createElement('div');
-        oszlop.className = 'tablazat szines-jatek-oszlop';
-        szinBeallitasa(oszlop, jatek.szin);
+function datumSzoveg(iso) {
+    const d = new Date(iso);
+    if (!iso || Number.isNaN(d.getTime())) return '';
+    const locale = window.goatsNyelv?.locale?.() || document.documentElement.lang || 'hu';
+    return d.toLocaleDateString(locale, { month: 'short', day: 'numeric' });
+}
 
-        const fejlec = document.createElement('div');
-        fejlec.className = 'fejlec';
-        fejlec.title = jatek.nev;
+function meccsekKirajzolasa({ jatekosok, jatekosSzinek, jatekok }, muveletek) {
+    const lista = document.getElementById('meccsLista');
+    const szuro = document.getElementById('meccsSzuro');
+    if (!lista) return;
+    lista.replaceChildren();
 
-        const nevSpan = document.createElement('span');
-        nevSpan.textContent = jatek.nev;
+    const lejatszott = jatekok.filter(j => j.meccsek.length);
+    if (szuroJatekId && !lejatszott.some(j => j.id === szuroJatekId)) szuroJatekId = null;
+    if (szuro) szuroKirajzolasa(szuro, lejatszott);
 
-        const torlesGomb = document.createElement('button');
+    const meccsek = lejatszott
+        .filter(j => !szuroJatekId || j.id === szuroJatekId)
+        .flatMap(j => j.meccsek.map((m, sorszam) => ({ jatek: j, meccs: m, sorszam })))
+        .sort((a, b) => String(b.meccs.letrehozva || '').localeCompare(String(a.meccs.letrehozva || '')) || b.sorszam - a.sorszam);
+
+    if (!meccsek.length) {
+        lista.append(elem('p', 'ures-uzenet', tr('no_matches_yet', 'Még nincs lejátszott meccs.')));
+        return;
+    }
+
+    meccsek.forEach(({ jatek, meccs }) => {
+        const kartya = elem('article', 'meccs-kartya');
+        szinBeallitasa(kartya, jatek.szin);
+
+        const fej = elem('div', 'meccs-fej');
+        const jobb = elem('span', 'meccs-fej-jobb');
+        const datum = datumSzoveg(meccs.letrehozva);
+        if (datum) jobb.append(elem('span', 'meccs-datum', datum));
+
+        const torlesGomb = elem('button', 'torles-gomb');
         torlesGomb.type = 'button';
-        torlesGomb.className = 'torles-gomb';
         torlesGomb.title = tr('delete_match', 'Meccs törlése');
         torlesGomb.setAttribute('aria-label', tr('delete_match_of', '{game}: meccs törlése', { game: jatek.nev }));
-        torlesGomb.innerHTML = KUKA; // statikus, saját SVG
+        torlesGomb.innerHTML = KUKA; // statikus, saját rajz
         torlesGomb.addEventListener('click', () => muveletek.meccsTorlesekor(jatek, meccs));
+        jobb.append(torlesGomb);
+        fej.append(elem('h3', 'meccs-cim', jatek.nev), jobb);
+        kartya.append(fej);
 
-        fejlec.append(nevSpan, torlesGomb);
-        oszlop.appendChild(fejlec);
-
+        const max = Math.max(0, ...jatekosok.map(j => meccs.pontok.get(j.user_id) || 0));
         jatekosok.forEach(jatekos => {
-            const sor = document.createElement('div');
-            sor.textContent = String(meccs.pontok.get(jatekos.user_id) ?? 0);
-            oszlop.appendChild(sor);
+            const pont = meccs.pontok.get(jatekos.user_id) ?? 0;
+            const sor = elem('div', 'meccs-sor');
+            sor.dataset.userId = jatekos.user_id;
+            szinBeallitasa(sor, jatekosSzine(jatekosSzinek, jatekos.user_id));
+            sor.append(elem('span', 'meccs-nev', jatekos.display_name), sav(pont, max), elem('span', 'meccs-pont', String(pont)));
+            kartya.append(sor);
         });
 
-        kontener.appendChild(oszlop);
-    }));
+        lista.append(kartya);
+    });
+}
+
+// "Mind" + egy gomb minden lejátszott játékra; egy játéknál nincs mit szűrni, ilyenkor rejtve
+function szuroKirajzolasa(szuro, lejatszott) {
+    szuro.replaceChildren();
+    szuro.hidden = lejatszott.length < 2;
+    if (szuro.hidden) return;
+
+    const gomb = (felirat, id) => {
+        const g = elem('button', 'szuro-chip', felirat);
+        g.type = 'button';
+        g.setAttribute('aria-pressed', String(szuroJatekId === id));
+        g.addEventListener('click', () => {
+            szuroJatekId = id;
+            if (utolsoAllapot) meccsekKirajzolasa(utolsoAllapot, utolsoMuveletek);
+        });
+        return g;
+    };
+    szuro.append(gomb(tr('filter_all', 'Mind'), null), ...lejatszott.map(j => gomb(j.nev, j.id)));
 }
 
 export function jatekListaKirajzolasa(jatekok, muveletek) {
@@ -150,7 +263,11 @@ export function jatekListaKirajzolasa(jatekok, muveletek) {
         jatekElem.dataset.jatekId = jatek.id;
 
         const span = document.createElement('span');
-        span.textContent = jatek.nev.toUpperCase();
+        span.className = 'jatek-nev';
+        const potty = document.createElement('span');
+        potty.className = 'jatek-potty';
+        szinBeallitasa(potty, jatek.szin);
+        span.append(potty, document.createTextNode(jatek.nev));
 
         const gombokKontener = document.createElement('div');
         gombokKontener.className = 'jatek-gombok';

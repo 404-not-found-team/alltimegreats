@@ -47,20 +47,24 @@
             </div>
     </div>
     <div class="goatsgame-container">
-        <div class="tabella">
-            <div class="bal-oldal">
-                <div class="tablazat nevek" id="nevekOszlop">
-                    <div class="fejlec" data-i18n="name">Név</div>
-                </div>
-
-                <div class="tablazat-pontok" id="pontJatekOszlopok">
-                </div>
+        <!-- Állás: rangsor összpont szerint (a sáv a vezetőhöz mért állás), névre bökve játékonkénti bontás;
+             Meccsek: kártyánként a pontok, játékonként szűrhető (js/pages/goatsgame/goatsgame-megjelenites.js) -->
+        <section class="gg-kartya allas" aria-labelledby="allas-cim">
+            <div class="gg-kartya-fej">
+                <h2 id="allas-cim" data-i18n="standings">Állás</h2>
+                <span id="meccsSzam" class="gg-halvany"></span>
             </div>
+            <div id="allasLista" class="allas-lista"></div>
+            <p id="allasTipp" class="gg-halvany allas-tipp" data-i18n="standings_hint" hidden>Bökj egy névre a játékonkénti bontásért</p>
+        </section>
 
-            <div class="tablazat ossz" id="osszOszlop">
-                <div class="fejlec" data-i18n="total_score">Összpont</div>
+        <section class="gg-kartya meccsek" aria-labelledby="meccsek-cim">
+            <div class="gg-kartya-fej">
+                <h2 id="meccsek-cim" data-i18n="matches">Meccsek</h2>
             </div>
-        </div>
+            <div id="meccsSzuro" class="meccs-szuro" role="group" aria-label="Szűrés játékra" data-i18n-attr="aria-label:filter_by_game" hidden></div>
+            <div id="meccsLista" class="meccs-lista"></div>
+        </section>
 
         <div class="jatekok" id="jatekokKontener">
             <div class="jatek-fejlec">

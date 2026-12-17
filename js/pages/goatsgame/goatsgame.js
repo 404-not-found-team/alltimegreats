@@ -17,7 +17,7 @@ const SZIN_MINTA = /^#[0-9a-f]{6}$/i;
 
 let jatekosok = [];          // [{ user_id, display_name }]
 let jatekosSzinek = new Map(); // user_id -> '#rrggbb'
-let jatekok = [];            // [{ id, nev, szin, meccsek: [{ id, pontok: Map(user_id -> pont) }] }]
+let jatekok = [];            // [{ id, nev, szin, meccsek: [{ id, letrehozva, pontok: Map(user_id -> pont) }] }]
 
 // amit a tábla és a játéklista gombjai hívnak (callbackek a megjelenítésnek)
 const MUVELETEK = {
@@ -67,7 +67,7 @@ function allapotBeallitasa({ szinek, jatekok: jatekSorok }) {
         meccsek: (j.goatgame_meccsek || [])
             .slice()
             .sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)))
-            .map(m => ({ id: m.id, pontok: new Map((m.goatgame_pontok || []).map(p => [p.user_id, p.pont])) })),
+            .map(m => ({ id: m.id, letrehozva: m.created_at, pontok: new Map((m.goatgame_pontok || []).map(p => [p.user_id, p.pont])) })),
     }));
 }
 
@@ -79,9 +79,9 @@ function allapotTarolasa() {
             id: j.id,
             nev: j.nev,
             szin: j.szin,
-            goatgame_meccsek: j.meccsek.map((m, i) => ({
+            goatgame_meccsek: j.meccsek.map(m => ({
                 id: m.id,
-                created_at: String(i).padStart(6, '0'),
+                created_at: m.letrehozva || '',
                 goatgame_pontok: [...m.pontok].map(([user_id, pont]) => ({ user_id, pont })),
             })),
         })),
@@ -164,7 +164,7 @@ async function ujMeccsHozzaadasa(jatek, gombElem) {
         return;
     }
 
-    jatek.meccsek.push({ id: meccsId, pontok: new Map(pontok.map(p => [p.user_id, p.pont])) });
+    jatek.meccsek.push({ id: meccsId, letrehozva: new Date().toISOString(), pontok: new Map(pontok.map(p => [p.user_id, p.pont])) });
     allapotTarolasa();
     kirajzolas();
 }

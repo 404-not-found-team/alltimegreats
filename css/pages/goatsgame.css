@@ -10,84 +10,6 @@
     grid-column: 1;
 }
 
-.tabella {
-    display: flex;
-    justify-content: space-between;
-    align-items: stretch;
-    background-color: var(--card-bg);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-    border-radius: 16px;
-    padding: 20px;
-    border: 1px solid var(--border-color);
-    box-sizing: border-box;
-    width: 100%;
-    gap: 15px;
-}
-
-.bal-oldal {
-    display: flex;
-    gap: 15px;
-    align-items: flex-start;
-    flex: 1;
-    overflow: hidden;
-}
-
-.tablazat-pontok {
-    display: flex;
-    gap: 10px;
-    border: none;
-    width: 100%;
-    overflow-x: auto;
-    padding-bottom: 8px;
-    box-sizing: border-box;
-}
-
-.tablazat-pontok::-webkit-scrollbar {
-    height: 6px;
-}
-
-.tablazat-pontok::-webkit-scrollbar-thumb {
-    background: var(--border-color);
-    border-radius: 4px;
-}
-
-/* egy oszlop (nevek / egy meccs / összpont): a .tabella kártyán belül nincs saját doboza,
-   a magasságát a sorai adják (nem fix 350px, így kevés játékosnál sincs nagy üres hely) */
-.tablazat {
-    width: 110px;
-    min-width: 110px;
-    text-align: center;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
-    box-sizing: border-box;
-    color: var(--text-primary);
-    overflow: hidden;
-}
-
-.tablazat.nevek,
-.tablazat.ossz {
-    min-width: 120px;
-}
-
-.tablazat div,
-.tablazat .fejlec {
-    padding: 10px 6px;
-    min-height: 24px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-bottom: 1px solid var(--border-color);
-    font-size: var(--fs-base);
-}
-
-.tablazat .fejlec {
-    font-size: var(--fs-sm);
-    font-weight: 600;
-    color: var(--text-secondary);
-    justify-content: space-between;
-}
-
 .torles-gomb {
     background: none;
     border: none;
@@ -348,111 +270,321 @@
     transform: scale(1.02);
 }
 
-.tabella {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 15px;
-    padding: 15px;
-}
-
-.bal-oldal {
-    display: contents;
-}
-
-.tablazat {
-    height: auto;
-    min-height: fit-content;
-}
-
-.tablazat.nevek {
-    width: 100%;
-    min-width: 100%;
-}
-
-.tablazat-pontok {
-    width: 100%;
-    max-width: 100%;
-    overflow-x: auto;
-    display: flex;
-    flex-direction: row;
-    gap: 10px;
-    height: auto;
-    align-items: flex-start;
-}
-
-.tablazat.ossz {
-    width: 100%;
-    min-width: 100%;
-}
-
 .jatekok {
     padding: 15px;
 }
 
-.jatek-elem {
-    max-width: 100%;
-}
-
-
-.nev-sor {
-    padding: 6px 10px;
-    min-height: 24px;
-    display: flex;
+.jatek-nev {
+    display: inline-flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    border-bottom: 1px solid var(--border-color);
-    font-size: var(--fs-base);
-    transition: background-color 0.2s ease;
+    gap: 10px;
+    min-width: 0;
 }
 
-.nev-szin-picker {
-    -webkit-appearance: none;
-    -moz-appearance: none;
-    appearance: none;
-    width: 22px;
-    height: 22px;
-    border: 1px solid var(--border-color);
+.jatek-potty {
+    width: 12px;
+    height: 12px;
     border-radius: 50%;
-    cursor: pointer;
-    background: none;
-    padding: 0;
-    overflow: hidden;
     flex-shrink: 0;
-}
-
-.nev-szin-picker::-webkit-color-swatch-wrapper {
-    padding: 0;
-}
-
-.nev-szin-picker::-webkit-color-swatch {
-    border: none;
-    border-radius: 50%;
-}
-
-.nev-szin-picker::-moz-color-swatch {
-    border: none;
-    border-radius: 50%;
-}
-
-.pontOssz {
-    transition: background-color 0.2s ease;
-}
-
-/* Játékos- és játékszín: a --szin változót a szinOsztaly() osztálya adja (nincs inline stílus) */
-.szines-hatter {
-    /* halvány árnyalat: a játékos színe felismerhető, a szöveg jól olvasható marad */
-    background-color: color-mix(in srgb, var(--szin, var(--ok-color)) 24%, transparent);
+    background: var(--szin-elenk);
 }
 
 .ures-uzenet {
+    margin: 4px 0;
     color: var(--text-secondary);
     font-size: var(--fs-sm);
 }
 
-.nev-sor span {
+/* --- Színek: a --szin változót a szinOsztaly() osztálya adja (nincs inline stílus). A --szin-elenk a tag
+   vagy a játék színe, de legalább ilyen világos (oklch), hogy a sötétre választott szín is jól látsszon. --- */
+.szines {
+    --szin-elenk: var(--szin, var(--ok-color));
+}
+
+@supports (color: oklch(from red l c h)) {
+    .szines {
+        --szin-elenk: oklch(from var(--szin, var(--ok-color)) max(l, 0.74) max(c, 0.09) h);
+    }
+}
+
+/* --- Közös kártya (Állás, Meccsek) --- */
+.gg-kartya {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 18px;
+    padding: 16px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    box-sizing: border-box;
     min-width: 0;
+}
+
+.gg-kartya-fej {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.gg-kartya-fej h2 {
+    margin: 0;
+    font-size: var(--fs-xl);
+    color: var(--text-primary);
+}
+
+.gg-halvany {
+    color: var(--text-secondary);
+    font-size: var(--fs-sm);
+}
+
+/* sáv: a kitöltés hossza osztály (sav-0 … sav-20 = 0–100%, 5%-onként), a színe a sor --szin-elenk-je */
+.sav {
+    display: block;
+    height: 6px;
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--szin-elenk) 20%, transparent);
+    overflow: hidden;
+}
+
+.sav-tolt {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--szin-elenk);
+}
+
+.sav-0 { width: 0; }
+.sav-1 { width: 5%; }
+.sav-2 { width: 10%; }
+.sav-3 { width: 15%; }
+.sav-4 { width: 20%; }
+.sav-5 { width: 25%; }
+.sav-6 { width: 30%; }
+.sav-7 { width: 35%; }
+.sav-8 { width: 40%; }
+.sav-9 { width: 45%; }
+.sav-10 { width: 50%; }
+.sav-11 { width: 55%; }
+.sav-12 { width: 60%; }
+.sav-13 { width: 65%; }
+.sav-14 { width: 70%; }
+.sav-15 { width: 75%; }
+.sav-16 { width: 80%; }
+.sav-17 { width: 85%; }
+.sav-18 { width: 90%; }
+.sav-19 { width: 95%; }
+.sav-20 { width: 100%; }
+
+.monogram {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    background: var(--szin-elenk);
+    color: var(--szines-felirat);
+}
+
+/* --- Állás --- */
+.allas-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.allas-sor {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 12px;
+    border-radius: 14px;
+    border: 1px solid color-mix(in srgb, var(--szin-elenk) 55%, transparent);
+    background: linear-gradient(90deg,
+        color-mix(in srgb, var(--szin-elenk) 34%, var(--card-bg)),
+        color-mix(in srgb, var(--szin-elenk) 12%, var(--card-bg)));
+    color: var(--text-primary);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: transform 0.1s ease;
+}
+
+.allas-sor:active {
+    transform: scale(0.99);
+}
+
+.allas-sor:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 2px;
+}
+
+.allas-hely {
+    width: 18px;
+    flex-shrink: 0;
+    text-align: center;
+    font-weight: 700;
+    color: var(--text-secondary);
+}
+
+.allas-nev {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.allas-nev-szoveg {
+    font-weight: 600;
+    font-size: var(--fs-lg);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+}
+
+.allas-pont {
+    font-size: var(--fs-xxl);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+.allas-bontas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 0 0 4px 42px;
+}
+
+.allas-bontas[hidden] {
+    display: none;
+}
+
+.bontas-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--inner-bg);
+    border: 1px solid var(--border-color);
+    font-size: var(--fs-xs);
+    color: var(--text-primary);
+}
+
+.bontas-potty {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--szin-elenk);
+}
+
+.allas-tipp {
+    margin: 10px 0 0;
+    text-align: center;
+}
+
+/* --- Meccsek --- */
+.meccs-szuro {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    margin-bottom: 12px;
+    scrollbar-width: none;
+}
+
+.meccs-szuro[hidden] {
+    display: none;
+}
+
+.szuro-chip {
+    flex-shrink: 0;
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border-color);
+    background: var(--inner-bg);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: var(--fs-sm);
+    cursor: pointer;
+}
+
+.szuro-chip[aria-pressed="true"] {
+    background: var(--accent-color);
+    border-color: transparent;
+    color: var(--on-accent);
+    font-weight: 600;
+}
+
+.meccs-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 640px;
+    overflow-y: auto;
+}
+
+.meccs-kartya {
+    padding: 10px 12px 12px 14px;
+    border-radius: 14px;
+    background: var(--inner-bg);
+    border-left: 5px solid var(--szin-elenk);
+}
+
+.meccs-fej {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+
+.meccs-cim {
+    margin: 0;
+    font-size: var(--fs-base);
+    color: var(--text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.meccs-fej-jobb {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    flex-shrink: 0;
+}
+
+.meccs-datum {
+    color: var(--text-secondary);
+    font-size: var(--fs-sm);
+}
+
+.meccs-sor {
+    display: grid;
+    grid-template-columns: minmax(56px, 30%) 1fr 28px;
+    align-items: center;
+    gap: 10px;
+    margin: 6px 0;
+    font-size: var(--fs-sm);
+    color: var(--text-primary);
+}
+
+.meccs-sor .sav {
+    height: 10px;
+    border-radius: 5px;
+}
+
+.meccs-nev {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.meccs-pont {
+    text-align: right;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
 }

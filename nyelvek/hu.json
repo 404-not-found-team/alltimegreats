@@ -1360,5 +1360,11 @@
     "stats_pictures": "Feltöltött képek",
     "stats_games": "Goats Game játékok",
     "stats_footnote": "Aktívnak az számít, aki az időszakban szavazott, tartozást, egyenlítést vagy naptáreseményt vett fel, vagy képet töltött fel.",
-    "err_stats_load": "A statisztika betöltése nem sikerült. Lefutott már az admin_statisztika SQL-je?"
+    "err_stats_load": "A statisztika betöltése nem sikerült. Lefutott már az admin_statisztika SQL-je?",
+    "standings": "Állás",
+    "standings_hint": "Bökj egy névre a játékonkénti bontásért",
+    "matches": "Meccsek",
+    "filter_by_game": "Szűrés játékra",
+    "match_count": "{n} meccs",
+    "no_matches_yet": "Még nincs lejátszott meccs."
 }

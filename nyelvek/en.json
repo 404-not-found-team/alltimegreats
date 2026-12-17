@@ -1375,5 +1375,11 @@
     "stats_pictures": "Uploaded pictures",
     "stats_games": "Goats Game games",
     "stats_footnote": "Active means the person voted, added a debt, settlement or calendar event, or uploaded a picture in the period.",
-    "err_stats_load": "Could not load the statistics. Has the admin_statisztika SQL been run?"
+    "err_stats_load": "Could not load the statistics. Has the admin_statisztika SQL been run?",
+    "standings": "Standings",
+    "standings_hint": "Tap a name to see points per game",
+    "matches": "Matches",
+    "filter_by_game": "Filter by game",
+    "match_count": "Matches: {n}",
+    "no_matches_yet": "No matches played yet."
 }
