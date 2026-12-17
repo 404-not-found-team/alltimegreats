@@ -104,16 +104,16 @@
             <div id="fo-hn-lista" class="fo-hn-lista"></div>
         </section>
 
-        <!-- Közelgő események: kéthetes sáv és alatta a következő két hét eseményei (a js/pages/app/naptar.js tölti) -->
+        <!-- Közelgő események: háromhetes sáv és alatta a következő három hét eseményei (a js/pages/app/naptar.js tölti) -->
         <section class="kozelgo" aria-labelledby="kozelgo-cim">
             <div class="kozelgo-fejlec">
                 <h2 id="kozelgo-cim" data-i18n="upcoming_events">Közelgő események</h2>
                 <button type="button" id="kozelgo-uj-gomb" class="kozelgo-gomb" aria-label="Új esemény" data-i18n-attr="aria-label:new_event"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg><span data-i18n="new_short">Új</span></button>
             </div>
             <!-- ez a hét és a jövő hét; a napokat a naptar.js rajzolja -->
-            <div id="kozelgo-naptar" class="kozelgo-naptar" role="group" aria-label="Ez a hét és a jövő hét" data-i18n-attr="aria-label:two_weeks"></div>
+            <div id="kozelgo-naptar" class="kozelgo-naptar" role="group" aria-label="Ez a hét és a következő kettő" data-i18n-attr="aria-label:three_weeks"></div>
             <div id="kozelgo-lista" class="kozelgo-lista"></div>
-            <p id="kozelgo-ures" class="kozelgo-ures" data-i18n="no_events_two_weeks">A következő két hétben nincs program. Bökj egy napra, és vegyetek fel egyet.</p>
+            <p id="kozelgo-ures" class="kozelgo-ures" data-i18n="no_events_three_weeks">A következő három hétben nincs program. Bökj egy napra, és vegyetek fel egyet.</p>
         </section>
 
         <!-- Egyenleg: a saját tartozásaid röviden (js/pages/app/fooldal-kartyak.js) -->

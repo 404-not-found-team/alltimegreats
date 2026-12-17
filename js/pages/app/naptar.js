@@ -1,5 +1,5 @@
 // Főoldal: a csoport közös eseményei (Supabase "esemenyek" tábla). A "Közelgő események" kártya tetején
-// egy kéthetes sáv (ez a hét és a jövő hét, hétfőtől), pöttyel azokon a napokon, ahol van esemény; alatta
+// egy háromhetes sáv (ez a hét és a következő kettő, hétfőtől), pöttyel azokon a napokon, ahol van esemény; alatta
 // a mai naptól a sáv végéig tartó események időrendben. Egy napra bökve csak annak a napnak az eseményei
 // látszanak (újra bökve vissza az összesre); üres, nem múltbeli napra bökve új esemény nyílik azzal a
 // dátummal. A "+ Új" gombbal lehet újat felvenni, egy eseményre koppintva szerkeszteni vagy törölni.
@@ -7,8 +7,8 @@
 // és lehet több napos (veg_datum = az utolsó nap); a több napos esemény minden érintett napnál látszik.
 let esemenyekListaja = [];
 let aktivEsemeny = null;
-let kivalasztottNap = null; // 'ÉÉÉÉ-HH-NN' vagy null (= a két hét összes eseménye)
-const SAV_NAPOK = 14;
+let kivalasztottNap = null; // 'ÉÉÉÉ-HH-NN' vagy null (= a három hét összes eseménye)
+const SAV_NAPOK = 21;
 
 document.addEventListener('DOMContentLoaded', () => {
     initNaptar();
@@ -176,7 +176,7 @@ function datumKulcs(d) {
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-// A sáv napjai: ennek a hétnek a hétfőjétől 14 nap
+// A sáv napjai: ennek a hétnek a hétfőjétől 21 nap
 function savNapjai() {
     const hetfo = new Date();
     hetfo.setHours(0, 0, 0, 0);
@@ -188,7 +188,7 @@ function savNapjai() {
     });
 }
 
-// A kéthetes sáv: fölötte a napok rövid neve, minden nap egy gomb (ma kiemelve, a múlt halványan,
+// A háromhetes sáv: fölötte a napok rövid neve, minden nap egy gomb (ma kiemelve, a múlt halványan,
 // pötty ha van esemény, a kiválasztott nap keretezve)
 function kirajzolSavot(napok, ma) {
     const sav = document.getElementById('kozelgo-naptar');
