@@ -291,7 +291,9 @@ function rajzolCsoportot(members) {
     // a saját sor már fent, Az én egyenlegem kártyán látszik: itt csak akkor, ha az a kártya nincs (nem tag)
     const sajatFent = !!sajatId && members.some(m => m.user_id === sajatId);
     const sorrend = members.map((member, index) => ({ member, index }))
-        .filter(({ member }) => !(sajatFent && member.user_id === sajatId));
+        .filter(({ member }) => !(sajatFent && member.user_id === sajatId))
+        // csak akinek van nyitott tartozása: a tartozás az adós sorában látszik (kinek tartozik), a rendezett tagok nem kellenek ide
+        .filter(({ member }) => osszesitesAdatok.some(s => s.ados_id === member.user_id));
     // a fejlécen: hány tagnak van nyitott tartozása
     const db = document.getElementById('csoport-db');
     if (db) {
@@ -300,6 +302,8 @@ function rajzolCsoportot(members) {
         db.textContent = nyitott ? tr('n_open', '{n} tartozás', { n: nyitott }) : tr('all_settled', 'mind rendezve');
     }
 
+    // ha mindenki rendezett, csak a fejléc "mind rendezve" felirata marad
+    kontener.hidden = sorrend.length === 0;
     kontener.replaceChildren(...sorrend.map(({ member, index }) => {
         const sor = document.createElement('div');
         sor.className = 'csoport-sor';
@@ -321,15 +325,6 @@ function rajzolCsoportot(members) {
         cimkek.className = 'csoport-cimkek';
         const tartozik = osszesitesAdatok.filter(s => s.ados_id === member.user_id);
         tartozik.forEach(s => cimkek.appendChild(cimke(s.ados_id, s.hitelezo_id, s.nyitott_osszeg, false)));
-        // egy tartozás csak az adós sorában látszik; "rendezve" csak annál, akinek nem is tartoznak
-        const nekiTartoznak = osszesitesAdatok.some(s => s.hitelezo_id === member.user_id);
-        if (!cimkek.children.length && !nekiTartoznak) {
-            sor.classList.add('rendezett');
-            const ures = document.createElement('span');
-            ures.className = 'csoport-ures';
-            ures.textContent = tr('settled_short', 'rendezve');
-            cimkek.appendChild(ures);
-        }
 
         sor.append(nevElem, cimkek);
         return sor;

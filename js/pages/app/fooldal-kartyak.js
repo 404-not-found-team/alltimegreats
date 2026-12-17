@@ -64,7 +64,8 @@ function egyenlegKirajzol(osszesites) {
         const elemek = sorok.slice(0, EGYENLEG_SOROK).map(s => {
             const sor = document.createElement('span');
             sor.className = `fo-egyenleg-sor ${s.plusz ? 'fo-plusz' : 'fo-minusz'}`;
-            sor.textContent = `${s.plusz ? '+' : '−'}${formatFt(s.osszeg)} ${s.szoveg}`;
+            // egyetlen tételnél az összeg ugyanaz, mint a nagy szám: ott elég, kitől / kinek
+            sor.textContent = sorok.length === 1 ? s.szoveg : `${s.plusz ? '+' : '−'}${formatFt(s.osszeg)} ${s.szoveg}`;
             return sor;
         });
         if (sorok.length > EGYENLEG_SOROK) {

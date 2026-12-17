@@ -217,12 +217,12 @@
 .csoport-cimkek {
     display: flex;
     flex-wrap: wrap;
+    justify-content: flex-end;
     gap: 8px;
 }
 
-.csoport-ures {
-    color: var(--text-secondary);
-    font-size: var(--fs-sm);
+.csoport-sorok[hidden] {
+    display: none;
 }
 
 .tartozas-cimke {
@@ -284,14 +284,10 @@
    ========================================================================== */
 
 .csoport-sor {
-    grid-template-columns: 1fr;
-    gap: 8px;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 12px;
 }
 
-/* nincs nyitott tartozása: név és "rendezve" egy sorban */
-.csoport-sor.rendezett {
-    grid-template-columns: minmax(0, 1fr) auto;
-}
 
 .egyenleg-netto {
     font-size: 1.6rem;
