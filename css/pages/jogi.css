@@ -338,21 +338,17 @@
     font-size: var(--fs-sm);
 }
 
-/* nyíl a dátum sorának jobb szélén: lefelé = kinyitható, felfelé = becsukható (nyitva) */
-.ujdonsag-kiadas-cim::after {
-    content: "";
-    width: 9px;
-    height: 9px;
+/* nyíl a dátum sorának jobb szélén, mint a Ranglista sávjainál és a forrásdobozoknál:
+   csukva jobbra, kinyitva lefelé néz */
+.ujdonsag-nyil {
+    display: inline-flex;
     margin-left: auto;
-    margin-right: 6px;
-    border-right: 2px solid var(--accent-text);
-    border-bottom: 2px solid var(--accent-text);
-    transform: translateY(-3px) rotate(45deg);
+    color: var(--text-secondary);
     transition: transform 0.2s ease;
 }
 
-.ujdonsag-kiadas[open] .ujdonsag-kiadas-cim::after {
-    transform: translateY(2px) rotate(-135deg);
+.ujdonsag-kiadas[open] .ujdonsag-nyil {
+    transform: rotate(90deg);
 }
 
 .ujdonsag-kiadas[open] .ujdonsag-attekintes {

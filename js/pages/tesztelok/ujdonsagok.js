@@ -123,6 +123,12 @@ function kirajzol() {
             jel.textContent = tr('tst_new_badge', 'Új');
             cim.append(jel);
         }
+        // nyíl, mint a Ranglista sávjainál: jobbra = csukva, lefelé (CSS forgatja) = nyitva
+        const nyil = document.createElement('span');
+        nyil.className = 'ujdonsag-nyil';
+        nyil.setAttribute('aria-hidden', 'true');
+        nyil.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg>'; // statikus
+        cim.append(nyil);
 
         // összecsukva: hány változás és melyik területeken
         const attekintes = document.createElement('span');
