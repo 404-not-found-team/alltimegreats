@@ -48,7 +48,7 @@ function rovidDatum(iso) {
 const tetelNev = (t) => t.miert.replace(/\s*\([^)]*\)\s*$/, '');
 
 // Egy tétel sora: leírás + dátum · összeg (részben rendezettnél alatta az eredeti, áthúzva) ·
-// Kifizetve gomb (megerősítéssel; rendezett tételnél nincs, a dátum mellett "kifizetve") · kuka
+// Kifizetve gomb (megerősítéssel) · kuka; rendezett tételnél egyik sincs, a dátum mellett "kifizetve"
 function tetelSor(t) {
   const nyitott = Number(t.nyitott_osszeg);
   const eredeti = Number(t.eredeti_osszeg);
@@ -82,8 +82,12 @@ function tetelSor(t) {
     fizetve = allapot;
   }
 
-  const torles = ikonGomb('par-ikon-gomb torles', KUKA, tr('delete_item_aria', 'Törlés: {what}', { what: nev }));
-  torles.addEventListener('click', () => window.deleteTartozas?.(t.id));
+  // kifizetett tételnél nincs kuka: az már lezárt, csak tájékoztatásul látszik
+  let torles = null;
+  if (nyitott > 0) {
+    torles = ikonGomb('par-ikon-gomb torles', KUKA, tr('delete_item_aria', 'Törlés: {what}', { what: nev }));
+    torles.addEventListener('click', () => window.deleteTartozas?.(t.id));
+  }
 
   sor.append(...[szoveg, osszeg, fizetve, torles].filter(Boolean));
   return sor;

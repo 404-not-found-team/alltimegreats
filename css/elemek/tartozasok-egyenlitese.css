@@ -426,13 +426,9 @@
         flex-basis: 100%;
     }
 
-    /* kifizetett tételnél nincs gomb: egy sorban marad, a kuka a végén */
+    /* kifizetett tételnél nincs gomb és kuka: egy sorban marad */
     .tetel-sor.egyenlitve::after {
         display: none;
-    }
-
-    .tetel-sor.egyenlitve .par-ikon-gomb {
-        order: 0;
     }
 }
 

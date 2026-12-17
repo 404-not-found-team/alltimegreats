@@ -161,6 +161,27 @@
     max-width: 70px;
 }
 
+/* Gépen öt kép: a két szélső még kisebb és elmosottabb, a képek középre zárva (nem a kártya szélén) */
+.kepek img.messze {
+    max-width: 56px;
+    filter: blur(3.5px);
+    opacity: 0.75;
+}
+
+@media (min-width: 601px) {
+    .kepek {
+        justify-content: center;
+        gap: 18px;
+    }
+}
+
+/* Telefonon marad a három kép */
+@media (max-width: 600px) {
+    .kepek img.messze {
+        display: none;
+    }
+}
+
 /* --------------------------------------------------------------------------
    2. KÖZELGŐ ESEMÉNYEK
    -------------------------------------------------------------------------- */

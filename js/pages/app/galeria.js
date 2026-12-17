@@ -5,6 +5,8 @@
 let kepekLista = []; // { name, path } elemek
 let currentIndex = 0;
 let megjelenitesSorszam = 0; // gyors lapozásnál a régebbi, később befutó betöltést eldobjuk
+// ugyanaz a határ, mint a css/pages/bejelentkezes.css-ben (.kepek img.messze)
+const telefonNezet = window.matchMedia?.('(max-width: 600px)');
 
 // aktualisGroupCode(): lásd js/segedek/csoport-kod.js (közös, minden klasszikus oldalscript használja)
 
@@ -91,19 +93,22 @@ function frissitGaleria() {
     uresAllapot(!vanKep);
     if (!vanKep) return;
 
-    const balIndex = (currentIndex - 1 + kepekLista.length) % kepekLista.length;
-    const jobbIndex = (currentIndex + 1) % kepekLista.length;
-    const aktualis = kepekLista[currentIndex];
+    const n = kepekLista.length;
+    const kep = (eltolas) => kepekLista[((currentIndex + eltolas) % n + n) % n];
+    const aktualis = kep(0);
 
-    kepekMegjelenitese([
-        ['kepBal', kepekLista[balIndex]],
+    const parok = [
+        ['kepBal', kep(-1)],
         ['kepKozep', aktualis],
-        ['kepJobb', kepekLista[jobbIndex]],
-        ['kepek-hatterkep', aktualis], // asztali nézetben a képsáv elmosott háttere
-    ]);
+        ['kepJobb', kep(1)],
+        ['kepek-hatterkep', aktualis], // a képsáv elmosott háttere
+    ];
+    // gépen a két szélső kép is (telefonon a CSS elrejti, ott be se töltjük)
+    if (!telefonNezet?.matches) parok.push(['kepBal2', kep(-2)], ['kepJobb2', kep(2)]);
+    kepekMegjelenitese(parok);
 }
 
-// A három látható kép betöltése a helyi gyorsítótárból (hiányzónál egy aláírás + letöltés)
+// A látható képek betöltése a helyi gyorsítótárból (hiányzónál egy aláírás + letöltés)
 async function kepekMegjelenitese(parok) {
     const sorszam = ++megjelenitesSorszam;
     let urlek;
@@ -194,5 +199,6 @@ document.addEventListener("DOMContentLoaded", async function () {
     osszesKepLinkFrissites();
     window.goatsAuth?.onChange(osszesKepLinkFrissites); // a háttérben érkező friss kapcsolók után is
     automataBekotese();
+    telefonNezet?.addEventListener?.('change', frissitGaleria); // gépen szélesebbre húzva a szélső képek is kellenek
     betoltKepek();
 });
