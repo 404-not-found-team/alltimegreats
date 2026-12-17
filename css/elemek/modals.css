@@ -112,6 +112,7 @@
 .google-avatar-circle {
     width: 48px;
     height: 48px;
+    line-height: 1;
     border-radius: 50%;
     background: var(--accent-color);
     color: var(--on-accent);
@@ -233,6 +234,16 @@
     background: var(--card-bg);
     border: 2px solid var(--accent-color);
     color: var(--accent-text);
+}
+
+/* A felhasználó saját színe (js/settings/csoport-adatok.js, --szp): kitöltött kör fehér betűvel,
+   a fejlécben és a profil menüben egyformán */
+#header-user-avatar.sajat-szin,
+#profile-modal #group-avatar-badge.sajat-szin {
+    background: var(--szp);
+    border: 2px solid var(--szp);
+    color: var(--monogram-szoveg);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
 }
 
 #profile-modal .google-user-info h3 {

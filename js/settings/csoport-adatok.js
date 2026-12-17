@@ -8,6 +8,8 @@ import { IKON } from './beallitasok-sablonok.js';
 import { ut } from '../segedek/utvonal.js';
 import { meghivoMegosztasa, meghivoLink } from '../segedek/meghivo.js';
 import { kezdoLepesKesz } from '../segedek/kezdo-lepesek.js';
+import { client } from '../supabase-client.js';
+import { szinezes } from '../segedek/szin-pottyok.js';
 
 // Csoport nélkül (kilépés, törlés után) a Főoldalra megyünk, ahol a beallitasok-modal.js azonnal
 // megnyitja a csatlakozás / új csoport ablakot (a "már megkínáltuk" jelzőt ezért töröljük)
@@ -27,12 +29,44 @@ export function initGroupDetails() {
 
   let utolsoMentettCsoportnev = null;
 
+  // A profil-avatar színe: a felhasználó saját színe ebben a csoportban (goatgame_szinek, amit az
+  // "Üdv a csoportban" ablakban vagy a Tabellán választott). Az utoljára látottat a localStorage-ból
+  // azonnal kirakjuk, a frisset a háttérben kérjük le; ha nincs, marad a keretes kiemelőszínű kör.
+  const SZIN_KULCS = 'goats_sajat_szin';
+  let szinLekeres = null;
+  const avatarSzinezes = (szin) => {
+    ['group-avatar-badge', 'header-user-avatar'].forEach(id => {
+      const el = get(id);
+      if (!el) return;
+      if (szin) szinezes(el, szin);
+      el.classList.toggle('sajat-szin', !!szin);
+    });
+  };
+  const sajatSzin = (group, user) => {
+    const kulcs = `${SZIN_KULCS}:${group.id}:${user.id}`;
+    let mentett = null;
+    try { mentett = localStorage.getItem(kulcs); } catch { /* nem kritikus */ }
+    avatarSzinezes(mentett);
+    if (szinLekeres) return;
+    szinLekeres = client.from('goatgame_szinek').select('szin').eq('group_id', group.id).eq('user_id', user.id).maybeSingle()
+      .then(({ data, error }) => {
+        if (error) return;
+        const szin = data?.szin || null;
+        try { if (szin) localStorage.setItem(kulcs, szin); else localStorage.removeItem(kulcs); } catch { /* nem kritikus */ }
+        const most = getState();
+        if (most.group?.id === group.id && most.user?.id === user.id) avatarSzinezes(szin);
+      })
+      .finally(() => { szinLekeres = null; });
+  };
+
   const updateAvatars = () => {
-    const { group, displayName } = getState();
+    const { group, user, displayName } = getState();
     // a profil-avatar (fejléc és a profil menü) a felhasználó nevének első betűje, nem a csoporté
     const sign = (displayName || '?').charAt(0).toUpperCase();
     if (get('group-avatar-badge')) get('group-avatar-badge').textContent = sign;
     if (get('header-user-avatar')) get('header-user-avatar').textContent = sign;
+    if (group && user) sajatSzin(group, user);
+    else avatarSzinezes(null);
     if (get('header-group-name')) get('header-group-name').textContent = group?.group_name || '';
     if (get('profile-group-name')) get('profile-group-name').textContent = group?.group_name || '';
   };
