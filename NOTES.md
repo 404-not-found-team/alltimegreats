@@ -47,13 +47,13 @@
 
 # Tesztelői visszajelzések (2026-12-02) – teendők
 - UI / dizájn:
-  - Kontraszt: a sötét alapon lila–arany nehezen olvasható → magasabb kontrasztarány.
-  - Üres állapotok: több képernyő túl üres (csak a felső sáv látszik) → ikonok, illusztrációk, apró animációk.
+  - Kontraszt: a sötét alapon lila–arany nehezen olvasható → magasabb kontrasztarány. KÉSZ (12-03 témák, 12-17: axe-core ellenőrzés mind a 7 témán; javítva: tesztelői oldal illusztráció-gombjai, .meta-szoveg és kész terv alcíme átlátszóság helyett --text-secondary, összeg-mező helykitöltője).
+  - Üres állapotok: több képernyő túl üres (csak a felső sáv látszik) → ikonok, illusztrációk, apró animációk. KÉSZ 12-17: js/segedek/csoport-nelkul.js (Tartozások, Tervek, Hány napja, Képek, Tabella: kijelentkezve „Ehhez be kell lépned” + Belépés, csoport nélkül „Még nincs csoportod” + Csatlakozás; az oldal tartalma ilyenkor rejtve), .ures-allapot beúszás + ikon-libbenés (prefers-reduced-motion tiszteletben tartva).
   - Egységes dizájnrendszer, hogy ne hasson sablonosnak/félkésznek (javaslat: neobrutalista stílus vagy a nextlevelbuilder/ui-ux-pro-max-skill).
 - Adatvédelem, jogi, kommunikáció:
-  - Az adatvédelmi tájékoztatóba a „404 not found studio” mellé a tényleges adatkezelő(k) neve és elérhetősége (nyilvános kiadás előtt kötelező: bejelentkezés, feltöltött képek).
+  - Az adatvédelmi tájékoztatóba a „404 not found studio” mellé a tényleges adatkezelő(k) neve és elérhetősége (nyilvános kiadás előtt kötelező: bejelentkezés, feltöltött képek). KÉSZ 12-17: Arany Zoltán (magánszemély), hello@alltimegreats.me (Zolcs döntése: postacím nélkül).
   - Kapcsolati e-mail mindenhol: hello@alltimegreats.me (Zoho Mail, ingyenes csomag).
-  - tesztelok.html „3 Visszajelzés”: „Kétféleképpen jelezhetsz:”, de csak egy opció (Play Áruház) van → második csatorna (e-mail/Discord) vagy szöveg átírása.
+  - tesztelok.html „3 Visszajelzés”: „Kétféleképpen jelezhetsz:”, de csak egy opció (Play Áruház) van → második csatorna (e-mail/Discord) vagy szöveg átírása. KÉSZ 12-17: az e-mail csatorna visszakerült (Gmail-írás link, a cím a szövegben is).
 - Célcsoport: 18–24 évesek (egyetemista/középiskolás baráti társaságok); a funkciókat és a kommunikációt erre szabni.
 - Play Áruház zárt teszt: a 14 napos időszak alatt 1–2 kisebb frissítés (pl. kontraszt, szövegjavítások) a zárt sávra, hogy az élesítési kérdőívben visszajelzés-alapú fejlesztésekkel lehessen igazolni az aktivitást.
 

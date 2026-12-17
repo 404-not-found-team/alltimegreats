@@ -45,7 +45,8 @@
 .status-info { color: var(--accent-text); }
 
 /* Tartozások lista */
-.meta-szoveg { font-size: var(--fs-xs); opacity: 0.6; margin-top: 4px; }
+/* halvány szín az átlátszóság helyett: az opacity: 0.6 a világos témán 4,5:1 alá vitte */
+.meta-szoveg { font-size: var(--fs-xs); color: var(--text-secondary); margin-top: 4px; }
 
 /* Csoport adatok: tagsor */
 .tag-sor {
@@ -182,6 +183,41 @@
 .ures-allapot-gomb:focus-visible {
     outline: 3px solid var(--accent-text);
     outline-offset: 2px;
+}
+
+/* Apró mozgás, hogy az üres képernyő ne hasson félkésznek: a doboz finoman beúszik, az ikon egyszer
+   meglibben. Aki a rendszerben csökkentett mozgást kért, annak nincs animáció. */
+@media (prefers-reduced-motion: no-preference) {
+    .ures-allapot:not([hidden]) {
+        animation: ures-beuszas 0.35s ease-out both;
+    }
+
+    .ures-allapot:not([hidden]) .ures-allapot-ikon {
+        animation: ures-ikon-libbenes 0.9s ease-in-out 0.25s both;
+    }
+}
+
+@keyframes ures-beuszas {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes ures-ikon-libbenes {
+    0%, 100% { transform: none; }
+    30% { transform: translateY(-4px) rotate(-6deg); }
+    60% { transform: translateY(0) rotate(4deg); }
+}
+
+/* Csoport nélküli oldal (js/segedek/csoport-nelkul.js): kijelentkezve vagy csoport nélkül az oldal
+   tartalma helyett csak az üres állapot látszik */
+body.csoport-nelkul :is(.container-tartozasok, .tervek-oldal-tartalom, .hn-oldal, .kepek-oldal, .goatsgame-container) {
+    display: none;
+}
+
+.csoport-nelkul-doboz {
+    margin: 12px auto 0;
+    max-width: 520px;
+    width: calc(100% - 24px);
 }
 
 /* Meghívó: a csoport kezdőbetűje körben, alatta a név (nyitó oldal és a belépés ablak) */

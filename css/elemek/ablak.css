@@ -541,7 +541,6 @@ input.ablak-mezo[type="number"]::-webkit-outer-spin-button {
 
 .ablak-osszeg input::placeholder {
     color: var(--text-secondary);
-    opacity: 0.6;
 }
 
 .ablak-osszeg input::-webkit-inner-spin-button,
