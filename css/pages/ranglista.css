@@ -843,13 +843,27 @@
 }
 
 .rl-sav-mind {
+    display: inline-flex;
+    align-items: center;
     padding: 2px 0 2px 8px;
     border: 0;
     background: none;
     color: var(--accent-text);
     font: inherit;
-    font-weight: 700;
     cursor: pointer;
+}
+
+.rl-sav-mind[hidden] {
+    display: none;
+}
+
+.rl-sav-mind svg {
+    transition: transform 0.2s ease;
+}
+
+/* kinyitva a nyíl felfelé néz (= kevesebb) */
+.rl-sav-mind[aria-expanded="true"] svg {
+    transform: rotate(180deg);
 }
 
 .rl-sav-mind:focus-visible {

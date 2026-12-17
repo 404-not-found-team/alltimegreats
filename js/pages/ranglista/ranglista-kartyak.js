@@ -86,7 +86,7 @@ const TIEREK = [
     { kod: 'D', osztaly: 'megjobbansoha' },
 ];
 
-// Szintenként egy "sáv": balra a színes betű, jobbra fölül "5 ital" és a "Mind" gomb, alatta az italok egy
+// Szintenként egy "sáv": balra a színes betű, jobbra fölül "5 ital" és a "Mind" nyíl, alatta az italok egy
 // oldalra görgethető sorban. A "Mind" kinyitja a sávot (minden ital látszik, több sorban); csak akkor
 // látszik, ha nem fér ki minden egy sorba (frissitsSavokat).
 export function epitTierek() {
@@ -105,15 +105,18 @@ export function epitTierek() {
 
         const fej = ujElem('div', 'rl-sav-fej');
         const db = ujElem('span', 'rl-sav-db');
-        const mind = ujElem('button', 'rl-sav-mind', tr('show_all', 'Mind'));
+        // szöveg helyett nyíl: lefelé = mind (kinyit), felfelé (CSS forgatja) = kevesebb
+        const mind = ujElem('button', 'rl-sav-mind');
         mind.type = 'button';
         mind.hidden = true;
         mind.setAttribute('aria-expanded', 'false');
         mind.setAttribute('aria-controls', kartyaHely.id);
+        mind.setAttribute('aria-label', tr('show_all', 'Mind'));
+        mind.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>';
         mind.addEventListener('click', () => {
             const nyitva = sor.classList.toggle('kinyitva');
             mind.setAttribute('aria-expanded', String(nyitva));
-            mind.textContent = nyitva ? tr('show_less', 'Kevesebb') : tr('show_all', 'Mind');
+            mind.setAttribute('aria-label', nyitva ? tr('show_less', 'Kevesebb') : tr('show_all', 'Mind'));
         });
         fej.append(db, mind);
 
@@ -160,7 +163,7 @@ export function epitForrasDobozok() {
     kontener.replaceChildren(...K().fo.map(fo => {
         const doboz = ujElem('div', 'forras-doboz csukva');
         doboz.dataset.kategoria = fo.kod;
-        // fejléc: név · "43 hátra" · nyíl, alatta egy sáv, ami mutatja, mennyit tettetek már be (frissitsSzamlalokat)
+        // fejléc: név · "43 hátra" · nyíl, alatta egy sáv, ami tele indul és fogy, ahogy rangsoroltok (frissitsSzamlalokat)
         const fejlec = ujElem('div', 'forras-fejlec');
         fejlec.setAttribute('aria-expanded', 'false');
         billentyuvelKattinthato(fejlec, () => {
@@ -178,7 +181,7 @@ export function epitForrasDobozok() {
         nyil.appendChild(ut);
         const haladas = ujElem('progress', 'forras-haladas');
         haladas.max = 1;
-        haladas.value = 0;
+        haladas.value = 1;
         haladas.setAttribute('aria-hidden', 'true');
         fejlec.append(cim, szamlalo, nyil, haladas);
 

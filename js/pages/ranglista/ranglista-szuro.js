@@ -153,14 +153,14 @@ function frissitsSzamlalokat() {
             : kartyak.length;
         const szamlalo = doboz.querySelector('.ital-szamlalo');
         // ha még egy sincs rangsorolva: "53 ital", különben "43 hátra" (ennyi vár még rangsorolásra);
-        // a sáv alatta azt mutatja, mennyit tettetek már be a kategóriából
+        // a sáv alatta a hátralévőt mutatja: tele indul, és fogy, ahogy rangsoroltok
         if (szamlalo) szamlalo.textContent = lathato === osszesen
             ? tr('drinks_count', '{n} ital', { n: osszesen })
             : tr('n_left', '{n} hátra', { n: lathato });
         const haladas = doboz.querySelector('.forras-haladas');
         if (haladas) {
             haladas.max = Math.max(osszesen, 1);
-            haladas.value = osszesen - lathato;
+            haladas.value = lathato;
         }
         doboz.hidden = lathato === 0;
         lista.querySelectorAll('.ital-alcsoport').forEach(cs => {
