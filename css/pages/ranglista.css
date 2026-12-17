@@ -1053,11 +1053,6 @@
     position: relative;
 }
 
-.rad-var-gomb .rajz-ikon {
-    width: 18px;
-    height: 18px;
-}
-
 .rad-var-szam {
     position: absolute;
     top: 2px;

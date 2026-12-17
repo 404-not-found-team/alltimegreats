@@ -51,12 +51,15 @@
                 </button>
                 <!-- Rád vár: a gyors értékelés (ranglista-gyors.js) a fejlécből is elérhető, a szám a még
                      értékeletlen italokat mutatja; a "Nem ittam"-mal kihagyottak is benne vannak a sor végén;
-                     csak csoporttagnak látszik -->
+                     alapból látszik, csak csoport nélkül rejti el a JS -->
                 <button id="rad-var-gomb" data-katt="nyisdRadVarLista" class="gomb-szuro fejlec-gomb csak-teljes"
-                    data-i18n="waiting_drinks" hidden>Rád váró italok</button>
+                    data-i18n="waiting_drinks">Rád váró italok</button>
                 <button id="rad-var-gomb-rovid" data-katt="nyisdRadVarLista" class="gomb-szuro fejlec-gomb csak-rovid rad-var-gomb"
-                    data-i18n-attr="aria-label:waiting_drinks" aria-label="Rád váró italok" hidden>
-                    <span class="rajz-ikon rajz-csengo" aria-hidden="true"></span>
+                    data-i18n-attr="aria-label:waiting_drinks" aria-label="Rád váró italok">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M12 2a1.5 1.5 0 0 0-1.5 1.5v.7A6 6 0 0 0 6 10v4.5L4.3 17A.6.6 0 0 0 4.8 18h14.4a.6.6 0 0 0 .5-1L18 14.5V10a6 6 0 0 0-4.5-5.8v-.7A1.5 1.5 0 0 0 12 2z"></path>
+                        <path d="M9.5 19.5a2.5 2.5 0 0 0 5 0z"></path>
+                    </svg>
                     <span id="rad-var-szam" class="rad-var-szam" aria-hidden="true" hidden></span>
                 </button>
                 <button id="uj-ital-gomb" data-katt="nyisdUjItalModal" class="gomb-uj-ital fejlec-gomb csak-teljes"
