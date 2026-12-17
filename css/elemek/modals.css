@@ -1058,3 +1058,25 @@
 .tag-menu button.veszely {
     color: var(--hiba-color);
 }
+
+/* Lebegő ⋯ menü (Popover API, top layer): a gomb mellett, minden fölött; a top/right/bottom értéket a
+   js/settings/csoport-adatok.js adja egy saját stíluslapból */
+.tag-menu.tag-popover {
+    position: fixed;
+    inset: auto;
+    min-width: 210px;
+    margin: 0;
+    padding: 4px;
+    background: linear-gradient(var(--card-bg), var(--card-bg)), var(--bg-color);
+    color: var(--text-primary);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+}
+
+.tag-menu.tag-popover:not(:popover-open) {
+    display: none;
+}
+
+.tag-menu.tag-popover button:hover,
+.tag-menu.tag-popover button:focus-visible {
+    background: var(--inner-bg);
+}

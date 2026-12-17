@@ -37,8 +37,29 @@ export function initGroupDetails() {
     if (get('profile-group-name')) get('profile-group-name').textContent = group?.group_name || '';
   };
 
-  // Melyik tag ⋯ menüje van nyitva (egyszerre csak egy)
+  // Melyik tag ⋯ menüje van nyitva (egyszerre csak egy) – csak a régi, beágyazott menünél (Popover API nélkül)
   let nyitottMenu = null;
+
+  // A ⋯ menü lebegő popoverként nyílik, minden fölött (top layer), a gomb alatt jobbra igazítva;
+  // ha lent nincs hely, fölötte. Kívülre bökve, Esc-re vagy görgetéskor bezárul.
+  // A helyét egy saját stíluslap adja (CSP: nincs style attribútum, mint a js/segedek/szin-osztaly.js).
+  const vanPopover = typeof HTMLElement.prototype.togglePopover === 'function'
+    && 'adoptedStyleSheets' in Document.prototype && typeof CSSStyleSheet === 'function';
+  let helyLap = null;
+  function popoverHelye(gomb, menu) {
+    if (!helyLap) {
+      helyLap = new CSSStyleSheet();
+      document.adoptedStyleSheets = [...document.adoptedStyleSheets, helyLap];
+    }
+    const r = gomb.getBoundingClientRect();
+    const jobb = Math.max(8, window.innerWidth - r.right);
+    helyLap.replaceSync(`.tag-popover:popover-open { top: ${Math.round(r.bottom + 6)}px; right: ${Math.round(jobb)}px; }`);
+    const m = menu.getBoundingClientRect();
+    if (m.bottom > window.innerHeight - 8 && r.top - 6 - m.height > 8) {
+      helyLap.replaceSync(`.tag-popover:popover-open { bottom: ${Math.round(window.innerHeight - r.top + 6)}px; right: ${Math.round(jobb)}px; }`);
+    }
+  }
+  const gorgetesreZar = () => document.querySelector('.tag-popover:popover-open')?.hidePopover();
 
   // Egy tag sora: monogram, név, admin jelvény; adminnak a többiek mellett ⋯ menü
   // (Admin jog átadása, Eltávolítás a csoportból)
@@ -73,30 +94,53 @@ export function initGroupDetails() {
       pontok.className = 'beall-ikon-gomb lapos tag-menu-gomb';
       pontok.innerHTML = IKON.pontok;
       pontok.setAttribute('aria-label', tr('member_actions', 'Műveletek: {name}', { name: m.display_name }));
-      pontok.setAttribute('aria-expanded', String(nyitottMenu === m.user_id));
+      pontok.setAttribute('aria-expanded', String(!vanPopover && nyitottMenu === m.user_id));
       pontok.setAttribute('aria-controls', menuId);
-      pontok.addEventListener('click', () => {
-        nyitottMenu = nyitottMenu === m.user_id ? null : m.user_id;
-        renderTagok();
-        if (nyitottMenu) document.getElementById(menuId)?.querySelector('button')?.focus();
-      });
       row.appendChild(pontok);
 
       const menu = document.createElement('div');
       menu.id = menuId;
       menu.className = 'tag-menu';
-      menu.hidden = nyitottMenu !== m.user_id;
       const atad = document.createElement('button');
       atad.type = 'button';
       atad.textContent = tr('transfer_admin', 'Admin jog átadása');
-      atad.addEventListener('click', () => adminAtadas(m));
       const eltavolit = document.createElement('button');
       eltavolit.type = 'button';
       eltavolit.className = 'veszely';
       eltavolit.textContent = tr('remove_from_group', 'Eltávolítás a csoportból');
-      eltavolit.addEventListener('click', () => tagEltavolitasa(m));
       menu.append(atad, eltavolit);
       wrap.appendChild(menu);
+
+      if (vanPopover) {
+        menu.popover = 'auto';
+        menu.classList.add('tag-popover');
+        // a gombra bökve a light dismiss már bezárta: ilyenkor ne nyíljon újra
+        let epp = false;
+        pontok.addEventListener('pointerdown', () => { epp = menu.matches(':popover-open'); });
+        pontok.addEventListener('click', () => {
+          if (epp || menu.matches(':popover-open')) { epp = false; menu.hidePopover(); return; }
+          menu.showPopover();
+          popoverHelye(pontok, menu);
+          atad.focus();
+        });
+        menu.addEventListener('toggle', (e) => {
+          const nyitva = e.newState === 'open';
+          pontok.setAttribute('aria-expanded', String(nyitva));
+          if (nyitva) window.addEventListener('scroll', gorgetesreZar, { capture: true, once: true });
+          else window.removeEventListener('scroll', gorgetesreZar, { capture: true });
+        });
+        atad.addEventListener('click', () => { menu.hidePopover(); adminAtadas(m); });
+        eltavolit.addEventListener('click', () => { menu.hidePopover(); tagEltavolitasa(m); });
+      } else {
+        menu.hidden = nyitottMenu !== m.user_id;
+        pontok.addEventListener('click', () => {
+          nyitottMenu = nyitottMenu === m.user_id ? null : m.user_id;
+          renderTagok();
+          if (nyitottMenu) document.getElementById(menuId)?.querySelector('button')?.focus();
+        });
+        atad.addEventListener('click', () => adminAtadas(m));
+        eltavolit.addEventListener('click', () => tagEltavolitasa(m));
+      }
     }
     return wrap;
   }
