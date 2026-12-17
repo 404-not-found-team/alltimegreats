@@ -1366,5 +1366,13 @@
     "matches": "Meccsek",
     "filter_by_game": "Szűrés játékra",
     "match_count": "{n} meccs",
-    "no_matches_yet": "Még nincs lejátszott meccs."
+    "no_matches_yet": "Még nincs lejátszott meccs.",
+    "news_change_count": "{n} változás",
+    "news_area_drinks": "Ranglista",
+    "news_area_debts": "Tartozások",
+    "news_area_home": "Főoldal",
+    "news_area_games": "Tabella",
+    "news_area_days": "Hány napja",
+    "news_area_pictures": "Képek",
+    "news_area_other": "Egyéb"
 }

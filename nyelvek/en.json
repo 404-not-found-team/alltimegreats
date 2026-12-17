@@ -1381,5 +1381,13 @@
     "matches": "Matches",
     "filter_by_game": "Filter by game",
     "match_count": "Matches: {n}",
-    "no_matches_yet": "No matches played yet."
+    "no_matches_yet": "No matches played yet.",
+    "news_change_count": "Changes: {n}",
+    "news_area_drinks": "Tier list",
+    "news_area_debts": "Debts",
+    "news_area_home": "Home",
+    "news_area_games": "Scoreboard",
+    "news_area_days": "Days since",
+    "news_area_pictures": "Pictures",
+    "news_area_other": "Other"
 }

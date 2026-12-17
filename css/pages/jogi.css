@@ -237,21 +237,90 @@
     overflow-wrap: break-word;
 }
 
-/* Újdonságok oldal (ujdonsagok.html): dátumonként egy blokk, a legfrissebb "Új" jellel */
+/* Újdonságok oldal (ujdonsagok.html): idővonal, kiadásonként (<details>) a változások területenként,
+   a menü saját (filled) ikonjaival; a legfrissebb nyitva, "Új" jellel (js/pages/tesztelok/ujdonsagok.js) */
 .ujdonsag-lista {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
+    position: relative;
+    margin-top: 18px;
+    padding-left: 28px;
 }
 
-.ujdonsag-bejegyzes h4 {
+/* a függőleges vonal */
+.ujdonsag-lista::before {
+    content: "";
+    position: absolute;
+    left: 7px;
+    top: 8px;
+    bottom: 8px;
+    width: 2px;
+    border-radius: 1px;
+    background: var(--border-color);
+}
+
+/* területek színe (css/base/valtozok.css) és ikonja (img/nav/*_filled.webp, maszkként) */
+.terulet-ranglista { --terulet-szin: var(--terulet-sarga); --terulet-ikon: url("../../img/nav/drinks_filled.webp"); }
+.terulet-tartozasok { --terulet-szin: var(--terulet-zold); --terulet-ikon: url("../../img/nav/debts_filled.webp"); }
+.terulet-fooldal { --terulet-szin: var(--terulet-lila); --terulet-ikon: url("../../img/nav/home_filled.webp"); }
+.terulet-jatekok { --terulet-szin: var(--terulet-kek); --terulet-ikon: url("../../img/nav/games_filled.webp"); }
+.terulet-hanynapja { --terulet-szin: var(--terulet-rozsa); --terulet-ikon: url("../../img/nav/clock_filled.webp"); }
+.terulet-kepek { --terulet-szin: var(--terulet-turkiz); --terulet-ikon: url("../../img/nav/picture_filled.webp"); }
+.terulet-egyeb { --terulet-szin: var(--text-secondary); --terulet-ikon: url("../../img/nav/testers_filled.webp"); }
+
+.ujdonsag-kiadas {
+    position: relative;
+    margin-bottom: 22px;
+}
+
+/* pötty a vonalon; a legfrissebbé kiemelt */
+.ujdonsag-kiadas::before {
+    content: "";
+    position: absolute;
+    left: -28px;
+    top: 5px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    box-sizing: border-box;
+    background: var(--bg-color);
+    border: 3px solid var(--border-color);
+}
+
+.ujdonsag-kiadas.friss::before {
+    background: var(--accent-color);
+    border-color: color-mix(in srgb, var(--accent-color) 40%, transparent);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent-color) 20%, transparent);
+}
+
+.ujdonsag-kiadas summary {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    cursor: pointer;
+    list-style: none;
+    border-radius: 8px;
+}
+
+.ujdonsag-kiadas summary::-webkit-details-marker {
+    display: none;
+}
+
+.ujdonsag-kiadas summary:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 4px;
+}
+
+.ujdonsag-kiadas-cim {
     display: flex;
     align-items: center;
     gap: 8px;
+    color: var(--text-primary);
+    font-size: var(--fs-lg);
+    font-weight: 700;
+    line-height: 1.3;
 }
 
 .ujdonsag-uj-jel {
-    padding: 2px 8px;
+    padding: 2px 9px;
     border-radius: 999px;
     background: var(--accent-color);
     color: var(--on-accent);
@@ -259,6 +328,105 @@
     font-weight: 700;
 }
 
-.ujdonsag-bejegyzes ul {
-    list-style: disc;
+/* összecsukva: "18 változás" + a területek kis ikonjai + "lenyit" nyíl */
+.ujdonsag-attekintes {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    color: var(--text-secondary);
+    font-size: var(--fs-sm);
+}
+
+.ujdonsag-attekintes::after {
+    content: "";
+    width: 8px;
+    height: 8px;
+    margin-left: auto;
+    margin-right: 4px;
+    border-right: 2px solid var(--accent-text);
+    border-bottom: 2px solid var(--accent-text);
+    transform: translateY(-2px) rotate(45deg);
+    transition: transform 0.2s ease;
+}
+
+.ujdonsag-kiadas[open] .ujdonsag-attekintes {
+    display: none;
+}
+
+.ujdonsag-ikon {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    display: inline-grid;
+    place-items: center;
+    background: color-mix(in srgb, var(--terulet-szin) 18%, transparent);
+}
+
+.ujdonsag-ikon > span {
+    width: 20px;
+    height: 20px;
+    background-color: var(--terulet-szin);
+    -webkit-mask: var(--terulet-ikon) center / contain no-repeat;
+    mask: var(--terulet-ikon) center / contain no-repeat;
+}
+
+.ujdonsag-ikon.kicsi {
+    width: 24px;
+    height: 24px;
+    border-radius: 8px;
+}
+
+.ujdonsag-ikon.kicsi > span {
+    width: 15px;
+    height: 15px;
+}
+
+.ujdonsag-teruletek {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.ujdonsag-terulet {
+    padding: 12px;
+    border-radius: 14px;
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+}
+
+.jogi-oldal .ujdonsag-terulet h5 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    font-size: var(--fs-base);
+    font-weight: 700;
+    color: color-mix(in srgb, var(--terulet-szin) 75%, var(--text-primary));
+}
+
+.jogi-oldal .ujdonsag-terulet ul {
+    margin: 6px 0 0;
+    padding: 0 0 0 42px;
+    list-style: none;
+}
+
+.jogi-oldal .ujdonsag-terulet li {
+    position: relative;
+    margin: 6px 0;
+    font-size: var(--fs-sm);
+    line-height: 1.5;
+}
+
+.jogi-oldal .ujdonsag-terulet li::before {
+    content: "";
+    position: absolute;
+    left: -13px;
+    top: 0.6em;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--terulet-szin);
 }

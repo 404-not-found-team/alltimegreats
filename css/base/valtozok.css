@@ -20,7 +20,14 @@
     --fenykep-szoveg: #ffffff;      /* fénykép / sötét áttetsző sáv fölötti felirat */
     --kapcsolo-gomb: #ffffff;       /* a kapcsolók (toggle) kerek fogantyúja */
     --monogram-szoveg: #ffffff;     /* a tag saját színű körén a monogram */
-    --szines-felirat: #15121f;      /* sötét felirat a világosított tag-/játékszínen (Játékok: monogram) */
+    --szines-felirat: #15121f;
+    /* Újdonságok: a területek (Ranglista, Tartozások…) jelzőszínei, minden témában ugyanazok */
+    --terulet-sarga: #f59e0b;
+    --terulet-zold: #10b981;
+    --terulet-lila: #8b5cf6;
+    --terulet-kek: #3b82f6;
+    --terulet-rozsa: #ec4899;
+    --terulet-turkiz: #14b8a6;      /* sötét felirat a világosított tag-/játékszínen (Játékok: monogram) */
     --tier-szoveg: #141417;         /* felirat a ranglista szintjeinek (S–D) világos színein */
     --ital-alapszin: #cccccc;       /* színezett italkép, ha nincs megadva szín */
     --keszulek-keret: #0b0b0c;      /* a telepítési útmutató telefon-rajzának kerete */

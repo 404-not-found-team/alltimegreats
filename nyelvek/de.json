@@ -1381,5 +1381,13 @@
     "matches": "Partien",
     "filter_by_game": "Nach Spiel filtern",
     "match_count": "Partien: {n}",
-    "no_matches_yet": "Noch keine Partien gespielt."
+    "no_matches_yet": "Noch keine Partien gespielt.",
+    "news_change_count": "Änderungen: {n}",
+    "news_area_drinks": "Rangliste",
+    "news_area_debts": "Schulden",
+    "news_area_home": "Startseite",
+    "news_area_games": "Tabelle",
+    "news_area_days": "Tage seit",
+    "news_area_pictures": "Bilder",
+    "news_area_other": "Sonstiges"
 }
