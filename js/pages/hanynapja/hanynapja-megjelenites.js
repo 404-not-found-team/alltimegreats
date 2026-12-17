@@ -187,7 +187,7 @@ function csoportRangsor(group, sajatId, nev) {
 
     // "Leszoktak" – a megszokott napszám-rangsor (első három + a saját helyezésed)
     if (leszoktak.length) {
-        if (sohak.length) doboz.append(alcim(tr('hn_quit_section', 'Leszoktak'), false));
+        if (sohak.length) doboz.append(alcim(tr('hn_quit_section', 'Streak'), false));
         const lista = document.createElement('ol');
         lista.className = 'hn-top-lista';
         leszoktak.slice(0, 3).forEach(h => {
