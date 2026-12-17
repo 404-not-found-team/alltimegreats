@@ -54,6 +54,24 @@ export function frissitsRadVar() {
     const n = radVarItalok().length;
     sav.hidden = n === 0;
     document.getElementById('rl-rad-var-cim').textContent = tr('waiting_for_you', '{n} ital vár rád', { n });
+    frissitsRadVarGombot(n);
+}
+
+// A fejléc gombja a szűrő mellett: csoporttagnak mindig látszik (0-nál a "Mindent értékeltél" nyílik),
+// a kis szám a még értékeletlen italokat mutatja
+function frissitsRadVarGombot(n) {
+    const csoportban = vanCsoport() && !!sajatId();
+    ['rad-var-gomb', 'rad-var-gomb-rovid'].forEach(id => {
+        const gomb = document.getElementById(id);
+        if (!gomb) return;
+        gomb.hidden = !csoportban;
+        gomb.title = tr('waiting_for_you', '{n} ital vár rád', { n });
+    });
+    const szam = document.getElementById('rad-var-szam');
+    if (szam) {
+        szam.hidden = n === 0;
+        szam.textContent = n > 99 ? '99+' : String(n);
+    }
 }
 
 // ---------- Az ablak ----------
@@ -69,8 +87,8 @@ export function gyorsErtekelesBekotese(szavaz) {
 export function nyisdGyorsErtekeles() {
     sor = radVarItalok();
     osszesen = sor.length;
-    if (!osszesen) return;
-    kirajzol();
+    if (!osszesen && !vanCsoport()) return;
+    kirajzol(); // ha nincs mit értékelni, a "Mindent értékeltél" jelenik meg
     goatsAblak.nyit('gyors-ertekeles', { bezaras: zardGyorsErtekeles });
 }
 

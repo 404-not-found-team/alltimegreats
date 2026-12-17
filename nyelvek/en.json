@@ -1143,6 +1143,7 @@
     "sw_round_down_desc": "A group's tier is the average of the votes. If the average is exactly between two tiers (e.g. one A and one B), it goes to the lower one (B) when on, and the higher one (A) when off. Applies to every group and is recalculated immediately.",
     "waiting_for_you": "{n} drinks waiting for you",
     "waiting_for_you_sub": "Your group has already ranked them",
+    "waiting_drinks": "Drinks waiting for you",
     "rate_them": "Rate them",
     "quick_rating": "Quick rating",
     "all_rated": "You've rated everything",

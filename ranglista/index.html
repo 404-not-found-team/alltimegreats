@@ -49,6 +49,15 @@
                         <path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z"></path>
                     </svg>
                 </button>
+                <!-- Rád vár: a gyors értékelés (ranglista-gyors.js) a fejlécből is elérhető, a szám a még
+                     értékeletlen italokat mutatja; csak csoporttagnak látszik -->
+                <button id="rad-var-gomb" data-katt="nyisdGyorsErtekeles" class="gomb-szuro fejlec-gomb csak-teljes"
+                    data-i18n="waiting_drinks" hidden>Rád váró italok</button>
+                <button id="rad-var-gomb-rovid" data-katt="nyisdGyorsErtekeles" class="gomb-szuro fejlec-gomb csak-rovid rad-var-gomb"
+                    data-i18n-attr="aria-label:waiting_drinks" aria-label="Rád váró italok" hidden>
+                    <span class="rajz-ikon rajz-csengo" aria-hidden="true"></span>
+                    <span id="rad-var-szam" class="rad-var-szam" aria-hidden="true" hidden></span>
+                </button>
                 <button id="uj-ital-gomb" data-katt="nyisdUjItalModal" class="gomb-uj-ital fejlec-gomb csak-teljes"
                     data-i18n="add_new_drink">Új ital hozzáadása</button>
                 <button id="uj-ital-gomb-rovid" data-katt="nyisdUjItalModal" class="gomb-uj-ital fejlec-gomb csak-rovid"

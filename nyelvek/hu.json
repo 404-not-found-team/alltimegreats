@@ -1128,6 +1128,7 @@
     "sw_round_down_desc": "A csoport szintje a szavazatok átlaga. Ha az átlag pont két szint között van (pl. egy A és egy B), bekapcsolva az alsóra (B), kikapcsolva a felsőre (A) kerül. Minden csoportra vonatkozik, átállításkor azonnal újraszámolódik.",
     "waiting_for_you": "{n} ital vár rád",
     "waiting_for_you_sub": "A csoport már rangsorolta őket",
+    "waiting_drinks": "Rád váró italok",
     "rate_them": "Értékelem",
     "quick_rating": "Gyors értékelés",
     "all_rated": "Mindent értékeltél",

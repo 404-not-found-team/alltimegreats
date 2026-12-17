@@ -1042,3 +1042,39 @@
     font-size: var(--fs-sm);
     font-weight: 700;
 }
+
+/* Rád vár gomb a fejlécben, a szűrő mellett (ranglista-gyors.js). A fejlécgombok display-e erősebb a
+   sima [hidden]-nél, ezért itt külön elrejtjük; a csengő mellett kis szám mutatja, hány ital vár rád. */
+.fejlec-gombok .fejlec-gomb[hidden] {
+    display: none;
+}
+
+.fejlec-gombok .rad-var-gomb {
+    position: relative;
+}
+
+.rad-var-gomb .rajz-ikon {
+    width: 18px;
+    height: 18px;
+}
+
+.rad-var-szam {
+    position: absolute;
+    top: 2px;
+    right: 0;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: var(--accent-color);
+    color: var(--on-accent);
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 16px;
+    text-align: center;
+    pointer-events: none;
+}
+
+.rad-var-szam[hidden] {
+    display: none;
+}
