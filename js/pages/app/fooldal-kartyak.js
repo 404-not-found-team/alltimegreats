@@ -48,7 +48,7 @@ function egyenlegKirajzol(osszesites) {
     nettoElem.classList.toggle('fo-plusz', netto > 0);
     nettoElem.classList.toggle('fo-minusz', netto < 0);
 
-    // "Ferinek · Ákostól", a nagyobb összegek elöl
+    // "Ferinek és Ákostól", a nagyobb összegek elöl
     const sorok = [
         ...tartozom.map(s => ({ osszeg: Number(s.nyitott_osszeg), plusz: false, szoveg: nakNek(nev(s.hitelezo_id)) })),
         ...nekem.map(s => ({ osszeg: Number(s.nyitott_osszeg), plusz: true, szoveg: tolTol(nev(s.ados_id)) })),
@@ -68,13 +68,22 @@ function egyenlegKirajzol(osszesites) {
             sor.textContent = s.szoveg;
             return sor;
         });
-        if (sorok.length > EGYENLEG_SOROK) {
+        // "Zalántól és Ákostól" / "Zalántól, Ákostól és Feritől" (a nyelv szerinti felsorolás, Intl.ListFormat);
+        // ha több van, a végén "…, Feritől és még 2" (a "és még" a fordításban van)
+        const tobbDb = sorok.length - EGYENLEG_SOROK;
+        let reszek;
+        if (tobbDb > 0) {
             const tobb = document.createElement('span');
             tobb.className = 'fo-egyenleg-ures';
-            tobb.textContent = tr('home_balance_more', 'és még {n}', { n: sorok.length - EGYENLEG_SOROK });
-            elemek.push(tobb);
+            tobb.textContent = tr('home_balance_more', 'és még {n}', { n: tobbDb });
+            reszek = [...elemek.flatMap((e, i) => (i ? [', ', e] : [e])), ' ', tobb];
+        } else {
+            const felsorolas = new Intl.ListFormat(goatsNyelv.locale(), { type: 'conjunction' });
+            let i = 0;
+            reszek = felsorolas.formatToParts(elemek.map(e => e.textContent))
+                .map(r => (r.type === 'element' ? elemek[i++] : r.value));
         }
-        lista.replaceChildren(...elemek);
+        lista.replaceChildren(...reszek);
     }
     kartya.href = ut('tartozasok/');
     kartya.hidden = false;

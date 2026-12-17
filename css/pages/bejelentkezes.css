@@ -758,22 +758,15 @@
 }
 
 .fo-egyenleg-sorok {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
+    /* folyó szöveg: a nevek között "és" / vessző (fooldal-kartyak.js) */
+    display: block;
+    color: var(--text-secondary);
     min-width: 0;
     font-size: var(--fs-sm);
 }
 
 .fo-egyenleg-sor {
     font-weight: 600;
-}
-
-/* a nevek egy sorban, ponttal elválasztva: "Zalántól · Ákostól" */
-.fo-egyenleg-sorok > * + *::before {
-    content: "·";
-    margin: 0 6px;
-    color: var(--text-secondary);
 }
 
 .fo-egyenleg-ures {
