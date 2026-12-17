@@ -4,6 +4,42 @@
 // Ugyanezt a listát mutatja a nyilvános Újdonságok oldal is (ujdonsagok.html, js/pages/tesztelok/ujdonsagok.js).
 export const UJDONSAGOK = [
     {
+        datum: '2026-12-17',
+        hu: [
+            'Ranglista: a fejlécben, a szűrő mellett egy csengő gomb mutatja, hány ital vár rád; azokat is, amiket a „Nem ittam”-mal kihagytál',
+            'Ranglista: a „Mind” / „Kevesebb” helyett nyíl nyitja a sorokat, és a „Még nincs a listán” csík tele indul, majd ahogy besoroltok, fogy',
+            'Tabella: új Állás (összpont szerinti rangsor, névre bökve játékonkénti bontás) és Meccsek kártyák, telefonon élénkebb színekkel',
+            'Hány napja: a „Leszoktak” rész új neve Streak',
+            'Tartozások: a tartozás a név mellett, egy sorban látszik, a rendezett tagok nem jelennek meg a listában',
+            'Tartozások: gépen a részletek középen, ablakban nyílnak meg, és a kifizetett tételeknél már nincs kuka',
+            'Főoldal, Egyenleg: a nagy összeg mellett csak a nevek állnak, pl. „Zalántól és Ákostól”',
+            'Főoldal: a Közelgő események naptára három hetet mutat',
+            'Főoldal: gépen öt kép látszik a képsávban, három méretben; telefonon marad a három',
+        ],
+        en: [
+            'Tier list: a bell button next to the filter shows how many drinks are waiting for you, including the ones you skipped with “Haven’t had it”',
+            'Tier list: an arrow opens the rows instead of “All” / “Less”, and the “Not on the list yet” bar starts full and shrinks as you rank',
+            'Standings: new Standings (ranked by total points, tap a name for points per game) and Matches cards, with brighter colours on phones',
+            'Days since: the “Quit” section is now called Streak',
+            'Debts: each debt sits next to the name on the same line, and settled members are no longer listed',
+            'Debts: on computers the details open in a centred window, and paid items no longer have a delete button',
+            'Home, Balance: next to the big amount only the names are shown, e.g. “from Zalán and Ákos”',
+            'Home: the Upcoming events calendar now shows three weeks',
+            'Home: on computers the photo strip shows five photos in three sizes; phones keep three',
+        ],
+        de: [
+            'Rangliste: eine Glocke neben dem Filter zeigt, wie viele Getränke auf dich warten, auch die mit „Nicht getrunken“ übersprungenen',
+            'Rangliste: ein Pfeil statt „Alle“ / „Weniger“ klappt die Reihen auf, und der Balken „Noch nicht auf der Liste“ startet voll und schrumpft beim Einstufen',
+            'Tabelle: neue Karten Stand (nach Gesamtpunkten, Tippen auf einen Namen zeigt die Punkte pro Spiel) und Partien, auf dem Handy mit kräftigeren Farben',
+            'Tage seit: der Bereich „Aufgehört“ heißt jetzt Serie',
+            'Schulden: die Schuld steht in derselben Zeile neben dem Namen, ausgeglichene Mitglieder werden nicht mehr aufgelistet',
+            'Schulden: am Computer öffnen sich die Details in einem Fenster in der Mitte, und bezahlte Einträge haben keinen Löschknopf mehr',
+            'Startseite, Kontostand: neben dem großen Betrag stehen nur noch die Namen, z. B. „von Zalán und Ákos“',
+            'Startseite: der Kalender bei den anstehenden Terminen zeigt drei Wochen',
+            'Startseite: am Computer zeigt der Bildstreifen fünf Bilder in drei Größen, auf dem Handy bleiben es drei',
+        ],
+    },
+    {
         datum: '2026-12-03',
         hu: [
             'Ranglista pontozás: mindenki a saját szavazatát adja, a csoport szintje a szavazatok átlaga; az adatlapon látod, ki mire szavazott',
