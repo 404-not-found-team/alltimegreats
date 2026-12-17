@@ -23,6 +23,7 @@
     --tier-szoveg: #141417;         /* felirat a ranglista szintjeinek (S–D) világos színein */
     --ital-alapszin: #cccccc;       /* színezett italkép, ha nincs megadva szín */
     --keszulek-keret: #0b0b0c;      /* a telepítési útmutató telefon-rajzának kerete */
+    --qr-hatter: #ffffff;           /* meghívó QR-kód alapja: minden témában fehér, hogy a kamera beolvassa */
     --google-hatter: #ffffff;       /* Google bejelentkezés gomb (a Google arculata szerint) */
     --google-szoveg: #333333;
 }

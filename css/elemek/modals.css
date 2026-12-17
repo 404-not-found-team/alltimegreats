@@ -792,7 +792,7 @@
     width: 220px;
     height: 220px;
     border-radius: 12px;
-    background: #ffffff;
+    background: var(--qr-hatter);
     image-rendering: pixelated;
 }
 
