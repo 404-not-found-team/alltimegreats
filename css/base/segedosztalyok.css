@@ -284,3 +284,42 @@ body.csoport-nelkul :is(.container-tartozasok, .tervek-oldal-tartalom, .hn-oldal
     width: 30px;
     height: 30px;
 }
+
+/* Egységes vissza gomb (jogi oldalak, Újdonságok, Tesztelők, 404): kapszula, nyíl + felirat.
+   Használat: <a class="vissza-gomb" href="…"><svg …/><span data-i18n="…">…</span></a> */
+.vissza-gomb {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 0 14px 0 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border-color);
+    background: var(--inner-bg);
+    color: var(--text-primary);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    box-sizing: border-box;
+    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.1s ease;
+}
+
+.vissza-gomb svg {
+    flex-shrink: 0;
+    color: var(--accent-text);
+}
+
+.vissza-gomb:hover {
+    border-color: color-mix(in srgb, var(--accent-color) 50%, var(--border-color));
+}
+
+.vissza-gomb:active {
+    transform: scale(0.97);
+}
+
+.vissza-gomb:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 2px;
+}
+

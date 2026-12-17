@@ -16,6 +16,7 @@
 
 .jogi-oldal h1 {
     margin: 0 0 2px;
+    text-align: left;
     font-size: var(--fs-xl);
     line-height: 1.25;
 }
@@ -26,21 +27,13 @@
     font-size: var(--fs-sm);
 }
 
-.jogi-oldal a {
+.jogi-oldal a:not(.vissza-gomb) {
     color: var(--accent-text);
 }
 
-/* Vissza link a lap tetején */
-.jogi-vissza,
-.jogi-oldal > p:first-child {
-    margin: 0 0 14px;
-    font-size: var(--fs-sm);
-}
-
-.jogi-vissza a,
-.jogi-oldal > p:first-child a {
-    font-weight: 600;
-    text-decoration: none;
+/* Vissza gomb a lap tetején (a kinézete közös: .vissza-gomb, css/base/segedosztalyok.css) */
+.jogi-vissza {
+    margin: 0 0 16px;
 }
 
 /* A navbar.css globális ul-szabálya (kártya: háttér, árnyék, flex) itt nem kell: sima felsorolás */

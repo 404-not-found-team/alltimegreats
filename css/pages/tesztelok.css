@@ -17,7 +17,6 @@
     font-size: var(--fs-sm);
 }
 
-.to-vissza a,
 .to-lab a {
     color: var(--accent-text);
 }
