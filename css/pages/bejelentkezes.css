@@ -759,14 +759,21 @@
 
 .fo-egyenleg-sorok {
     display: flex;
-    flex-direction: column;
-    gap: 2px;
+    flex-wrap: wrap;
+    align-items: baseline;
     min-width: 0;
     font-size: var(--fs-sm);
 }
 
 .fo-egyenleg-sor {
     font-weight: 600;
+}
+
+/* a nevek egy sorban, ponttal elválasztva: "Zalántól · Ákostól" */
+.fo-egyenleg-sorok > * + *::before {
+    content: "·";
+    margin: 0 6px;
+    color: var(--text-secondary);
 }
 
 .fo-egyenleg-ures {

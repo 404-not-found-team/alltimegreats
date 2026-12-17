@@ -48,7 +48,7 @@ function egyenlegKirajzol(osszesites) {
     nettoElem.classList.toggle('fo-plusz', netto > 0);
     nettoElem.classList.toggle('fo-minusz', netto < 0);
 
-    // "−2 124 Ft Ferinek" / "+1 500 Ft Ákostól", a nagyobb összegek elöl
+    // "Ferinek · Ákostól", a nagyobb összegek elöl
     const sorok = [
         ...tartozom.map(s => ({ osszeg: Number(s.nyitott_osszeg), plusz: false, szoveg: nakNek(nev(s.hitelezo_id)) })),
         ...nekem.map(s => ({ osszeg: Number(s.nyitott_osszeg), plusz: true, szoveg: tolTol(nev(s.ados_id)) })),
@@ -64,8 +64,8 @@ function egyenlegKirajzol(osszesites) {
         const elemek = sorok.slice(0, EGYENLEG_SOROK).map(s => {
             const sor = document.createElement('span');
             sor.className = `fo-egyenleg-sor ${s.plusz ? 'fo-plusz' : 'fo-minusz'}`;
-            // egyetlen tételnél az összeg ugyanaz, mint a nagy szám: ott elég, kitől / kinek
-            sor.textContent = sorok.length === 1 ? s.szoveg : `${s.plusz ? '+' : '−'}${formatFt(s.osszeg)} ${s.szoveg}`;
+            // összeg nélkül, csak kitől / kinek (a szín mutatja az irányt, az összegek a Tartozások oldalon)
+            sor.textContent = s.szoveg;
             return sor;
         });
         if (sorok.length > EGYENLEG_SOROK) {
