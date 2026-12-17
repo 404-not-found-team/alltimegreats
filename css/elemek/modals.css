@@ -224,10 +224,15 @@
     margin-bottom: 6px;
 }
 
+/* ugyanolyan, mint a fejléc profil-köre (css/elemek/oldal-fejlec.css): kiemelő színű keret, nem kitöltve */
 #profile-modal .google-avatar-circle.large {
     width: 44px;
     height: 44px;
+    box-sizing: border-box;
     font-size: var(--fs-xl);
+    background: var(--card-bg);
+    border: 2px solid var(--accent-color);
+    color: var(--accent-text);
 }
 
 #profile-modal .google-user-info h3 {

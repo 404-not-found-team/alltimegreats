@@ -29,8 +29,8 @@ export function initGroupDetails() {
 
   const updateAvatars = () => {
     const { group, displayName } = getState();
-    const emoji = localStorage.getItem('goats_group_emoji');
-    const sign = emoji || (group?.group_name || displayName || '🐐').charAt(0).toUpperCase();
+    // a profil-avatar (fejléc és a profil menü) a felhasználó nevének első betűje, nem a csoporté
+    const sign = (displayName || '?').charAt(0).toUpperCase();
     if (get('group-avatar-badge')) get('group-avatar-badge').textContent = sign;
     if (get('header-user-avatar')) get('header-user-avatar').textContent = sign;
     if (get('header-group-name')) get('header-group-name').textContent = group?.group_name || '';
@@ -191,7 +191,7 @@ export function initGroupDetails() {
     if (!group) return;
 
     // Fejléc: név, "4 tag · te vagy az admin", ceruza (csak adminnak)
-    get('csoport-fej-jel').textContent = get('group-avatar-badge')?.textContent || (group.group_name || '?').charAt(0).toUpperCase();
+    get('csoport-fej-jel').textContent = localStorage.getItem('goats_group_emoji') || (group.group_name || '?').charAt(0).toUpperCase();
     get('csoport-fej-nev').textContent = group.group_name || '';
     get('csoport-fej-info').textContent = isAdmin
       ? tr('n_members_you_admin', '{n} tag · te vagy az admin', { n: members.length })

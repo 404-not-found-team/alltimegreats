@@ -302,9 +302,8 @@ export function injectUserNavHTML(state) {
         </span>
       </button>
     `;
-    const emoji = localStorage.getItem('goats_group_emoji');
-    const sign = emoji || (state.group?.group_name || state.displayName || '🐐').charAt(0).toUpperCase();
-    headerContainer.querySelector('#header-user-avatar').textContent = sign;
+    // a felhasználó nevének első betűje (a csoport jele a Csoport adatoknál van)
+    headerContainer.querySelector('#header-user-avatar').textContent = (state.displayName || '?').charAt(0).toUpperCase();
     // a nevek felhasználói adatok: textContent-tel, nem HTML-ként
     headerContainer.querySelector('#header-user-name').textContent = state.displayName || '';
     headerContainer.querySelector('#header-group-name').textContent = state.group?.group_name || '';
