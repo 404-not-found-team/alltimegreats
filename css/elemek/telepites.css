@@ -228,7 +228,8 @@
 }
 
 .tl-kiemel {
-    color: var(--accent-text);
+    /* gombfelirat a kiemelőszínen (az --accent-text a kiemelőszínen csak ~1,5:1 volt) */
+    color: var(--on-accent);
     background: var(--accent-color);
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-color) 35%, transparent),
         0 0 16px color-mix(in srgb, var(--accent-color) 70%, transparent);

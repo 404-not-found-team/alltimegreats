@@ -8,6 +8,7 @@ import './segedek/csoport-kepek.js';
 import './segedek/kep-gyorsitotar.js';
 import './segedek/funkcio-kapcsolo.js';
 import './segedek/oldal-orzo.js';
+import './segedek/csoport-nelkul.js';
 import './segedek/adat-gyorsitotar.js';
 import './segedek/offline-jelzo.js';
 import './segedek/szinvalaszto.js';
