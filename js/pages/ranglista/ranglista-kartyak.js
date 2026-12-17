@@ -105,14 +105,14 @@ export function epitTierek() {
 
         const fej = ujElem('div', 'rl-sav-fej');
         const db = ujElem('span', 'rl-sav-db');
-        // szöveg helyett nyíl: lefelé = mind (kinyit), felfelé (CSS forgatja) = kevesebb
+        // szöveg helyett nyíl, mint a forrásdobozoknál: jobbra = csukva, lefelé (CSS forgatja) = kinyitva
         const mind = ujElem('button', 'rl-sav-mind');
         mind.type = 'button';
         mind.hidden = true;
         mind.setAttribute('aria-expanded', 'false');
         mind.setAttribute('aria-controls', kartyaHely.id);
         mind.setAttribute('aria-label', tr('show_all', 'Mind'));
-        mind.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>';
+        mind.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>';
         mind.addEventListener('click', () => {
             const nyitva = sor.classList.toggle('kinyitva');
             mind.setAttribute('aria-expanded', String(nyitva));

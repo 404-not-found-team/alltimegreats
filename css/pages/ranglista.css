@@ -848,7 +848,7 @@
     padding: 2px 0 2px 8px;
     border: 0;
     background: none;
-    color: var(--accent-text);
+    color: var(--text-secondary);
     font: inherit;
     cursor: pointer;
 }
@@ -861,9 +861,9 @@
     transition: transform 0.2s ease;
 }
 
-/* kinyitva a nyíl felfelé néz (= kevesebb) */
+/* ugyanúgy, mint a forrásdobozok nyila: csukva jobbra, kinyitva lefelé néz */
 .rl-sav-mind[aria-expanded="true"] svg {
-    transform: rotate(180deg);
+    transform: rotate(90deg);
 }
 
 .rl-sav-mind:focus-visible {
