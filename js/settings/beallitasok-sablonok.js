@@ -253,6 +253,7 @@ const BEALLITASOK_MODAL = `
 
         <h3 class="beall-szakasz">${tr('other', 'Egyéb')}</h3>
         <div class="beall-lista">
+          <a href="${ut('ujdonsagok/')}" class="beall-sor"><span>${tr('news_link', 'Újdonságok')}</span><span class="arrow-icon" aria-hidden="true">›</span></a>
           <a href="${ut('jogi/')}" class="beall-sor"><span>${tr('legal_information', 'Jogi információk')}</span><span class="arrow-icon" aria-hidden="true">›</span></a>
           <button id="delete-account-btn" type="button" class="beall-sor veszely">${tr('delete_profile', 'Fiók törlése')}</button>
         </div>
