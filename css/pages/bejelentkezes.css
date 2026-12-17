@@ -161,7 +161,8 @@
     max-width: 70px;
 }
 
-/* Gépen öt kép: a két szélső még kisebb és elmosottabb, a képek középre zárva (nem a kártya szélén) */
+/* Gépen öt kép, három méretben (középső > mellette lévők > szélsők); a szélsők elmosottabbak,
+   a képek középre zárva, tágasan (nem a kártya szélén) */
 .kepek img.messze {
     max-width: 56px;
     filter: blur(3.5px);
@@ -171,7 +172,16 @@
 @media (min-width: 601px) {
     .kepek {
         justify-content: center;
-        gap: 18px;
+        /* a képek (kb. 450px) és a két nyíl mellett maradó hely, 12 és 40px között */
+        gap: clamp(12px, calc((100% - 580px) / 4), 40px);
+    }
+
+    .kepek img.hatrebb {
+        max-width: 96px;
+    }
+
+    .kepek img.messze {
+        max-width: 60px;
     }
 }
 
