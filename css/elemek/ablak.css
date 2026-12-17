@@ -614,11 +614,9 @@ html:has(.nav-more-drawer.open) {
     overflow: hidden;
 }
 
-/* a Tartozások pár-panelje csak telefonon takarja a lapot (gépen a lap része) */
-@media (max-width: 600px) {
-    html:has(.par-hatter:not([hidden])) {
-        overflow: hidden;
-    }
+/* a Tartozások pár-panelje is ablak (gépen középen, telefonon teljes képernyő) */
+html:has(.par-hatter:not([hidden])) {
+    overflow: hidden;
 }
 
 /* ---------- Nagy mező és ötlet-chipek (Új terv, Tabella új játék) ---------- */

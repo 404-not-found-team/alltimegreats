@@ -3,7 +3,7 @@
    A közös ablak (css/elemek/ablak.css) elemeivel: fent sáv (× · "Zalán → Feri"), alatta nagyban a
    nyitott összeg, a tételek és az előzmények (csak tájékoztató, nem vonható vissza) csoportokban,
    soronként, alul a "Mind kifizetve" gomb.
-   Gépen kártya a csoport-táblázat alatt, telefonon teljes képernyő.
+   Gépen középső ablak elsötétített háttérrel (mint az Új tartozás), telefonon teljes képernyő.
    ========================================================================== */
 
 .par-reszletek {
@@ -332,6 +332,41 @@
 .par-mind-gomb:focus-visible {
     outline: 2px solid var(--accent-text);
     outline-offset: 3px;
+}
+
+/* Gép: középső ablak, mint az Új tartozás (css/elemek/ablak.css, .ablak-hatter / .ablak);
+   a háttérre kattintva bezárul, a törzs görget, a fejléc és a "Mind kifizetve" a helyén marad. */
+@media (min-width: 601px) {
+    .par-hatter:not([hidden]) {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 9997;
+        background: rgba(8, 6, 16, 0.72);
+        backdrop-filter: blur(4px);
+    }
+
+    /* .jobb-sav > *: a navbar.css nullázza a függőleges margót, itt az auto középre tesz */
+    .jobb-sav > .par-reszletek {
+        position: fixed;
+        inset: 0;
+        z-index: 9998;
+        width: min(480px, calc(100vw - 48px));
+        height: fit-content;
+        max-height: calc(100dvh - 48px);
+        margin: auto;
+        box-sizing: border-box;
+        border-radius: 20px;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+        animation: par-be 0.18s ease-out;
+    }
+
+    .par-torzs {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
 }
 
 /* Telefon: a pár-panel teljes képernyő; a fejléc fent, a "Mind kifizetve" lent marad, közte görget.
