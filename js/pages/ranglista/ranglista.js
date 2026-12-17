@@ -7,7 +7,7 @@ import { betolt } from '../../segedek/adat-gyorsitotar.js';
 import { allapot, osszetevokItalonkent } from './ranglista-allapot.js';
 import { alkalmazSzurot, betoltSajatSzuro, nyisdSzuroModal, zardSzuroModal } from './ranglista-szuro.js';
 import { K } from './ranglista-seged.js';
-import { frissitsRadVar, gyorsErtekelesBekotese, nyisdGyorsErtekeles, zardGyorsErtekeles } from './ranglista-gyors.js';
+import { frissitsRadVar, gyorsErtekelesBekotese, nyisdGyorsErtekeles, nyisdRadVarLista, zardGyorsErtekeles } from './ranglista-gyors.js';
 import { addItalKartyaToUI, epitForrasDobozok, epitTierek, forrasKontener, zardItalErtekelesModal, rendezKartyakatContainerben, tierKontener } from './ranglista-kartyak.js';
 import { epitFormaValaszto, epitKategoriaValaszto, epitKiszerelesValaszto, kategoriaValtozasCheck, kategoriaValtozott, kepElonezetFrissit, masodikSzinValtozott, mentUjItal, nyisdSzerkesztesModal, nyisdUjItalModal, ujHozzavaloSor, valtsModot, zardUjItalModal } from './ranglista-urlap.js';
 
@@ -220,6 +220,6 @@ window.addEventListener('DOMContentLoaded', inicializalas);
 // Modulként a függvények nem kerülnek automatikusan a window-ra; a HTML data-katt / data-valtozas /
 // data-bevitel attribútumai (js/segedek/html-esemenyek.js) viszont a window-on keresik őket.
 Object.assign(window, {
-    nyisdSzuroModal, nyisdGyorsErtekeles, zardGyorsErtekeles, nyisdUjItalModal, zardUjItalModal, nyisdSzerkesztesModal, zardItalErtekelesModal, kategoriatValaszt,
+    nyisdSzuroModal, nyisdGyorsErtekeles, nyisdRadVarLista, zardGyorsErtekeles, nyisdUjItalModal, zardUjItalModal, nyisdSzerkesztesModal, zardItalErtekelesModal, kategoriatValaszt,
     kategoriaValtozasCheck, kategoriaValtozott, kepElonezetFrissit, masodikSzinValtozott, valtsModot, ujHozzavaloSor, mentUjItal,
 });

@@ -23,12 +23,14 @@ const vanCsoport = () => !!window.goatsAuth?.getState()?.group?.id;
 
 // ---------- Melyik ital vár rád ----------
 
-function radVarItalok() {
+// kihagyottakkal: a "Nem ittam"-mal kivett italok is bekerülnek, a sor végére (a fejléc gombja így nyitja)
+function radVarItalok(kihagyottakkal = false) {
     const en = sajatId();
     if (!vanCsoport() || !en) return [];
     const szavazott = new Set(allapot.szavazatok.filter(sz => sz.user_id === en).map(sz => `ital-${sz.ital_id}`));
     const kihagyott = new Set(nemIttamLista().map(id => `ital-${id}`));
     const lista = [];
+    const kihagyottLista = [];
     const rejtett = [];
     allapot.csoportHelyek.forEach((tier, id) => {
         if (!TIER_SORREND.includes(tier)) return;
@@ -37,14 +39,16 @@ function radVarItalok() {
             rejtett.push(id); // a főoldal se számolja (ranglista-nem-ittam.js)
             return;
         }
-        if (szavazott.has(id) || kihagyott.has(id)) return;
-        lista.push({ id, tier, nev: kartya.dataset.nev || '' });
+        if (szavazott.has(id)) return;
+        (kihagyott.has(id) ? kihagyottLista : lista).push({ id, tier, nev: kartya.dataset.nev || '' });
     });
     rejtettMentese(rejtett.sort());
     // a csoport legjobbjai elöl, azon belül ábécé
-    lista.sort((a, b) => TIER_SORREND.indexOf(a.tier) - TIER_SORREND.indexOf(b.tier)
-        || a.nev.localeCompare(b.nev, 'hu', { sensitivity: 'base' }));
-    return lista.map(e => e.id);
+    const rendez = (a, b) => TIER_SORREND.indexOf(a.tier) - TIER_SORREND.indexOf(b.tier)
+        || a.nev.localeCompare(b.nev, 'hu', { sensitivity: 'base' });
+    lista.sort(rendez);
+    kihagyottLista.sort(rendez);
+    return [...lista, ...(kihagyottakkal ? kihagyottLista : [])].map(e => e.id);
 }
 
 // A sáv a ranglista tetején: csak akkor látszik, ha van mire szavazni
@@ -84,8 +88,13 @@ export function gyorsErtekelesBekotese(szavaz) {
     document.getElementById('gyors-nem-ittam')?.addEventListener('click', nemIttam);
 }
 
-export function nyisdGyorsErtekeles() {
-    sor = radVarItalok();
+// A fejléc gombja: a még értékeletlenek, utánuk a korábban "Nem ittam"-mal kihagyottak is
+export function nyisdRadVarLista() {
+    nyisdGyorsErtekeles(true);
+}
+
+export function nyisdGyorsErtekeles(kihagyottakkal = false) {
+    sor = radVarItalok(kihagyottakkal === true);
     osszesen = sor.length;
     if (!osszesen && !vanCsoport()) return;
     kirajzol(); // ha nincs mit értékelni, a "Mindent értékeltél" jelenik meg
@@ -124,7 +133,9 @@ function kirajzol() {
     window.italKep.kitoltes(ital.kep_forma);
     document.getElementById('gyors-nev').textContent = ital.nev || '';
     document.getElementById('gyors-fajta').textContent = italFajtaNev(ital);
-    document.getElementById('gyors-eredmeny').textContent = '';
+    // ha korábban "Nem ittam"-mal kihagytad, ezt egy sor jelzi
+    document.getElementById('gyors-eredmeny').textContent = nemIttamLista().includes(ital.id)
+        ? tr('skipped_earlier', 'Korábban: nem ittam') : '';
     gombokTiltasa(false);
 }
 
