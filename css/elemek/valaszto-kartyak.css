@@ -62,11 +62,6 @@
     text-align: center;
 }
 
-/* a második választó (nyelv) címkéje: térköz az első rács után */
-.valaszto-kovetkezo {
-    margin-top: 18px;
-}
-
 /* ---------- Téma: a kártya a téma kicsinyített képe ---------- */
 
 .tema-kartya {

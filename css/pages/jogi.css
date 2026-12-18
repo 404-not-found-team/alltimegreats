@@ -1,7 +1,7 @@
 /* ==========================================================================
-   JOGI OLDALAK (html/jogi/): gyűjtőoldal, adatvédelem, feltételek, impresszum, fiók törlése.
+   JOGI OLDALAK (jogi/): gyűjtőoldal, adatvédelem, feltételek, impresszum, fiók törlése.
    Lapos, olvasható oszlop: nincs doboz a listák körül; felül "Röviden" összefoglaló és lenyitható
-   tartalomjegyzék. Az Újdonságok oldal (html/pages/ujdonsagok.html) is ezt a fájlt használja.
+   tartalomjegyzék. Az Újdonságok oldal (ujdonsagok/) is ezt a fájlt használja.
    ========================================================================== */
 
 .jogi-oldal {

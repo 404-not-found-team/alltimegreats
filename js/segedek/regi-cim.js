@@ -3,8 +3,8 @@
 // Régi alakok: a mappa nélküli (pl. .../kepek.html, .../privacy.html), az oldalak/ és jogi/ mappás
 // (pl. .../oldalak/kepek.html, .../jogi/privacy.html) és a html/pages/, html/jogi/ mappás
 // (pl. .../html/pages/kepek.html, .../html/jogi/privacy.html).
-// A 404.html tölti be (a GitHub Pages minden nem létező címre azt adja), és a html/ mappában maradt
-// régi oldalak is. Klasszikus, szinkron script a <head>-ben: még a kirajzolás előtt átirányít. Az app
+// A 404.html tölti be (a GitHub Pages minden nem létező címre azt adja), és a gyökérben maradt
+// privacy.html és fiok-torles.html is. Klasszikus, szinkron script a <head>-ben: még a kirajzolás előtt átirányít. Az app
 // gyökerét e script helyéből számoljuk (js/segedek/ -> ../../), lásd js/segedek/utvonal.js.
 (function () {
     const GYOKER = new URL('../../', document.currentScript.src);

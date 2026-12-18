@@ -36,8 +36,8 @@ A kezdőlap (`index.html`) és a `404.html` a repó gyökerében van (a manifest
 | `jogi/impresszum/` | Impresszum |
 | `jogi/fiok-torles/` | Fiók törlésének menete |
 
-A gyökérben lévő `privacy.html` és `fiok-torles.html`, valamint a `html/` mappában maradt fájlok csak továbbküldők a régi
-címekről (a `html/` mappa törölhető, a 404.html akkor is továbbküld).
+A gyökérben lévő `privacy.html` és `fiok-torles.html` csak továbbküldők a régi címekről (a Play Console még ezeket
+használhatja). A régi `html/` és `admin/` mappa törölve, azokat a címeket a 404.html küldi tovább.
 
 ## Minden oldalra érvényes
 

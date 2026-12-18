@@ -67,11 +67,6 @@
     opacity: 0.9;
 }
 
-.sm-btn-save {
-    background: var(--ok-color);
-    color: var(--on-ok);
-}
-
 /* Használati feltételek szövege (újraelfogadás ablak) */
 
 .tos-modal-body {
@@ -446,18 +441,6 @@
     font-weight: 700;
 }
 
-.beall-linkek {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 16px;
-    margin-top: 8px;
-}
-
-.beall-linkek:not(:has(button:not([hidden]))),
-.beall-gombsor:not(:has(button:not([hidden]))) {
-    display: none;
-}
-
 .beall-link {
     padding: 4px 0;
     border: 0;
@@ -467,69 +450,6 @@
     font-size: var(--fs-sm);
     font-weight: 600;
     cursor: pointer;
-}
-
-.beall-gombsor {
-    display: flex;
-    gap: 8px;
-    margin-top: 8px;
-}
-
-.beall-gombsor .sm-btn {
-    flex: 1;
-}
-
-.beall-veszely {
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    border: 1px solid color-mix(in srgb, var(--hiba-color) 35%, transparent);
-    border-radius: 12px;
-    background: var(--inner-bg);
-}
-
-.beall-veszely-gomb {
-    padding: 12px 14px;
-    border: 0;
-    background: transparent;
-    color: var(--hiba-color);
-    font-family: inherit;
-    font-size: var(--fs-base);
-    font-weight: 600;
-    text-align: left;
-    cursor: pointer;
-}
-
-/* a látható gombok között vékony elválasztó (a rejtett admin-gombok nem számítanak) */
-.beall-veszely-gomb:not([hidden]) ~ .beall-veszely-gomb:not([hidden]) {
-    border-top: 1px solid color-mix(in srgb, var(--hiba-color) 20%, transparent);
-}
-
-.beall-veszely-gomb:hover,
-.beall-veszely-gomb:focus-visible {
-    background: color-mix(in srgb, var(--hiba-color) 10%, transparent);
-    outline: none;
-}
-
-/* Beállítások: linkként működő sor (pl. Jogi információk) */
-.beall-link-sor {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 12px 14px;
-    color: var(--text-primary);
-    font-weight: 600;
-    text-decoration: none;
-}
-
-.beall-link-sor .arrow-icon {
-    color: var(--text-secondary);
-}
-
-.beall-link-sor:hover,
-.beall-link-sor:focus-visible {
-    border-color: var(--accent-color);
-    outline: none;
 }
 
 /* ===========================================================================

@@ -21,37 +21,7 @@
     gap: 12px;
 }
 
-.hn-szakaszcim {
-    margin: 0;
-    font-size: var(--fs-xs);
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--text-secondary);
-    text-align: left;
-}
-
 /* ---------- Csoport toplista ---------- */
-
-.hn-toplista {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-    gap: 12px;
-}
-
-.hn-top-kartya {
-    padding: 16px;
-    border-radius: 16px;
-    border: 1px solid var(--border-color);
-    background: var(--card-bg);
-}
-
-.hn-top-cim {
-    margin: 0 0 10px;
-    font-size: var(--fs-lg);
-    font-weight: 800;
-    overflow-wrap: anywhere;
-}
 
 .hn-top-lista {
     display: flex;
@@ -157,38 +127,8 @@
     color: var(--arany);
 }
 
-/* soha-sor a toplistán: arany korong + név + SOHA felirat */
-.hn-top-sor.hn-soha {
-    background: color-mix(in srgb, var(--arany) 12%, var(--inner-bg));
-}
-
-.hn-soha-ikon {
-    width: 28px;
-    height: 28px;
-    flex-shrink: 0;
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
-    background: color-mix(in srgb, var(--arany) 22%, transparent);
-    color: var(--arany);
-}
-
-.hn-soha-ikon svg {
-    width: 16px;
-    height: 16px;
-}
-
-.hn-soha-cimke {
-    font-weight: 800;
-    font-size: var(--fs-sm);
-    color: var(--arany);
-    white-space: nowrap;
-}
-
 /* color-mix nélküli böngészőben is legyen látható háttér/korong */
 @supports not (background: color-mix(in srgb, red 20%, transparent)) {
-    .hn-top-sor.hn-soha { background: var(--inner-bg); }
-    .hn-soha-ikon { background: var(--inner-bg); }
     .hn-soha-korong { background: var(--inner-bg); }
 }
 
@@ -301,11 +241,6 @@
 
 .hn-mezo::placeholder {
     color: var(--text-secondary);
-}
-
-.hn-mezo-nev {
-    flex: 1 1 220px;
-    min-width: 0;
 }
 
 .hn-datum-cimke {
@@ -578,14 +513,6 @@ select.hn-mezo {
 
 .hn-masik-panel .hn-gomb-fo {
     min-height: 42px;
-}
-
-.hn-gomb-torles {
-    color: var(--hiba-color);
-}
-
-.hn-gomb-torles:hover {
-    border-color: var(--hiba-color);
 }
 
 .hn-ures {
