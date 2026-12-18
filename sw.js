@@ -68,6 +68,7 @@ const KOZOS_CSS = [
     'css/elemek/navbar.css',
     'css/elemek/oldal-fejlec.css',
     'css/elemek/oldal-atmenet.css',
+    'css/elemek/ios-telepites.css',
     'css/elemek/ablakok.css',
     'css/elemek/ablak.css',
     'css/elemek/szinvalaszto.css',
@@ -117,6 +118,7 @@ const KOZOS_JS = [
     'js/segedek/kezdo-lepesek.js',
     'js/pages/app/kezdo-lepesek-kartya.js',
     'js/pages/app/fooldal-kartyak.js',
+    'js/pages/app/ios-telepito-sav.js',
     'js/segedek/ragozas.js',
     'js/segedek/utvonal.js',
 ];

@@ -51,3 +51,59 @@
 @keyframes atmenet-elore-balrol {
     from { transform: translateX(-25%); filter: brightness(0.6); }
 }
+
+/* Visszalépés a bal szélről húzva (js/segedek/oldal-atmenet.js): világító szél és a cél neve */
+.huzas-el {
+    position: fixed;
+    left: 0;
+    top: calc(var(--huzas-y, 50vh) - 150px);
+    z-index: 9000;
+    width: 6px;
+    height: 300px;
+    border-radius: 0 6px 6px 0;
+    background: linear-gradient(180deg, transparent, var(--accent-color), transparent);
+    box-shadow: 0 0 22px 6px color-mix(in srgb, var(--accent-color) 45%, transparent);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+}
+
+body.huzas-aktiv {
+    transform: translateX(var(--huzas-x, 0px));
+}
+
+body.huzas-aktiv ~ .huzas-el,
+body.huzas-aktiv ~ .huzas-cimke {
+    opacity: var(--huzas-arany, 0);
+    transition: none;
+}
+
+.huzas-cimke {
+    position: fixed;
+    left: 16px;
+    top: calc(var(--huzas-y, 50vh) - 16px);
+    z-index: 9001;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border-color);
+    background: var(--card-bg);
+    color: var(--accent-text);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.15s;
+}
+
+/* elég messzire húzva: elengedésre visszalép */
+.huzas-cimke.eleg {
+    background: var(--accent-color);
+    color: var(--on-accent);
+    border-color: var(--accent-color);
+    transform: scale(1.06);
+}
+
+body.huzas-visszaall {
+    transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}

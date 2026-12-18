@@ -4,6 +4,27 @@
 // Ugyanezt a listát mutatja a nyilvános Újdonságok oldal is (ujdonsagok.html, js/pages/tesztelok/ujdonsagok.js).
 export const UJDONSAGOK = [
     {
+        datum: '2026-12-18',
+        hu: [
+            'iPhone: saját indítóképernyő az app ikonjával, a felső sáv a téma színét kapja, és rendes ATG-ikon kerül a főképernyőre',
+            'iPhone: Safariból megnyitva a Főoldal tetején egy sáv mutatja meg, hogyan teheted ki az appot a főképernyőre',
+            'Főképernyőről indítva: a bal szélről jobbra húzva visszalépsz, ahol van vissza gomb',
+            'Az aloldalak jobbról becsúsznak, visszafelé kicsúsznak; a fő oldalak között gyors áttűnés van',
+        ],
+        en: [
+            'iPhone: a launch screen with the app icon, the status bar takes the theme colour, and a proper ATG icon on the Home Screen',
+            'iPhone: opened in Safari, a bar at the top of Home shows how to add the app to your Home Screen',
+            'Opened from the Home Screen: swipe right from the left edge to go back wherever there is a back button',
+            'Sub-pages slide in from the right and slide out when you go back; the main pages cross-fade',
+        ],
+        de: [
+            'iPhone: ein Startbildschirm mit dem App-Symbol, die Statusleiste in der Farbe des Designs und ein richtiges ATG-Symbol auf dem Home-Bildschirm',
+            'iPhone: in Safari geöffnet zeigt eine Leiste oben auf der Startseite, wie du die App zum Home-Bildschirm hinzufügst',
+            'Vom Home-Bildschirm gestartet: vom linken Rand nach rechts wischen geht zurück, wo es einen Zurück-Knopf gibt',
+            'Unterseiten gleiten von rechts herein und beim Zurückgehen wieder hinaus; zwischen den Hauptseiten wird überblendet',
+        ],
+    },
+    {
         datum: '2026-12-17',
         hu: [
             'Ranglista: a fejlécben, a szűrő mellett egy csengő gomb mutatja, hány ital vár rád; azokat is, amiket a „Nem ittam”-mal kihagytál',

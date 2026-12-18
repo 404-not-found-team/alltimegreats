@@ -1389,5 +1389,13 @@
     "news_area_games": "Tabelle",
     "news_area_days": "Tage seit",
     "news_area_pictures": "Bilder",
-    "news_area_other": "Sonstiges"
+    "news_area_other": "Sonstiges",
+    "ios_nudge_text": "Als App nutzen: zum Home-Bildschirm hinzufügen",
+    "ios_nudge_how": "Wie?",
+    "ios_sheet_title": "Zum Home-Bildschirm hinzufügen",
+    "ios_sheet_sub": "Dann läuft sie im Vollbild wie eine echte App und startet schneller.",
+    "ios_step_1": "Tippe unten auf <b>···</b> (auf älteren iPhones direkt auf das <b>Teilen</b>-Symbol)",
+    "ios_step_2": "Wähle <b>Teilen</b>",
+    "ios_step_3": "Scrolle nach unten: <b>Zum Home-Bildschirm</b>, dann <b>Hinzufügen</b>",
+    "ios_sheet_ok": "Alles klar"
 }
