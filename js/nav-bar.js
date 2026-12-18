@@ -203,14 +203,25 @@ function oldalFulekKirajzolasa(menuOldalak, aktualisUtvonal) {
 }
 
 // ---------- Lapozás oldalra húzással (telefonon, mint az Instán) ----------
-// Balra húzva a következő, jobbra húzva az előző fő oldal nyílik meg. Nem lapoz, ha a húzás egy
-// beviteli mezőn, a galérián, egy vízszintesen görgethető elemen indult, ha egy ablak vagy a fiók
-// nyitva van, vagy ha a képernyő szélénél kezdődik (ott a telefon saját "vissza" mozdulata van).
+// Balra húzva a következő, jobbra húzva az előző fő oldal nyílik meg. Húzás közben a tartalom követi az ujjat
+// és halványul, az alsó menüben a lila kiemelés („jelző”) arányosan átcsúszik a cél fül felé. Elég messzire
+// (vagy gyorsan) húzva elengedéskor a jelző a helyére siklik, és megnyílik az új oldal (az átmenetet a
+// js/segedek/oldal-atmenet.js és a css/elemek/oldal-atmenet.css adja, az irány a sessionStorage-ben megy át).
+// Az alsó menü gombjainál ugyanez a jelző-csúszás és átmenet fut.
+// Nem lapoz, ha a húzás egy beviteli mezőn, a galérián, egy vízszintesen görgethető elemen indult, ha egy
+// ablak vagy a fiók nyitva van, vagy ha a képernyő szélénél kezdődik (ott a telefon saját "vissza" mozdulata van).
 let lapozhatoOldalak = [];
 let lapozasBekotve = false;
 
 const LAPOZAS_KIVETEL = 'input, textarea, select, [contenteditable="true"], .kepek, .ital-kartya, [data-nem-lapoz]';
 const NYITOTT_ABLAK = '.ablak-hatter:not([hidden]), .sm-overlay:not([hidden]), #modal-hatter:not([hidden]), .hn-uj-hatter.nyitva, .nav-more-drawer.open, dialog[open]';
+const LAPOZAS_ELEG = 70;        // ennyi px húzás után vált oldalt
+const JELZO_SIKLAS_MS = 140;    // a jelző ennyi idő alatt ér a cél fülre, utána nyílik az új oldal
+const csokkentettMozgas = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+// a húzás állása CSS-változókban, egy saját (adoptált) stíluslapon: így nincs inline stílus
+const lapozasLap = new CSSStyleSheet();
+document.adoptedStyleSheets = [...document.adoptedStyleSheets, lapozasLap];
 
 function vizszintesenGorgetheto(elem) {
     for (let e = elem; e && e !== document.body; e = e.parentElement) {
@@ -219,48 +230,165 @@ function vizszintesenGorgetheto(elem) {
     return false;
 }
 
+function aktualisIndex() {
+    const aktualis = aktualisOldal();
+    return lapozhatoOldalak.indexOf(aktualis === 'index.html' && lapozhatoOldalak.includes('app/') ? 'app/' : aktualis);
+}
+
+// a fő oldal alsó menüs pirulája (ikon háttere) a menüpont címe alapján
+function pirula(oldal) {
+    const href = ut(oldal);
+    const link = [...document.querySelectorAll('ul#navBar > li:not(.desktop-only-item) > a')].find(a => a.href === href);
+    return link?.querySelector('.rovid-szoveg') || null;
+}
+
+// a húzás közben mozgó jelző (a valódi aktív pirula háttere ilyenkor el van rejtve)
+function jelzoElem() {
+    const navBar = document.getElementById('navBar');
+    let jelzo = navBar?.querySelector('.nav-jelzo');
+    if (navBar && !jelzo) {
+        jelzo = document.createElement('span');
+        jelzo.className = 'nav-jelzo';
+        jelzo.setAttribute('aria-hidden', 'true');
+        navBar.appendChild(jelzo);
+    }
+    return jelzo;
+}
+
+// dx: a tartalom eltolása; arany: 0..1, mennyire jár a jelző a cél felé
+function lapozasRajzol(dx, honnan, hova, arany) {
+    const navBar = document.getElementById('navBar');
+    let jelzoSzabaly = '';
+    if (navBar && honnan) {
+        const alap = navBar.getBoundingClientRect();
+        const h = honnan.getBoundingClientRect();
+        const c = (hova || honnan).getBoundingClientRect();
+        const x = h.left + (c.left - h.left) * arany - alap.left;
+        jelzoSzabaly = ` --jelzo-x: ${x}px; --jelzo-y: ${h.top - alap.top}px;`;
+    }
+    const halvanyitas = Math.min(Math.abs(dx) / (window.innerWidth * 0.9), 0.6);
+    lapozasLap.replaceSync(`:root { --lapoz-x: ${dx}px; --lapoz-atlatszosag: ${1 - halvanyitas};${jelzoSzabaly} }`);
+}
+
+function lapozasVege() {
+    document.body.classList.remove('lapoz-huz', 'lapoz-siklik');
+    lapozasLap.replaceSync('');
+}
+
+function irany(celIndex) {
+    try { sessionStorage.setItem('atmenet_irany', celIndex > aktualisIndex() ? 'balra' : 'jobbra'); } catch { /* privát mód */ }
+}
+
+// a jelző a cél fülre siklik, utána megnyílik az oldal
+function lapozasCelra(celIndex, dx) {
+    const cel = lapozhatoOldalak[celIndex];
+    irany(celIndex);
+    const honnan = pirula(lapozhatoOldalak[aktualisIndex()]);
+    const hova = pirula(cel);
+    if (csokkentettMozgas.matches || !honnan || !hova) {
+        window.location.href = ut(cel);
+        return;
+    }
+    jelzoElem();
+    document.body.classList.add('lapoz-huz');
+    lapozasRajzol(dx, honnan, hova, 0);
+    requestAnimationFrame(() => {
+        document.body.classList.add('lapoz-siklik');
+        lapozasRajzol(dx, honnan, hova, 1);
+        setTimeout(() => { window.location.href = ut(cel); }, JELZO_SIKLAS_MS);
+    });
+}
+
 function lapozasBekotese() {
     if (lapozasBekotve) return;
     lapozasBekotve = true;
     const telefon = window.matchMedia('(max-width: 600px)');
     let kezdet = null;
+    let huz = false;
+    let dx = 0;
+
+    // alsó menü gombjai: ugyanaz a jelző-csúszás és átmenet, mint húzásnál
+    document.addEventListener('click', (e) => {
+        const link = e.target.closest?.('ul#navBar > li:not(.desktop-only-item) > a');
+        if (!link || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+        const celIndex = lapozhatoOldalak.findIndex(o => ut(o) === link.href);
+        const i = aktualisIndex();
+        if (celIndex === -1 || i === -1 || celIndex === i) return;
+        e.preventDefault();
+        lapozasCelra(celIndex, 0);
+    });
 
     document.addEventListener('touchstart', (e) => {
         kezdet = null;
+        huz = false;
+        dx = 0;
         if (!telefon.matches || e.touches.length !== 1) return;
         const t = e.touches[0];
         if (t.clientX < 24 || t.clientX > window.innerWidth - 24) return;
         if (e.target.closest?.(LAPOZAS_KIVETEL) || document.querySelector(NYITOTT_ABLAK)) return;
         if (vizszintesenGorgetheto(e.target)) return;
+        if (aktualisIndex() === -1) return;
         kezdet = { x: t.clientX, y: t.clientY, ido: Date.now() };
     }, { passive: true });
 
-    document.addEventListener('touchcancel', () => { kezdet = null; }, { passive: true });
+    document.addEventListener('touchmove', (e) => {
+        if (!kezdet) return;
+        const t = e.touches[0];
+        const ujDx = t.clientX - kezdet.x;
+        const dy = t.clientY - kezdet.y;
+        if (!huz) {
+            if (Math.abs(ujDx) < 10 && Math.abs(dy) < 10) return;
+            // inkább függőleges: görgetés, nem lapozás
+            if (Math.abs(ujDx) < Math.abs(dy) * 1.5) { kezdet = null; return; }
+            if (csokkentettMozgas.matches) return; // csökkentett mozgásnál nem követi, csak elengedéskor vált
+            huz = true;
+            jelzoElem();
+            document.body.classList.add('lapoz-huz');
+        }
+        e.preventDefault();
+        const i = aktualisIndex();
+        const celIndex = i + (ujDx < 0 ? 1 : -1);
+        const vanCel = celIndex >= 0 && celIndex < lapozhatoOldalak.length;
+        // ha arra nincs több fül, csak rugalmasan enged egy kicsit
+        dx = vanCel ? ujDx : ujDx * 0.2;
+        const honnan = pirula(lapozhatoOldalak[i]);
+        const hova = vanCel ? pirula(lapozhatoOldalak[celIndex]) : null;
+        lapozasRajzol(dx, honnan, hova, vanCel ? Math.min(Math.abs(dx) / (window.innerWidth * 0.6), 1) : 0);
+    }, { passive: false });
+
+    document.addEventListener('touchcancel', () => {
+        kezdet = null;
+        if (huz) lapozasVege();
+        huz = false;
+    }, { passive: true });
 
     document.addEventListener('touchend', (e) => {
         if (!kezdet) return;
         const t = e.changedTouches[0];
-        const dx = t.clientX - kezdet.x;
+        const vegDx = t.clientX - kezdet.x;
         const dy = t.clientY - kezdet.y;
         const ido = Date.now() - kezdet.ido;
         kezdet = null;
-        if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.8 || ido > 700) return;
-        if (window.getSelection?.()?.toString()) return; // szöveget jelöltek ki
+        const volthuzas = huz;
+        huz = false;
 
-        const aktualis = aktualisOldal();
-        const i = lapozhatoOldalak.indexOf(aktualis === 'index.html' && lapozhatoOldalak.includes('app/') ? 'app/' : aktualis);
-        if (i === -1) return;
-        const cel = lapozhatoOldalak[i + (dx < 0 ? 1 : -1)];
-        if (!cel) return;
-        lapozasFolyamatban = true;
-        window.location.href = ut(cel);
+        const i = aktualisIndex();
+        const celIndex = i + (vegDx < 0 ? 1 : -1);
+        const gyors = ido < 300 && Math.abs(vegDx) > 40;   // gyors pöccintés: kisebb út is elég
+        const eleg = (Math.abs(vegDx) >= LAPOZAS_ELEG || gyors) && Math.abs(vegDx) >= Math.abs(dy) * 1.5;
+        const vanCel = i !== -1 && celIndex >= 0 && celIndex < lapozhatoOldalak.length;
+        if (!eleg || !vanCel || window.getSelection?.()?.toString()) {
+            // nem lapoz: a tartalom visszaúszik a helyére
+            if (volthuzas) {
+                document.body.classList.add('lapoz-siklik');
+                lapozasRajzol(0, pirula(lapozhatoOldalak[i]), null, 0);
+                setTimeout(lapozasVege, 200);
+            }
+            return;
+        }
+        lapozasCelra(celIndex, volthuzas ? dx : 0);
     }, { passive: true });
-}
 
-// Csak a húzással indított oldalváltásnál legyen áttűnés (lásd navbar.css @view-transition), minden más
-// oldalváltásnál kihagyjuk; ezért a figyelő minden oldalon fut, nem csak ahol van menü
-let lapozasFolyamatban = false;
-window.addEventListener('pageswap', (e) => {
-    if (!lapozasFolyamatban) e.viewTransition?.skipTransition();
-    lapozasFolyamatban = false;
-});
+    // a böngésző gyorsítótárából visszatérve (bfcache) ne maradjon eltolva az oldal
+    window.addEventListener('pageshow', lapozasVege);
+}

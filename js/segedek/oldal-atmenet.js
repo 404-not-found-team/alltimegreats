@@ -1,7 +1,8 @@
 // Oldalak közti átmenet (cross-document View Transitions; iPhone-on iOS 18.2+, Androidon Chrome 126+).
 // Az átmenet iránya az oldalak „mélységéből” jön: belépő → fő oldalak (alsó menü) → aloldalak (Újdonságok,
 // Tesztelők, jogi oldalak). Mélyebbre lépve az új oldal jobbról csúszik be, visszafelé jobbra csúszik ki,
-// a fő oldalak között pedig csak gyors áttűnés van (mint egy natív app alsó füleinél).
+// a fő oldalak között gyors áttűnés van; a fő fülek közti lapozásnál (húzás, alsó menü) a tartalom
+// kicsit a lapozás irányába csúszik és áttűnik, az alsó menü helyben marad.
 // Sima (nem modul) szkript a <head>-ben, mert a pagereveal az első kirajzolás előtt fut le.
 (() => {
     const KULCS = 'atmenet_elozo_ut';
@@ -19,8 +20,17 @@
 
     window.addEventListener('pagereveal', (e) => {
         if (!e.viewTransition) return;
-        let elozo = null;
-        try { elozo = sessionStorage.getItem(KULCS); } catch { /* privát mód */ }
+        let elozo = null, lapozas = null;
+        try {
+            elozo = sessionStorage.getItem(KULCS);
+            // a fő fülek közti váltásnál (húzás vagy alsó menü) a nav-bar.js megadja az irányt
+            lapozas = sessionStorage.getItem('atmenet_irany');
+            sessionStorage.removeItem('atmenet_irany');
+        } catch { /* privát mód */ }
+        if (lapozas === 'balra' || lapozas === 'jobbra') {
+            e.viewTransition.types.add('lapoz-' + lapozas);
+            return;
+        }
         if (elozo === null) return;
         const kulonbseg = melyseg(location.pathname) - melyseg(elozo);
         e.viewTransition.types.add(kulonbseg > 0 ? 'elore' : kulonbseg < 0 ? 'vissza' : 'csere');

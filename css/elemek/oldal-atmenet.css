@@ -16,6 +16,23 @@
         animation-duration: 160ms;
     }
 
+    /* fő fülek közti lapozás (C terv): a tartalom kicsit csúszik a lapozás irányába és áttűnik */
+    html:active-view-transition-type(lapoz-balra)::view-transition-old(root) {
+        animation: 180ms ease-in both atmenet-ki-balra-halvanyan;
+    }
+
+    html:active-view-transition-type(lapoz-balra)::view-transition-new(root) {
+        animation: 220ms cubic-bezier(0.2, 0.8, 0.2, 1) 40ms both atmenet-be-jobbrol-halvanyan;
+    }
+
+    html:active-view-transition-type(lapoz-jobbra)::view-transition-old(root) {
+        animation: 180ms ease-in both atmenet-ki-jobbra-halvanyan;
+    }
+
+    html:active-view-transition-type(lapoz-jobbra)::view-transition-new(root) {
+        animation: 220ms cubic-bezier(0.2, 0.8, 0.2, 1) 40ms both atmenet-be-balrol-halvanyan;
+    }
+
     /* mélyebbre: az új oldal jobbról becsúszik, a régi kicsit balra húzódik és elsötétül */
     html:active-view-transition-type(elore)::view-transition-old(root) {
         animation: 280ms cubic-bezier(0.2, 0.8, 0.2, 1) both atmenet-hatra-balra;
@@ -34,6 +51,22 @@
     html:active-view-transition-type(vissza)::view-transition-new(root) {
         animation: 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both atmenet-elore-balrol;
     }
+}
+
+@keyframes atmenet-ki-balra-halvanyan {
+    to { transform: translateX(-24px); opacity: 0; }
+}
+
+@keyframes atmenet-be-jobbrol-halvanyan {
+    from { transform: translateX(24px); opacity: 0; }
+}
+
+@keyframes atmenet-ki-jobbra-halvanyan {
+    to { transform: translateX(24px); opacity: 0; }
+}
+
+@keyframes atmenet-be-balrol-halvanyan {
+    from { transform: translateX(-24px); opacity: 0; }
 }
 
 @keyframes atmenet-be-jobbrol {
