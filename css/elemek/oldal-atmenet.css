@@ -1,0 +1,53 @@
+/* Oldalak közti átmenet (js/segedek/oldal-atmenet.js adja az irányt: elore / vissza / csere).
+   Csak ha a rendszerben nincs „Mozgás csökkentése” bekapcsolva. */
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+        navigation: auto;
+    }
+
+    ::view-transition-group(root) {
+        animation-duration: 280ms;
+        animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    /* fő oldalak között (alsó menü): gyors áttűnés */
+    html:active-view-transition-type(csere)::view-transition-old(root),
+    html:active-view-transition-type(csere)::view-transition-new(root) {
+        animation-duration: 160ms;
+    }
+
+    /* mélyebbre: az új oldal jobbról becsúszik, a régi kicsit balra húzódik és elsötétül */
+    html:active-view-transition-type(elore)::view-transition-old(root) {
+        animation: 280ms cubic-bezier(0.2, 0.8, 0.2, 1) both atmenet-hatra-balra;
+    }
+
+    html:active-view-transition-type(elore)::view-transition-new(root) {
+        animation: 280ms cubic-bezier(0.2, 0.8, 0.2, 1) both atmenet-be-jobbrol;
+    }
+
+    /* vissza: fordítva */
+    html:active-view-transition-type(vissza)::view-transition-old(root) {
+        z-index: 1;
+        animation: 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both atmenet-ki-jobbra;
+    }
+
+    html:active-view-transition-type(vissza)::view-transition-new(root) {
+        animation: 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both atmenet-elore-balrol;
+    }
+}
+
+@keyframes atmenet-be-jobbrol {
+    from { transform: translateX(100%); }
+}
+
+@keyframes atmenet-hatra-balra {
+    to { transform: translateX(-25%); filter: brightness(0.6); }
+}
+
+@keyframes atmenet-ki-jobbra {
+    to { transform: translateX(100%); }
+}
+
+@keyframes atmenet-elore-balrol {
+    from { transform: translateX(-25%); filter: brightness(0.6); }
+}

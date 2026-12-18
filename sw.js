@@ -1,6 +1,6 @@
 // Cache verzió: minden éles kiadás után EMELD (pl. 'goats-v8'), hogy a felhasználók
 // eszközén a régi, lecserélt fájlok biztosan frissüljenek.
-const CACHE_NEV = 'goats-v228';
+const CACHE_NEV = 'goats-v230';
 
 // Az italok rétegképei (a ?v= verzióval együtt) külön, tartós tárba kerülnek: onnan azonnal jönnek,
 // nem kérjük le őket újra minden megnyitáskor, és a CACHE_NEV emelésekor sem törlődnek (az activate a
@@ -22,6 +22,7 @@ const ALAP = [
     'favicon.ico',
     'img/favicon-192.png',
     'img/icon-192.png',
+    'img/apple-touch-icon.png',
     'img/ertesites-jelveny.png',
     'img/nav/home.webp',
     'img/nav/home_filled.webp',
@@ -66,6 +67,7 @@ const KOZOS_CSS = [
     'css/elemek/modals.css',
     'css/elemek/navbar.css',
     'css/elemek/oldal-fejlec.css',
+    'css/elemek/oldal-atmenet.css',
     'css/elemek/ablakok.css',
     'css/elemek/ablak.css',
     'css/elemek/szinvalaszto.css',
@@ -101,6 +103,7 @@ const KOZOS_JS = [
     'js/segedek/nyelv.js',
     'js/segedek/oldal-orzo.js',
     'js/segedek/oldalak.js',
+    'js/segedek/oldal-atmenet.js',
     'js/segedek/sw-regisztracio.js',
     'js/segedek/szin-osztaly.js',
     'js/segedek/teljesitmeny.js',

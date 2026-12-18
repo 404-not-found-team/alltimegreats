@@ -13,6 +13,7 @@
 @import url('elemek/ablakok.css');
 @import url('elemek/ablak.css');
 @import url('elemek/szinvalaszto.css');
+@import url('elemek/oldal-atmenet.css');
 
 /* PAGES */
 @import url('pages/bejelentkezes.css');
