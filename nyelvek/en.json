@@ -1393,7 +1393,7 @@
     "ios_nudge_text": "Use it as an app: add it to your Home Screen",
     "ios_nudge_how": "How?",
     "ios_sheet_title": "Add to your Home Screen",
-    "ios_sheet_sub": "It then runs full screen like a real app and opens faster.",
+    "ios_sheet_sub": "It then runs full screen like a real app, opens faster and can send you notifications.",
     "ios_step_1": "Tap the <b>···</b> button at the bottom (on older iPhones, tap the <b>Share</b> icon directly)",
     "ios_step_2": "Choose <b>Share</b>",
     "ios_step_3": "Scroll down: <b>Add to Home Screen</b>, then <b>Add</b>",
