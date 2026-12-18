@@ -736,7 +736,7 @@ async function addTartozas() {
         goatsAblak.toast(window.goatsKapcsolok.TILTVA_SZOVEG, 'info');
         return;
     }
-    const groupCode = aktualisGroupCode();
+    const groupId = aktualisGroupId();
     const miert = document.getElementById('miertInput').value.trim();
     const kinek = selectedKinek;
     const resztvevok = kijeloltResztvevok();
@@ -772,7 +772,7 @@ async function addTartozas() {
     // A teljes összeg, a létszám és az elosztás módja a kiadásba kerül, a leírás tiszta marad.
     // Egy hívás: vagy minden sor bekerül, vagy egy sem (nincs részleges mentés)
     const mentesHiba = await kiadasMentese({
-        groupCode, leiras: miert, hitelezoId: kinek, teljesOsszeg: osszeg,
+        groupId, leiras: miert, hitelezoId: kinek, teljesOsszeg: osszeg,
         resztvevokSzama: resztvevok.length, egyedi: mod === 'egyedi', sorok,
     });
     if (mentesHiba) {

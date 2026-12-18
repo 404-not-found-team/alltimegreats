@@ -1,6 +1,6 @@
 // A naptáresemények szinkronizálása a csoportok közös Google-naptárába. Adatbázis-triggerek hívják (pg_net),
 // ugyanazzal a titkos fejléccel ("x-push-titok"), mint a push-kuldes függvényt:
-//   { "muvelet": "esemeny", "id": 12, "torolve": false, "group_code": "...", "google_esemeny_id": null }
+//   { "muvelet": "esemeny", "id": 12, "torolve": false, "group_id": "...", "google_esemeny_id": null }
 //   { "muvelet": "tag", "user_id": "<uuid>" }
 //   { "muvelet": "csoport", "group_id": "<uuid>" }    (kézi újraszinkron: a csoport összes jövőbeli eseménye)
 // Működés:
@@ -126,7 +126,7 @@ async function jovobeliEsemenyekFeltoltese(cs: Csoport) {
     const ma = new Intl.DateTimeFormat('sv-SE', { timeZone: IDOZONA }).format(new Date());
     const { data } = await admin.from('esemenyek')
         .select('id, cim, datum, veg_datum, kezdo_ido, veg_ido, felvette_id, google_esemeny_id')
-        .eq('group_code', cs.group_code).or(`datum.gte.${ma},veg_datum.gte.${ma}`).is('google_esemeny_id', null);
+        .eq('group_id', cs.id).or(`datum.gte.${ma},veg_datum.gte.${ma}`).is('google_esemeny_id', null);
     for (const e of data || []) await esemenyFelvetele(cs, e);
 }
 
@@ -184,10 +184,13 @@ async function esemenyFelvetele(cs: Csoport, e: Esemeny) {
     await admin.from('esemenyek').update({ google_esemeny_id: uj.id }).eq('id', e.id);
 }
 
-async function esemenyMuvelet(adat: { id?: number; torolve?: boolean; group_code?: string; google_esemeny_id?: string | null }) {
-    if (!adat.group_code) return { kihagyva: 'nincs csoportkód' };
-    const { data: cs } = await admin.from('groups')
-        .select('id, group_code, group_name, google_naptar_id').eq('group_code', adat.group_code).maybeSingle();
+async function esemenyMuvelet(adat: { id?: number; torolve?: boolean; group_id?: string; group_code?: string; google_esemeny_id?: string | null }) {
+    // a csoport állandó azonosítója; a group_code csak a régi trigger miatt maradt (átmenet)
+    if (!adat.group_id && !adat.group_code) return { kihagyva: 'nincs csoport' };
+    const csoportLekeres = admin.from('groups').select('id, group_code, group_name, google_naptar_id');
+    const { data: cs } = await (adat.group_id
+        ? csoportLekeres.eq('id', adat.group_id)
+        : csoportLekeres.eq('group_code', adat.group_code!)).maybeSingle();
     if (!cs?.google_naptar_id) return { kihagyva: 'a csoportnak nincs Google-naptára' };
     const naptar = encodeURIComponent(cs.google_naptar_id);
 

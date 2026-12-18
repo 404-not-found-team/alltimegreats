@@ -223,29 +223,26 @@ const datumSzoveg = (datum: string, nyelv: Nyelv) => {
 
 async function esemenyek(idk: string[]): Promise<Kuldendo[]> {
     const { data, error } = await admin.from('esemenyek')
-        .select('id, cim, datum, group_code, felvette_id').in('id', idk);
+        .select('id, cim, datum, group_id, felvette_id').in('id', idk);
     if (error) throw error;
     const sorok = data || [];
     if (sorok.length === 0) return [];
 
-    // csoportkód -> a csoport tagjai
-    const kodok = [...new Set(sorok.map(e => e.group_code).filter(Boolean))];
-    const { data: csoportok, error: csHiba } = await admin.from('groups').select('id, group_code').in('group_code', kodok);
-    if (csHiba) throw csHiba;
-    const csoportIdk = (csoportok || []).map(g => g.id);
+    // csoport -> a csoport tagjai
+    const csoportIdk = [...new Set(sorok.map(e => e.group_id).filter(Boolean))];
     const { data: tagsagok, error: tHiba } = csoportIdk.length
         ? await admin.from('group_members').select('group_id, user_id').in('group_id', csoportIdk)
         : { data: [], error: null };
     if (tHiba) throw tHiba;
-    const kodSzerintiTagok = new Map<string, string[]>();
-    for (const g of csoportok || []) {
-        kodSzerintiTagok.set(g.group_code, (tagsagok || []).filter(t => t.group_id === g.id).map(t => t.user_id));
+    const csoportTagjai = new Map<string, string[]>();
+    for (const t of tagsagok || []) {
+        csoportTagjai.set(t.group_id, [...(csoportTagjai.get(t.group_id) || []), t.user_id]);
     }
 
     const nevTar = await nevek([...new Set(sorok.map(e => e.felvette_id).filter(Boolean))]);
     return sorok.flatMap(e => {
         const ki = e.felvette_id ? nevTar.get(e.felvette_id) : null;
-        return (kodSzerintiTagok.get(e.group_code) || []).filter(id => id !== e.felvette_id).map(userId => ({
+        return (csoportTagjai.get(e.group_id) || []).filter(id => id !== e.felvette_id).map(userId => ({
             userId,
             uzenet: (ny: Nyelv) => ({
                 cim: sz(ny, 'Új esemény', 'New event', 'Neuer Termin'),
