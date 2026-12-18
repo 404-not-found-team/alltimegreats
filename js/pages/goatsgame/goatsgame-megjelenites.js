@@ -2,7 +2,9 @@
 // Minden az állapotból épül újra, így az összpont sosem csúszik el. Az adatbázist nem ismeri; a gombok a
 // vezérlőtől kapott callbackeket hívják:
 //   muveletek = { szinValtaskor(userId, picker), meccsHozzaadasakor(jatek, gomb),
+//                 meccsModositasakor(jatek, meccs, pontok) → Promise<bool>,
 //                 meccsTorlesekor(jatek, meccs), jatekTorlesekor(jatek, gomb) }
+// Meccs módosítása helyben (C terv): a ceruzára a kártya −/+ mezőkre vált, alul Mégse / Mentés.
 // A színek CSS-osztályként kerülnek az elemekre (window.szinOsztaly), nem inline stílusként; a sávok
 // hossza is osztály (sav-0 … sav-20, 5%-os lépésekben, css/pages/goatsgame.css).
 // A felhasználói szövegek (játéknév, játékosnév) textContent-tel kerülnek be, nem innerHTML-lel (XSS).
@@ -11,6 +13,9 @@ import { uresAllapot } from '../../segedek/ures-allapot.js';
 
 const KUKA = '<span class="rajz-ikon rajz-kuka" aria-hidden="true"></span>' // a haver rajza (img/nav/bin.webp), css/base/segedosztalyok.css;
 
+const CERUZA = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg>'; // statikus, saját rajz
+const PONT_HATAR = 1000000; // mint az adatbázis CHECK-je és a pontbeíró ablak
+
 export const ALAP_SZIN = '#4caf50';
 
 // a megjelenítés saját állapota: kinek látszik a játékonkénti bontása, és melyik játékra szűr a Meccsek lista
@@ -18,6 +23,90 @@ const kinyitva = new Set();
 let szuroJatekId = null;
 let utolsoAllapot = null;
 let utolsoMuveletek = null;
+// a helyben szerkesztett meccs: { meccsId, pontok: Map(user_id -> beírt szöveg) }; a beírt értékek
+// egy háttérbeli újrarajzolást (friss adat érkezése) is túlélnek
+let szerkesztes = null;
+
+// a vezérlő hívja sikeres mentés után, a következő újrarajzolás már a sima kártyát mutatja
+export function meccsSzerkesztesVege() {
+    szerkesztes = null;
+}
+
+function pontErtek(szoveg) {
+    const pont = Math.round(Number(szoveg));
+    return Number.isFinite(pont) ? Math.max(-PONT_HATAR, Math.min(PONT_HATAR, pont)) : 0;
+}
+
+function szerkesztesInditasa(meccs, jatekosok) {
+    szerkesztes = {
+        meccsId: meccs.id,
+        pontok: new Map(jatekosok.map(j => [j.user_id, String(meccs.pontok.get(j.user_id) ?? 0)])),
+    };
+    meccsekKirajzolasa(utolsoAllapot, utolsoMuveletek);
+    document.querySelector('#meccsLista .meccs-szerkeszto .app-pont-mezo')?.focus();
+}
+
+function szerkesztesMegszakitasa(meccsId) {
+    szerkesztes = null;
+    meccsekKirajzolasa(utolsoAllapot, utolsoMuveletek);
+    document.querySelector(`#meccsLista [data-meccs-id="${meccsId}"] .szerkeszt-gomb`)?.focus();
+}
+
+function ikonGomb(osztaly, ikonSvg, cimke, katt) {
+    const g = elem('button', osztaly);
+    g.type = 'button';
+    g.title = cimke;
+    g.setAttribute('aria-label', cimke);
+    g.innerHTML = ikonSvg; // statikus, saját rajz
+    g.addEventListener('click', katt);
+    return g;
+}
+
+// A szerkesztő kártya teste: játékosonként név, −, szám, +; alul Mégse / Mentés
+function szerkesztoSorok(kartya, jatek, meccs, jatekosok, muveletek) {
+    kartya.classList.add('meccs-szerkeszto');
+    const lista = elem('div', 'app-pont-lista');
+    jatekosok.forEach(jatekos => {
+        const sor = elem('div', 'app-pont-sor');
+        const nev = jatekos.display_name;
+        const minusz = elem('button', 'app-pont-gomb', '−');
+        const plusz = elem('button', 'app-pont-gomb', '+');
+        minusz.type = plusz.type = 'button';
+        minusz.setAttribute('aria-label', tr('points_minus', '{name}: eggyel kevesebb', { name: nev }));
+        plusz.setAttribute('aria-label', tr('points_plus', '{name}: eggyel több', { name: nev }));
+        const mezo = elem('input', 'app-pont-mezo');
+        mezo.type = 'number';
+        mezo.inputMode = 'numeric';
+        mezo.step = '1';
+        mezo.value = szerkesztes.pontok.get(jatekos.user_id) ?? '0';
+        mezo.setAttribute('aria-label', tr('points_of', '{name} pontja', { name: nev }));
+        const beir = (ertek) => { mezo.value = ertek; szerkesztes?.pontok.set(jatekos.user_id, ertek); };
+        mezo.addEventListener('input', () => beir(mezo.value));
+        mezo.addEventListener('keydown', (e) => { if (e.key === 'Enter') mentes(); });
+        minusz.addEventListener('click', () => beir(String(pontErtek(mezo.value) - 1)));
+        plusz.addEventListener('click', () => beir(String(pontErtek(mezo.value) + 1)));
+        sor.append(elem('span', 'app-pont-nev', nev), minusz, mezo, plusz);
+        lista.append(sor);
+    });
+
+    const gombok = elem('div', 'meccs-szerkeszto-gombok');
+    const megse = elem('button', 'app-gomb-masodlagos', tr('cancel', 'Mégse'));
+    const ment = elem('button', 'app-gomb-fo', tr('save', 'Mentés'));
+    megse.type = ment.type = 'button';
+    megse.addEventListener('click', () => szerkesztesMegszakitasa(meccs.id));
+
+    async function mentes() {
+        if (!szerkesztes || ment.disabled) return;
+        const pontok = jatekosok.map(j => ({ user_id: j.user_id, pont: pontErtek(szerkesztes.pontok.get(j.user_id)) }));
+        megse.disabled = ment.disabled = true;
+        const sikerult = await muveletek.meccsModositasakor(jatek, meccs, pontok);
+        if (!sikerult) megse.disabled = ment.disabled = false;
+    }
+    ment.addEventListener('click', mentes);
+
+    gombok.append(megse, ment);
+    kartya.append(lista, gombok);
+}
 
 function szinBeallitasa(elem, szin) {
     [...elem.classList].filter(o => o.startsWith('szin-')).forEach(o => elem.classList.remove(o));
@@ -180,6 +269,9 @@ function meccsekKirajzolasa({ jatekosok, jatekosSzinek, jatekok }, muveletek) {
         .flatMap(j => j.meccsek.map((m, sorszam) => ({ jatek: j, meccs: m, sorszam })))
         .sort((a, b) => String(b.meccs.letrehozva || '').localeCompare(String(a.meccs.letrehozva || '')) || b.sorszam - a.sorszam);
 
+    // a szerkesztett meccs eltűnt (törölték, vagy a szűrő kiszűrte): a szerkesztés is véget ér
+    if (szerkesztes && !meccsek.some(({ meccs }) => meccs.id === szerkesztes.meccsId)) szerkesztes = null;
+
     if (!meccsek.length) {
         lista.append(elem('p', 'ures-uzenet', tr('no_matches_yet', 'Még nincs lejátszott meccs.')));
         return;
@@ -194,15 +286,25 @@ function meccsekKirajzolasa({ jatekosok, jatekosSzinek, jatekok }, muveletek) {
         const datum = datumSzoveg(meccs.letrehozva);
         if (datum) jobb.append(elem('span', 'meccs-datum', datum));
 
-        const torlesGomb = elem('button', 'torles-gomb');
-        torlesGomb.type = 'button';
-        torlesGomb.title = tr('delete_match', 'Meccs törlése');
-        torlesGomb.setAttribute('aria-label', tr('delete_match_of', '{game}: meccs törlése', { game: jatek.nev }));
-        torlesGomb.innerHTML = KUKA; // statikus, saját rajz
-        torlesGomb.addEventListener('click', () => muveletek.meccsTorlesekor(jatek, meccs));
-        jobb.append(torlesGomb);
+        const szerkesztve = szerkesztes?.meccsId === meccs.id;
+        kartya.dataset.meccsId = meccs.id;
+        if (szerkesztes && !szerkesztve) kartya.classList.add('halvany');
+        if (!szerkesztve) {
+            jobb.append(
+                ikonGomb('torles-gomb szerkeszt-gomb', CERUZA, tr('edit_match_of', '{game}: meccs módosítása', { game: jatek.nev }),
+                    () => szerkesztesInditasa(meccs, jatekosok)),
+                ikonGomb('torles-gomb', KUKA, tr('delete_match_of', '{game}: meccs törlése', { game: jatek.nev }),
+                    () => muveletek.meccsTorlesekor(jatek, meccs)),
+            );
+        }
         fej.append(elem('h3', 'meccs-cim', jatek.nev), jobb);
         kartya.append(fej);
+
+        if (szerkesztve) {
+            szerkesztoSorok(kartya, jatek, meccs, jatekosok, muveletek);
+            lista.append(kartya);
+            return;
+        }
 
         const max = Math.max(0, ...jatekosok.map(j => meccs.pontok.get(j.user_id) || 0));
         jatekosok.forEach(jatekos => {

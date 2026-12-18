@@ -483,6 +483,8 @@
     "color_of": "Farbe von {name}",
     "delete_match": "Partie löschen",
     "delete_match_of": "{game}: Partie löschen",
+    "edit_match_of": "{game}: Partie bearbeiten",
+    "err_match_edit": "Die Partie konnte nicht bearbeitet werden: {msg}",
     "done_check": "Fertig ✓",
     "delete_of": "{name} löschen",
     "err_color_save": "Die Farbe konnte nicht gespeichert werden: {msg}",

@@ -483,6 +483,8 @@
     "color_of": "{name} színe",
     "delete_match": "Meccs törlése",
     "delete_match_of": "{game}: meccs törlése",
+    "edit_match_of": "{game}: meccs módosítása",
+    "err_match_edit": "Nem sikerült módosítani a meccset: {msg}",
     "done_check": "Kész ✓",
     "delete_of": "{name} törlése",
     "err_color_save": "Nem sikerült menteni a színt: {msg}",

@@ -49,6 +49,14 @@ export async function meccsMentese(jatekId, pontok) {
     return { data, error };
 }
 
+// Egy meccs pontjainak javítása (RPC, egy tranzakcióban): csak az elküldött játékosok pontja cserélődik,
+// így a csoportból azóta kilépett tagok pontja megmarad. pontok: [{ user_id, pont }]
+export async function meccsModositasa(meccsId, pontok) {
+    const { error } = await client.rpc('goatgame_meccs_modositasa', { p_meccs_id: meccsId, p_pontok: pontok });
+    hibaVan(error, 'a meccs módosításakor');
+    return error;
+}
+
 export async function meccsTorlese(meccsId) {
     const { error } = await client.from('goatgame_meccsek').delete().eq('id', meccsId);
     hibaVan(error, 'a meccs törlésekor');
