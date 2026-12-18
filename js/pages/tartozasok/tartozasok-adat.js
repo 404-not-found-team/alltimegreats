@@ -61,9 +61,9 @@ export async function osszesitesLekerese() {
 // Egy közös költség (kiadás) és a fejenkénti tartozás-sorai egy RPC-hívásban (kiadas_felvetele):
 // vagy minden bekerül, vagy semmi. sorok: [{ adosId, osszeg }].
 // Visszaadja a hibát (sikernél null), mert a felület a hibakód alapján ír üzenetet.
-export async function kiadasMentese({ groupCode, leiras, hitelezoId, teljesOsszeg, resztvevokSzama, egyedi, sorok }) {
+export async function kiadasMentese({ groupId, leiras, hitelezoId, teljesOsszeg, resztvevokSzama, egyedi, sorok }) {
     const { error } = await client.rpc('kiadas_felvetele', {
-        p_group_code: groupCode,
+        p_group: groupId,
         p_leiras: leiras,
         p_hitelezo: hitelezoId,
         p_teljes_osszeg: teljesOsszeg,
