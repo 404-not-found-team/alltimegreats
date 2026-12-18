@@ -14,7 +14,7 @@ import { epitFormaValaszto, epitKategoriaValaszto, epitKiszerelesValaszto, kateg
 // Ital ranglista (ranglista.html).
 // Adatok: public.italok (katalógus), public.ital_kategoriak (fő- és alkategóriák, lásd
 // js/segedek/ital-kategoriak.js), public.ital_osszetevok (koktél/fröccs recept),
-// public.ital_ranglista (a csoport eredménye: a szavazatok átlaga, az adatbázis számolja),
+// public.ital_csoport_szintek (a csoport eredménye: a szavazatok átlaga, az adatbázis számolja),
 // public.ital_szavazatok (mindenki saját szavazata). Fent a Csoport | Saját kapcsoló váltja, melyik látszik.
 // Szűrés: mindenki maga választja ki, mely kategóriák látszanak (ranglista-szuro.js, böngészőben tárolva).
 
@@ -26,7 +26,7 @@ async function inicializalas() {
     window.goatsKapcsolok?.funkcioGombTiltas(document.getElementById('uj-ital-gomb'), 'funkcio_italjavaslat');
     window.goatsKapcsolok?.funkcioGombTiltas(document.getElementById('uj-ital-gomb-rovid'), 'funkcio_italjavaslat');
     // Minden lekérdezés párhuzamosan (ranglista-adat.js)
-    const lekero = () => ranglistaLekerese(aktualisGroupCode(), window.goatsAuth?.getState()?.group?.id || null);
+    const lekero = () => ranglistaLekerese(window.goatsAuth?.getState()?.group?.id || null);
     nezetValasztoBekotese();
 
     // Bejelentkezve előbb az utoljára látott állapot jelenik meg azonnal, a friss a háttérben érkezik
@@ -196,7 +196,7 @@ async function sajatSzavazat(elemId, italId, tier) {
     }
 
     // a csoport új szintje (az adatbázis már újraszámolta)
-    const csoportSzint = await csoportSzintLekerese(aktualisGroupCode(), elemId);
+    const csoportSzint = await csoportSzintLekerese(groupId, italId);
     if (csoportSzint !== undefined) {
         if (csoportSzint) allapot.csoportHelyek.set(elemId, csoportSzint);
         else allapot.csoportHelyek.delete(elemId);

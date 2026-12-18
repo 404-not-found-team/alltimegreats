@@ -12,7 +12,7 @@ export const ITAL_MEZOK = 'id, marka, nev, kategoria_id, alkategoria_id, alkateg
 // Az oldal teljes adatcsomagja (minden lekérdezés párhuzamosan):
 // { kategoriak, katalogus, osszetevok, ranglista, szinPaletta }; ha a kategóriák vagy a
 // katalógus nem jött le, undefined
-export async function ranglistaLekerese(groupCode, groupId = null) {
+export async function ranglistaLekerese(groupId = null) {
     const [kategoriak, katalogusRes, osszetevoRes, rangRes, szinPalettaRes, szavazatRes] = await Promise.all([
         K().lekeres(client).catch(err => ({ hiba: err })),
         client.from('italok')
@@ -22,12 +22,12 @@ export async function ranglistaLekerese(groupCode, groupId = null) {
         client.from('ital_osszetevok')
             .select('ital_id, sorrend, nev, mennyiseg, egyseg')
             .order('sorrend', { ascending: true }),
-        groupCode
-            ? client.from('ital_ranglista').select('*').eq('group_code', groupCode)
+        groupId
+            ? client.from('ital_csoport_szintek').select('ital_id, szint').eq('group_id', groupId)
             : Promise.resolve({ data: [], error: null }),
         client.from('szin_paletta').select('id, nev, kep_szin_1').order('nev', { ascending: true }),
         // a csoport tagjainak személyes szavazatai (public.ital_szavazatok); a csoport eredménye
-        // (ital_ranglista) ezekből számolódik az adatbázisban (ital_csoport_szint)
+        // (ital_csoport_szintek) ezekből számolódik az adatbázisban (ital_csoport_szint)
         groupId
             ? client.from('ital_szavazatok').select('ital_id, user_id, tier').eq('group_id', groupId)
             : Promise.resolve({ data: [], error: null }),
@@ -45,10 +45,16 @@ export async function ranglistaLekerese(groupCode, groupId = null) {
         kategoriak,
         katalogus: katalogusRes.data || [],
         osszetevok: osszetevoRes.data || [],
-        ranglista: rangRes.data || [],
+        ranglista: (rangRes.data || []).map(csoportHely),
         szinPaletta: szinPalettaRes.data || [],
         szavazatok: szavazatRes.data || [],
     };
+}
+
+// Az adatbázis sora ({ ital_id, szint }) a felület formájára: { id: 'ital-12', kategoria: 'A' }
+// (a felületen az 'ital-12' a kártya azonosítója, az adatbázisban már igazi hivatkozás van)
+function csoportHely(sor) {
+    return { id: `ital-${sor.ital_id}`, kategoria: sor.szint };
 }
 
 // A saját szavazat egy italra (S–D); a csoport szintjét az adatbázis számolja újra (trigger). true, ha sikerült
@@ -70,11 +76,11 @@ export async function szavazatTorlese(groupId, italId, userId) {
 }
 
 // Egy ital csoport-szintje szavazás után (null, ha senki nem szavaz rá); undefined hibánál
-export async function csoportSzintLekerese(groupCode, elemId) {
+export async function csoportSzintLekerese(groupId, italId) {
     const { data, error } = await client
-        .from('ital_ranglista').select('kategoria').eq('group_code', groupCode).eq('id', elemId).maybeSingle();
+        .from('ital_csoport_szintek').select('szint').eq('group_id', groupId).eq('ital_id', italId).maybeSingle();
     if (hibaVan(error, 'a csoport-szint betöltésekor')) return undefined;
-    return data?.kategoria || null;
+    return data?.szint || null;
 }
 
 // Meglévő ital módosítása; { data: a frissített sor, error }
@@ -105,14 +111,14 @@ export async function receptMentese(italId, hozzavalok, regiTorlese) {
 
 // A főoldal "Rád vár" kártyájának: a csoport besorolt italai és a saját szavazataid.
 // { besorolt: ['ital-12', ...], szavazott: [12, ...] }; hibánál undefined
-export async function radVarAdatLekerese(groupCode, groupId, userId) {
+export async function radVarAdatLekerese(groupId, userId) {
     const [rangRes, szavazatRes] = await Promise.all([
-        client.from('ital_ranglista').select('id, kategoria').eq('group_code', groupCode).in('kategoria', ['S', 'A', 'B', 'C', 'D']),
+        client.from('ital_csoport_szintek').select('ital_id').eq('group_id', groupId),
         client.from('ital_szavazatok').select('ital_id').eq('group_id', groupId).eq('user_id', userId),
     ]);
     if (hibaVan(rangRes.error, 'a ranglista betöltésekor') || hibaVan(szavazatRes.error, 'a szavazatok betöltésekor')) return undefined;
     return {
-        besorolt: (rangRes.data || []).map(r => r.id).sort(),
+        besorolt: (rangRes.data || []).map(r => `ital-${r.ital_id}`).sort(),
         szavazott: (szavazatRes.data || []).map(r => r.ital_id).sort((a, b) => a - b),
     };
 }

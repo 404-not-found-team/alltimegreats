@@ -95,7 +95,7 @@ async function indit() {
     if (!user || !group) return;
 
     if (oldalEngedelyezett('ranglista')) {
-        betolt('fooldal_rad_var', () => radVarAdatLekerese(group.group_code, group.id, user.id), radVarKirajzol);
+        betolt('fooldal_rad_var', () => radVarAdatLekerese(group.id, user.id), radVarKirajzol);
     }
     if (oldalEngedelyezett('tartozasok')) {
         betolt('fooldal_egyenleg', osszesitesLekerese, egyenlegKirajzol);

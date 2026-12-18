@@ -9,6 +9,7 @@
 - `nyelvek/*.json` – fordítások; `sw.js` – gyorsítótár (CACHE_NEV, ALAP lista); `js/pages/tesztelok/tesztelok-ujdonsagok.js` – Újdonságok
 
 # Kész
+- Ital-ranglista adatbázis: az `ital_ranglista` („ital-316” szöveges azonosító, meghívókód) helyett `ital_csoport_szintek` (igazi hivatkozás italra és csoportra, csak az adatbázis írja). Az `ital_ranglista` átmenetileg nézet a régi appoknak, később törölhető. SQL: projektmappa sql/ranglista-es-jogosultsagok.sql.
 - Tartozások új nézet: saját egyenleg + csoport-címkék („+3 000 Ákostól”), pár-panel, Törlés megerősítéssel, Egyenlítés közös megerősítővel.
 - Új tartozás ablak: lenyíló „Kinek?” (alapból a bejelentkezett tag) és „Ki tartozik?” (+ „Mindenki”).
 - Közös ablak-alap (ablak.css, „C terv”), görgetés-tiltás minden nyitott ablakra, kis megerősítő ablak (.app-ablak-kerdes), kék érintési kiemelés kikapcsolva.
