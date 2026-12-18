@@ -1,21 +1,4 @@
-/* Oldalak közti áttűnés: csak az oldalra húzással indított lapozásnál fut
-   (a többi oldalváltásnál a nav-bar.js kihagyja, lásd pageswap) */
-@view-transition {
-    navigation: auto;
-}
-
-::view-transition-old(root),
-::view-transition-new(root) {
-    animation-duration: 0.2s;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    ::view-transition-group(*),
-    ::view-transition-old(*),
-    ::view-transition-new(*) {
-        animation: none;
-    }
-}
+/* Oldalak közti átmenet: css/elemek/oldal-atmenet.css (az irányt a js/segedek/oldal-atmenet.js adja) */
 
 /* Felső menüsor */
 ul {
@@ -530,4 +513,49 @@ ul#navBar li a:focus-visible .rovid-szoveg {
     height: 8px;
     border-radius: 50%;
     background: var(--figyel-color);
+}
+
+/* Lapozás húzással (nav-bar.js): a tartalom követi az ujjat és halványul, a menü helyben marad,
+   a lila jelző a cél fül felé csúszik (a valódi aktív pirula háttere közben rejtve) */
+body.lapoz-huz .jobb-sav > :not(.jobb-kontenet) {
+    transform: translateX(var(--lapoz-x, 0px));
+    opacity: var(--lapoz-atlatszosag, 1);
+}
+
+body.lapoz-siklik .jobb-sav > :not(.jobb-kontenet),
+body.lapoz-siklik .nav-jelzo {
+    transition: transform 0.14s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.14s;
+}
+
+.nav-jelzo {
+    display: none;
+}
+
+body.lapoz-huz .nav-jelzo {
+    display: block;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 60px;
+    height: 30px;
+    border-radius: 15px;
+    background: color-mix(in srgb, var(--accent-color) 20%, transparent);
+    transform: translate(var(--jelzo-x, 0px), var(--jelzo-y, 0px));
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* a menüpontok (ikon, felirat) a jelző fölött */
+body.lapoz-huz ul#navBar > li {
+    position: relative;
+    z-index: 1;
+}
+
+body.lapoz-huz ul#navBar li.active .rovid-szoveg {
+    background: transparent;
+}
+
+/* az átmenet alatt az alsó menü nem mozog és nem tűnik át az oldallal együtt */
+ul#navBar {
+    view-transition-name: nav-sav;
 }

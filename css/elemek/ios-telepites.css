@@ -1,0 +1,179 @@
+/* iPhone, Safariból megnyitva: emlékeztető sáv a Főoldal tetején és a lépéseket mutató alsó lap
+   (app/index.html, js/pages/app/ios-telepito-sav.js). A színek a témából jönnek. */
+.ios-telepito-sav {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 14px;
+    padding: 10px 8px 10px 12px;
+    border-radius: 14px;
+    border: 1px solid color-mix(in srgb, var(--accent-color) 45%, var(--border-color));
+    background: linear-gradient(90deg,
+            color-mix(in srgb, var(--accent-color) 28%, var(--card-bg)),
+            color-mix(in srgb, var(--accent-color) 12%, var(--card-bg)));
+    color: var(--text-primary);
+    animation: ios-sav-be 0.25s ease-out;
+}
+
+.ios-telepito-sav[hidden] {
+    display: none;
+}
+
+.ios-telepito-sav img {
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+    flex: none;
+}
+
+.ios-telepito-szoveg {
+    flex: 1;
+    font-size: var(--fs-sm);
+    line-height: 1.3;
+}
+
+.ios-telepito-hogyan {
+    flex: none;
+    border: 0;
+    border-radius: 999px;
+    padding: 7px 12px;
+    background: var(--accent-color);
+    color: var(--on-accent);
+    font: inherit;
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.ios-telepito-bezar {
+    flex: none;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text-secondary);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+}
+
+/* alsó lap */
+.ios-lap-hatter {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 0 8px calc(8px + env(safe-area-inset-bottom));
+    background: rgba(8, 6, 16, 0.6);
+}
+
+.ios-lap-hatter[hidden] {
+    display: none;
+}
+
+.ios-lap {
+    position: relative;
+    width: 100%;
+    max-width: 480px;
+    padding: 18px 18px 14px;
+    border-radius: 22px;
+    border: 1px solid var(--border-color);
+    background: var(--card-bg);
+    color: var(--text-primary);
+    animation: ios-lap-be 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.ios-lap-bezar {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+}
+
+.ios-lap-cim {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 40px 6px 0;
+    font-size: var(--fs-lg);
+}
+
+.ios-lap-cim img {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+}
+
+.ios-lap-le {
+    margin: 0 0 14px;
+    color: var(--text-secondary);
+    font-size: var(--fs-sm);
+}
+
+.ios-lap-lepesek {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 12px;
+}
+
+.ios-lap-lepesek li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: var(--fs-sm);
+    line-height: 1.35;
+}
+
+.ios-lap-lepesek b {
+    padding: 1px 6px;
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+    background: var(--inner-bg);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.ios-lap-szam {
+    flex: none;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--accent-color);
+    color: var(--on-accent);
+    font-weight: 800;
+    font-size: var(--fs-xs);
+}
+
+.ios-lap-rendben {
+    width: 100%;
+    margin-top: 16px;
+    padding: 12px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--inner-bg);
+    color: var(--text-primary);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+@keyframes ios-sav-be {
+    from { opacity: 0; transform: translateY(-6px); }
+}
+
+@keyframes ios-lap-be {
+    from { transform: translateY(40px); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ios-telepito-sav,
+    .ios-lap {
+        animation: none;
+    }
+}
