@@ -408,6 +408,8 @@
     "err_revert": "Rückgängig machen fehlgeschlagen.",
     "settle_debts": "Schulden ausgleichen",
     "close": "Schließen",
+    "toast_more": "+{n} weitere",
+    "toast_collapse": "Einklappen",
     "settle": "Ausgleichen",
     "debt_of_change": "{name} schuldet: {from} → {to}.",
     "err_settle": "Der Ausgleich ist fehlgeschlagen.",

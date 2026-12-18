@@ -73,6 +73,57 @@
     overflow-wrap: anywhere;
 }
 
+/* Pakli: több üzenetnél csak a legfrissebb (utolsó) látszik, a többi mögötte összecsúszva;
+   a .kinyitva sávban egymás alatt mind (lásd toast() a js/segedek/ablakok.js-ben) */
+.toast-pakli {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.toast-sav:not(.kinyitva) .toast-pakli > .toast:not(:last-child) {
+    position: absolute;
+    inset: auto 0 0;
+    height: 100%;
+    pointer-events: none;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.toast-sav:not(.kinyitva) .toast-pakli > .toast:not(:last-child) > * {
+    visibility: hidden;
+}
+
+.toast-sav:not(.kinyitva) .toast-pakli > .toast:nth-last-child(2) {
+    transform: translateY(-9px) scale(0.95);
+    opacity: 0.7;
+}
+
+.toast-sav:not(.kinyitva) .toast-pakli > .toast:nth-last-child(3) {
+    transform: translateY(-17px) scale(0.9);
+    opacity: 0.45;
+}
+
+.toast-sav:not(.kinyitva) .toast-pakli > .toast:nth-last-child(n + 4) {
+    opacity: 0;
+}
+
+.toast-tobb {
+    align-self: center;
+    padding: 4px 12px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--card-bg);
+    color: var(--text-secondary);
+    font-size: var(--fs-xs);
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+.toast-tobb[hidden] {
+    display: none;
+}
+
 /* ugyanaz az üzenet ismét: ×N jel és egy rövid rázkódás (lásd toast() a js/segedek/ablakok.js-ben) */
 .toast-szamlalo {
     flex-shrink: 0;
