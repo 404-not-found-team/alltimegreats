@@ -14,7 +14,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initNaptar();
 });
 
-// aktualisGroupCode(): lásd js/segedek/csoport-kod.js (közös, minden klasszikus oldalscript használja)
+// aktualisGroupId(): lásd js/segedek/csoport-kod.js (közös, minden klasszikus oldalscript használja)
 
 async function initNaptar() {
     setupGombok();
@@ -49,15 +49,15 @@ function setupGombok() {
 
 // Előbb az utoljára látott események (azonnal), majd a friss lista a háttérben (js/segedek/adat-gyorsitotar.js)
 async function betoltEsemenyek() {
-    const groupCode = aktualisGroupCode();
-    if (!groupCode) return;
+    const groupId = aktualisGroupId();
+    if (!groupId) return;
 
     const lekero = async () => {
         const client = typeof _supabase !== 'undefined' ? _supabase : supabase;
         const { data, error } = await client
             .from('esemenyek')
             .select('*')
-            .eq('group_code', groupCode);
+            .eq('group_id', groupId);
         if (window.goatsHiba.hibaVan(error, 'az események betöltésekor')) {
             return undefined;
         }
@@ -336,11 +336,11 @@ async function modositEsemeny() {
 }
 
 async function mentUjEsemeny() {
-    const groupCode = aktualisGroupCode();
+    const groupId = aktualisGroupId();
     const cimInput = document.getElementById('esemeny-cim-input');
     const datumInput = document.getElementById('esemeny-datum-input');
 
-    if (!groupCode) return goatsAblak.toast(tr('err_join_group_first', 'Előbb lépj be egy csoportba.'), 'hiba');
+    if (!groupId) return goatsAblak.toast(tr('err_join_group_first', 'Előbb lépj be egy csoportba.'), 'hiba');
     if (!cimInput.value.trim() || !datumInput.value) {
         return goatsAblak.toast(tr('err_title_date', 'Adj meg címet és dátumot.'), 'hiba');
     }
@@ -348,7 +348,7 @@ async function mentUjEsemeny() {
     if (ido.hiba) return goatsAblak.toast(ido.hiba, 'hiba');
 
     const ujEsemeny = {
-        group_code: groupCode,
+        group_id: groupId,
         cim: cimInput.value.trim(),
         datum: datumInput.value,
         ...ido
