@@ -200,19 +200,9 @@ export function epitForrasDobozok() {
     }));
 }
 
-// Egy ital megjelenítendő színei. Régebben az italok mentett színekre (public.szin_paletta) is
-// hivatkozhattak (kep_szin_N_id); amíg ilyen hivatkozás van, annak a jelenlegi értéke számít,
-// különben az italon tárolt szín. Az űrlap új mentéskor már csak a színt tárolja, hivatkozást nem.
+// Egy ital megjelenítendő színei (az italon tárolt három szín)
 export function effektivSzinek(ital) {
-    const feloldas = (hex, id) => {
-        const sz = id != null && allapot.szinPaletta.find(s => s.id === id);
-        return sz ? sz.kep_szin_1 : hex;
-    };
-    return {
-        kep_szin_1: feloldas(ital.kep_szin_1, ital.kep_szin_1_id),
-        kep_szin_2: feloldas(ital.kep_szin_2, ital.kep_szin_2_id),
-        kep_szin_3: feloldas(ital.kep_szin_3, ital.kep_szin_3_id),
-    };
+    return { kep_szin_1: ital.kep_szin_1, kep_szin_2: ital.kep_szin_2, kep_szin_3: ital.kep_szin_3 };
 }
 
 // Kisebb kiszerelés (0,33 l-es doboz): a képe valamivel kisebb az alap 0,5 l-esnél

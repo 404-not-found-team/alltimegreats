@@ -67,7 +67,6 @@ function teljesKirajzolas(adat) {
     const nyitottDobozok = new Set([...document.querySelectorAll('.forras-doboz:not(.csukva)')].map(d => d.dataset.kategoria));
 
     K().beallit(adat.kategoriak);
-    allapot.szinPaletta = adat.szinPaletta || [];
     epitForrasDobozok();
     epitKategoriaValaszto();
     epitKiszerelesValaszto();

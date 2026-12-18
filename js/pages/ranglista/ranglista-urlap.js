@@ -122,18 +122,15 @@ function aktualisSzinek() {
 }
 
 // Az űrlap képmezőinek értéke mentéshez; forma nélkül minden mező üres.
-// A régi, mentett színekre mutató hivatkozásokat (kep_szin_N_id) mentéskor töröljük: a szín az italon van.
 function kepAdatokUrlapbol() {
     const forma = document.getElementById('uj-ital-forma')?.value || '';
-    const urest = { kep_szin_1_id: null, kep_szin_2_id: null, kep_szin_3_id: null };
     if (!forma) {
-        return { kep_forma: null, kep_minta: null, kep_szin_1: null, kep_szin_2: null, kep_szin_3: null, ...urest };
+        return { kep_forma: null, kep_minta: null, kep_szin_1: null, kep_szin_2: null, kep_szin_3: null };
     }
     return {
         kep_forma: forma,
         kep_minta: document.getElementById('uj-ital-minta')?.value || null,
         ...aktualisSzinek(),
-        ...urest,
     };
 }
 
