@@ -588,3 +588,63 @@
     font-weight: 700;
     font-variant-numeric: tabular-nums;
 }
+
+/* --- Meccs módosítása helyben (C terv): a ceruzára a kártya −/+ mezőkre vált --- */
+.szerkeszt-gomb:hover {
+    color: var(--accent-text);
+}
+
+.meccs-kartya.halvany {
+    opacity: 0.45;
+}
+
+.meccs-szerkeszto {
+    outline: 2px solid var(--accent-color);
+    outline-offset: -2px;
+}
+
+.meccs-szerkeszto .app-pont-lista {
+    gap: 6px;
+    margin-top: 4px;
+}
+
+.meccs-szerkeszto .app-pont-sor {
+    padding: 4px 0;
+    border: 0;
+    background: none;
+}
+
+.meccs-szerkeszto .app-pont-nev {
+    font-size: var(--fs-sm);
+}
+
+.meccs-szerkeszto-gombok {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.meccs-szerkeszto-gombok button {
+    min-height: 40px;
+    padding: 0 16px;
+    border-radius: 10px;
+    border: 0;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.meccs-szerkeszto-gombok .app-gomb-masodlagos {
+    border: 1px solid var(--border-color);
+}
+
+.meccs-szerkeszto-gombok button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.meccs-szerkeszto-gombok button:focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 2px;
+}

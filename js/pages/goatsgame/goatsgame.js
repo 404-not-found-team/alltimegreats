@@ -6,11 +6,11 @@ import { ready, getState } from '../../hitelesites.js';
 import { SZINEK, szinPottyok } from '../../segedek/szin-pottyok.js';
 import { betolt, ir } from '../../segedek/adat-gyorsitotar.js';
 import {
-    tabellaLekerese, jatekosSzinMentese, jatekFelvetele, meccsMentese, meccsTorlese, jatekTorlese,
+    tabellaLekerese, jatekosSzinMentese, jatekFelvetele, meccsMentese, meccsModositasa, meccsTorlese, jatekTorlese,
 } from './goatsgame-adat.js';
 import {
     ALAP_SZIN, jatekosSzine, jatekosSzinFrissitese, tablaKirajzolasa, jatekListaKirajzolasa,
-    ujJatekModalZarasa,
+    ujJatekModalZarasa, meccsSzerkesztesVege,
 } from './goatsgame-megjelenites.js';
 
 const SZIN_MINTA = /^#[0-9a-f]{6}$/i;
@@ -23,6 +23,7 @@ let jatekok = [];            // [{ id, nev, szin, meccsek: [{ id, letrehozva, po
 const MUVELETEK = {
     szinValtaskor: frissitJatekosSzinet,
     meccsHozzaadasakor: ujMeccsHozzaadasa,
+    meccsModositasakor: meccsPontjainakMentese,
     meccsTorlesekor: meccsTorlesKerese,
     jatekTorlesekor: jatekTorlesKerese,
 };
@@ -167,6 +168,22 @@ async function ujMeccsHozzaadasa(jatek, gombElem) {
     jatek.meccsek.push({ id: meccsId, letrehozva: new Date().toISOString(), pontok: new Map(pontok.map(p => [p.user_id, p.pont])) });
     allapotTarolasa();
     kirajzolas();
+}
+
+// A helyben szerkesztett meccskártya Mentés gombja hívja; sikernél true (a kártya visszavált), hibánál
+// false (a szerkesztő nyitva marad a beírt pontokkal)
+async function meccsPontjainakMentese(jatek, meccs, pontok) {
+    const hiba = await meccsModositasa(meccs.id, pontok);
+    if (hiba) {
+        goatsAblak.toast(tr('err_match_edit', 'Nem sikerült módosítani a meccset: {msg}', { msg: hiba.message }), 'hiba');
+        return false;
+    }
+
+    pontok.forEach(p => meccs.pontok.set(p.user_id, p.pont));
+    allapotTarolasa();
+    meccsSzerkesztesVege();
+    kirajzolas();
+    return true;
 }
 
 async function meccsTorlesKerese(jatek, meccs) {

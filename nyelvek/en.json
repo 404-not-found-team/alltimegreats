@@ -485,6 +485,8 @@
     "color_of": "Colour of {name}",
     "delete_match": "Delete match",
     "delete_match_of": "{game}: delete match",
+    "edit_match_of": "{game}: edit match",
+    "err_match_edit": "Could not edit the match: {msg}",
     "done_check": "Done ✓",
     "delete_of": "Delete {name}",
     "err_color_save": "Could not save the colour: {msg}",
