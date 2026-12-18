@@ -19,7 +19,7 @@ export async function tartozasokLekerese(groupCode, groupId) {
             .order('id', { ascending: false }),
         client
             .from('tartozasok')
-            .select('id, miert, mennyiert, hitelezo_id, ados_id, felvette_id, felvetel_ideje')
+            .select('id, miert, mennyiert, hitelezo_id, ados_id, felvette_id, felvetel_ideje, kiadas_id')
             .eq('group_code', groupCode)
             .not('hitelezo_id', 'is', null)
             .order('felvetel_ideje', { ascending: false })
@@ -58,13 +58,28 @@ export async function osszesitesLekerese() {
     return data || [];
 }
 
-// Egyetlen insert: vagy minden sor bekerül, vagy egy sem (nincs részleges mentés).
+// Egy közös költség (kiadás) és a fejenkénti tartozás-sorai egy RPC-hívásban (kiadas_felvetele):
+// vagy minden bekerül, vagy semmi. sorok: [{ adosId, osszeg }].
 // Visszaadja a hibát (sikernél null), mert a felület a hibakód alapján ír üzenetet.
-export async function tartozasokMentese(sorok) {
-    const { error } = await client.from('tartozasok').insert(sorok);
+export async function kiadasMentese({ groupCode, leiras, hitelezoId, teljesOsszeg, resztvevokSzama, egyedi, sorok }) {
+    const { error } = await client.rpc('kiadas_felvetele', {
+        p_group_code: groupCode,
+        p_leiras: leiras,
+        p_hitelezo: hitelezoId,
+        p_teljes_osszeg: teljesOsszeg,
+        p_resztvevok_szama: resztvevokSzama,
+        p_egyedi: egyedi,
+        p_sorok: sorok.map(s => ({ ados_id: s.adosId, osszeg: s.osszeg })),
+    });
     hibaVan(error, 'a tartozás mentésekor');
     return error;
 }
+
+// Régi sorok leírásának végén "(10 920 Ft / 4 fő)" vagy "(3 000 Ft, egyedi összegek)" záradék állhat
+// (a kiadasok tábla előtt így tárolódott a felosztás; a napi takarítás ezeket is átrendezi).
+// Csak ezt a mintát vágjuk le, a felhasználó saját zárójelét ("Pizza (nagy)") nem.
+const REGI_ZARADEK = /\s*\(\d[\d\s]* Ft(?: \/ \d+ fő|, egyedi összegek)\)\s*$/;
+export const zaradekNelkul = (miert) => String(miert || '').replace(REGI_ZARADEK, '');
 
 // true, ha sikerült
 export async function tartozasTorlese(id, groupCode) {

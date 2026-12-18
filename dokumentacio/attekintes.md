@@ -153,7 +153,7 @@ A fontosabb táblák:
 |---|---|
 | `profiles` | Felhasználó: név, e-mail, `system_role` (`developer` vagy üres), `language`, ÁSZF-verzió. |
 | `groups`, `group_members` | Csoportok (név, kód, `enabled_pages`, szűrő) és tagságok (admin/tag). |
-| `tartozasok`, `tartozas_egyenlitesek` | Tartozások és az egyenlítések. |
+| `kiadasok`, `tartozasok`, `tartozas_egyenlitesek` | Közös költségek (ki fizette, mennyit, hány főre), a fejenkénti tartozások (`kiadas_id`) és az egyenlítések. A kifizetett állapotot a `tartozasok_allapot` nézet számolja. |
 | `tervek`, `esemenyek` | Tervek és naptáresemények. |
 | `italok`, `ital_kategoriak`, `ital_osszetevok`, `ital_ranglista`, `ital_ranglista_naplo`, `szin_paletta` | Italkatalógus, kategóriák, receptek, a csoportok rangsorai, ki mit hova tett; a `szin_paletta` (régi mentett színek) már csak olvasásra kell, amíg italok hivatkoznak rá. |
 | `kepek`, `jelentesek` | Galériaképek adatai; jelentések. A fájlok a `kepek` és a privát `jelentett` bucketben vannak. |

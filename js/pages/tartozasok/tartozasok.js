@@ -3,7 +3,7 @@
 // Modul: az adatréteg (tartozasok-adat.js) végzi a Supabase-hívásokat; a pár tételei és az egyenlítés
 // a tartozasok-egyenlites.js-ben vannak, csak első használatkor töltődnek be.
 import { betolt } from '../../segedek/adat-gyorsitotar.js';
-import { tartozasokLekerese, tartozasokMentese, tartozasTorlese, tartozasKifizetese } from './tartozasok-adat.js';
+import { tartozasokLekerese, kiadasMentese, tartozasTorlese, tartozasKifizetese, zaradekNelkul } from './tartozasok-adat.js';
 import {
     beallit as elosztasBeallit, formatFt, kijeloltResztvevok, osszegErtek,
     frissitOsszesen, frissitKozosKoltseg, tartozasSorok, tartozasHiba,
@@ -375,7 +375,8 @@ function rajzolRegiTeteleket(members, legacy) {
 
 // ---------- Legutóbbi tételek ----------
 // Az utolsó felvett tartozások és kifizetések időrendben (a beszámítások nem). Egy közös költség fejenként egy sor az adatbázisban:
-// itt egybevonjuk (ugyanaz a felvevő, fizető, leírás és időpont), az összeg a részek összege.
+// itt egybevonjuk (ugyanaz a kiadás; a kiadas_id előtti régi soroknál ugyanaz a felvevő, fizető, leírás és időpont),
+// az összeg a részek összege.
 const LEGUTOBBI_LATSZIK = 5;
 const LEGUTOBBI_MAX = 15;
 let legutobbiMind = false; // a "Továbbiak" gomb állapota
@@ -396,8 +397,9 @@ function relativDatum(iso) {
 function legutobbiElemek(legutobbi) {
     const csoportok = new Map();
     (legutobbi.tetelek || []).forEach(t => {
-        // másodpercre kerekítve: egy mentés sorai egyszerre kerülnek be
-        const kulcs = [t.felvette_id, t.hitelezo_id, t.miert, String(t.felvetel_ideje || '').slice(0, 19)].join('|');
+        // régi sorok: másodpercre kerekítve, mert egy mentés sorai egyszerre kerülnek be
+        const kulcs = t.kiadas_id
+            || [t.felvette_id, t.hitelezo_id, t.miert, String(t.felvetel_ideje || '').slice(0, 19)].join('|');
         const cs = csoportok.get(kulcs);
         if (cs) {
             cs.osszeg += Number(t.mennyiert) || 0;
@@ -405,7 +407,7 @@ function legutobbiElemek(legutobbi) {
         } else {
             csoportok.set(kulcs, {
                 tipus: 'tetel', ido: t.felvetel_ideje, szemely: t.hitelezo_id, fo: 1,
-                cim: String(t.miert || '').replace(/\s*\([^)]*\)\s*$/, ''), // a "(3 660 Ft / 2 fő)" záradék az összegnél látszik
+                cim: zaradekNelkul(t.miert), // a régi "(3 660 Ft / 2 fő)" záradék az összegnél látszik
                 osszeg: Number(t.mennyiert) || 0,
             });
         }
@@ -769,21 +771,12 @@ async function addTartozas() {
         return;
     }
 
-    // Leírás a teljes összeggel és a résztvevők számával, pl. "kaja (10 000 Ft / 4 fő)"
-    const leirasSzoveg = mod
-        ? `${miert} (${formatFt(osszeg)}, ${mod})`
-        : `${miert} (${formatFt(osszeg)} / ${resztvevok.length} fő)`;
-
-    const ujTartozasok = sorok.map(({ adosId, osszeg: resz }) => ({
-        miert: leirasSzoveg,
-        mennyiert: resz,
-        hitelezo_id: kinek,
-        ados_id: adosId,
-        group_code: groupCode
-    }));
-
-    // Egyetlen insert: vagy minden sor bekerül, vagy egy sem (nincs részleges mentés)
-    const mentesHiba = await tartozasokMentese(ujTartozasok);
+    // A teljes összeg, a létszám és az elosztás módja a kiadásba kerül, a leírás tiszta marad.
+    // Egy hívás: vagy minden sor bekerül, vagy egy sem (nincs részleges mentés)
+    const mentesHiba = await kiadasMentese({
+        groupCode, leiras: miert, hitelezoId: kinek, teljesOsszeg: osszeg,
+        resztvevokSzama: resztvevok.length, egyedi: mod === 'egyedi', sorok,
+    });
     if (mentesHiba) {
         goatsAblak.toast(tartozasHiba(mentesHiba), 'hiba');
         return;
