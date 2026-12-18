@@ -73,6 +73,44 @@
     overflow-wrap: anywhere;
 }
 
+/* ugyanaz az üzenet ismét: ×N jel és egy rövid rázkódás (lásd toast() a js/segedek/ablakok.js-ben) */
+.toast-szamlalo {
+    flex-shrink: 0;
+    padding: 2px 7px;
+    border-radius: 10px;
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    background: color-mix(in srgb, var(--accent-color) 20%, transparent);
+    color: var(--accent-text);
+}
+
+.toast-hiba .toast-szamlalo {
+    background: color-mix(in srgb, var(--hiba-color) 20%, transparent);
+    color: var(--hiba-color);
+}
+
+.toast-ok .toast-szamlalo {
+    background: color-mix(in srgb, var(--ok-color) 20%, transparent);
+    color: var(--ok-color);
+}
+
+.toast.rezeg {
+    animation: toast-rezeg 0.35s ease;
+}
+
+@keyframes toast-rezeg {
+    20% { transform: translateX(-6px); }
+    40% { transform: translateX(6px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(3px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .toast.rezeg {
+        animation: none;
+    }
+}
+
 .toast-bezar {
     width: 32px;
     height: 32px;

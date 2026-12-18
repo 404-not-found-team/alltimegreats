@@ -3,6 +3,7 @@
 // (a klasszikus scripteknek). Mind a négy függvény az app témájának színeit használja (css/elemek/ablakok.css).
 //
 //   toast(szoveg, tipus)                 rövid sáv alul, magától eltűnik; tipus: 'ok' | 'hiba' | 'info'
+//                                        (ugyanaz az üzenet nem halmozódik: ×N jelet kap; egyszerre max. 3)
 //   megerosites(szoveg, { gomb, veszely }) kérdés Mégse + művelet gombbal  → Promise<boolean>
 //   begepeloMegerosites({ szoveg, szo, gomb }) csak a szó/név beírása után engedi → Promise<boolean>
 //   pontBekeres({ cim, jatekosok })      Goats Game: minden játékos pontja egy ablakban → Promise<tomb|null>
@@ -38,29 +39,65 @@ function toastSav() {
     return sav;
 }
 
+// Egyszerre legfeljebb ennyi üzenet látszik; az újabb a legrégebbit tolja ki
+const TOAST_MAX = 3;
+
 export function toast(szoveg, tipus = 'info') {
     if (!szoveg) return;
     if (!TOAST_IDO[tipus]) tipus = 'info';
+    szoveg = String(szoveg);
+    const sav = toastSav();
+
+    // ugyanaz az üzenet még látszik (pl. a gombot többször nyomták): nem jön újra, hanem
+    // megrázkódik, ×N jelet kap, és újraindul az ideje
+    const meglevo = [...sav.children].find(
+        (d) => !d.classList.contains('eltunik') && d.dataset.tipus === tipus && d.dataset.szoveg === szoveg,
+    );
+    if (meglevo) {
+        meglevo._ismetel();
+        return;
+    }
+
     const doboz = elem('div', `toast toast-${tipus}`);
+    doboz.dataset.tipus = tipus;
+    doboz.dataset.szoveg = szoveg;
     // a hibát a képernyőolvasó azonnal felolvassa, a többit amikor sorra kerül
     doboz.setAttribute('role', tipus === 'hiba' ? 'alert' : 'status');
     const jel = elem('span', 'toast-jel', TOAST_JEL[tipus]);
     jel.setAttribute('aria-hidden', 'true');
-    const uzenet = elem('span', 'toast-szoveg', String(szoveg));
+    const uzenet = elem('span', 'toast-szoveg', szoveg);
+    const szamlalo = elem('span', 'toast-szamlalo');
+    szamlalo.hidden = true;
     const bezar = elem('button', 'toast-bezar', '×');
     bezar.type = 'button';
     bezar.setAttribute('aria-label', t('close', 'Bezárás'));
-    doboz.append(jel, uzenet, bezar);
+    doboz.append(jel, uzenet, szamlalo, bezar);
 
     let idozito;
+    let darab = 1;
     const eltuntet = () => {
         clearTimeout(idozito);
         doboz.classList.add('eltunik');
         setTimeout(() => doboz.remove(), 200);
     };
+    doboz._ismetel = () => {
+        darab += 1;
+        szamlalo.textContent = `×${darab}`;
+        szamlalo.hidden = false;
+        // a rázkódás újraindítása: az osztály levétele után egy reflow kell
+        doboz.classList.remove('rezeg');
+        void doboz.offsetWidth;
+        doboz.classList.add('rezeg');
+        clearTimeout(idozito);
+        idozito = setTimeout(eltuntet, TOAST_IDO[tipus]);
+    };
     bezar.addEventListener('click', eltuntet);
-    toastSav().appendChild(doboz);
+    sav.appendChild(doboz);
     idozito = setTimeout(eltuntet, TOAST_IDO[tipus]);
+
+    // a legrégebbiek eltüntetése, ha túl sok látszik
+    const lathato = [...sav.children].filter((d) => !d.classList.contains('eltunik'));
+    lathato.slice(0, Math.max(0, lathato.length - TOAST_MAX)).forEach((d) => d.querySelector('.toast-bezar').click());
 }
 
 // ---------- Közös ablak ----------
