@@ -327,14 +327,26 @@ ul#navBar .nav-ikon {
     font-size: var(--fs-xl);
 }
 
-/* Felnyíló fiók */
+/* Felnyíló fiók ("Több" menü). A menüsáv (.jobb-kontenet, ami a fix helyzete miatt saját rétegben van)
+   nyitott fióknál a sötétítés és a fiók FÖLÉ kerül: a sáv végig látszik, a fiók a tetején ül és mögüle
+   csúszik fel (nav-bar.js: --nav-magassag = a sáv magassága, --fiok-huzas = a lehúzás állása) */
+/* záráskor csak a lecsúszás végén kerül vissza a helyére, hogy a fiók végig a sáv mögött csússzon */
+.jobb-kontenet {
+    transition: z-index 0s linear 0.38s;
+}
+
+body.drawer-nyitva .jobb-kontenet {
+    z-index: 9995;
+    transition: none;
+}
+
 .nav-drawer-overlay {
     display: block;
     position: fixed;
     inset: 0;
     background: rgba(0, 0, 0, 0.6);
     backdrop-filter: blur(4px);
-    z-index: 9995;
+    z-index: 9993;
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.3s ease;
@@ -350,7 +362,7 @@ ul#navBar .nav-ikon {
     display: flex;
     flex-direction: column;
     position: fixed;
-    bottom: -100%;
+    bottom: var(--nav-magassag, calc(70px + env(safe-area-inset-bottom)));
     left: 0;
     right: 0;
     /* gépen a tartalom oszlopának szélességében, középen */
@@ -361,20 +373,49 @@ ul#navBar .nav-ikon {
     background: linear-gradient(var(--card-bg), var(--card-bg)), var(--bg-color);
     border-radius: 20px 20px 0 0;
     border-top: 1px solid var(--border-color);
-    padding: 8px 16px calc(24px + env(safe-area-inset-bottom));
-    z-index: 9996;
-    transition: bottom 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.6);
-    max-height: 75vh;
+    padding: 8px 16px 16px;
+    z-index: 9994;
+    /* zárva a sáv mögött, a képernyő alja alatt */
+    transform: translateY(calc(100% + var(--nav-magassag, 90px)));
+    visibility: hidden;
+    transition: transform 0.38s cubic-bezier(0.32, 0.72, 0, 1), visibility 0s linear 0.38s;
+    box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.5);
+    max-height: calc(85vh - var(--nav-magassag, 90px));
     overflow-y: auto;
     overscroll-behavior: contain;
+    touch-action: pan-y;
 }
 
 .nav-more-drawer.open {
-    bottom: 0;
+    transform: translateY(var(--fiok-huzas, 0px));
+    visibility: visible;
+    transition: transform 0.38s cubic-bezier(0.32, 0.72, 0, 1), visibility 0s;
 }
 
-/* a "húzd le" fogantyú a lap tetején (csak jelzés) */
+/* lehúzás közben az ujjat követi (nincs késleltetés) */
+.nav-more-drawer.open.huzas {
+    transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nav-more-drawer,
+    .nav-more-drawer.open {
+        transition: opacity 0.15s ease, visibility 0s;
+    }
+}
+
+/* a "Több" gomb nyitott fióknál aktívnak látszik */
+body.drawer-nyitva ul#navBar .mobile-more-btn a {
+    color: var(--text-primary);
+    font-weight: 700;
+}
+
+body.drawer-nyitva ul#navBar .mobile-more-btn .rovid-szoveg {
+    background: color-mix(in srgb, var(--accent-color) 20%, transparent);
+    color: var(--accent-text);
+}
+
+/* a "húzd le" fogantyú a lap tetején (megfogva lehúzható) */
 .drawer-fogantyu {
     align-self: center;
     width: 40px;

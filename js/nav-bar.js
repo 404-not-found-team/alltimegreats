@@ -63,7 +63,8 @@ function rajzol() {
     const aktualisUtvonal = aktualisOldal();
     navBar.innerHTML = '';
 
-    // A "Több" menü telefonon: alsó lap (alulról felcsúszó panel, fogantyúval, × gombbal, Esc-re is zár)
+    // A "Több" menü: alsó lap, ami a menüsáv TETEJÉN ül (a sáv végig látszik és felette marad), mögüle
+    // csúszik fel. Becsukás: lehúzás, kívülre koppintás, a "Több" újbóli megnyomása, ×, Esc, vissza gomb.
     let drawer = document.getElementById('nav-more-drawer');
     if (!drawer) {
         drawer = document.createElement('div');
@@ -81,16 +82,18 @@ function rajzol() {
             <ul id="drawer-list" class="drawer-list"></ul>
         `;
         document.body.appendChild(drawer);
-        drawer.querySelector('.drawer-close').addEventListener('click', () => window.toggleNavDrawer());
+        drawer.querySelector('.drawer-close').addEventListener('click', () => fiokBezar());
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && drawer.classList.contains('open')) window.toggleNavDrawer();
+            if (e.key === 'Escape' && drawer.classList.contains('open')) fiokBezar();
         });
 
         const overlay = document.createElement('div');
         overlay.id = 'nav-drawer-overlay';
         overlay.className = 'nav-drawer-overlay';
-        overlay.addEventListener('click', () => window.toggleNavDrawer());
+        overlay.addEventListener('click', () => fiokBezar());
         document.body.appendChild(overlay);
+
+        fiokBekotese(drawer, navBar);
     }
 
     const drawerList = document.getElementById('drawer-list');
@@ -158,11 +161,12 @@ function rajzol() {
         const moreLi = document.createElement('li');
         moreLi.className = 'mobile-more-btn';
         moreLi.innerHTML = `
-            <a href="#">
+            <a href="#" aria-controls="nav-more-drawer" aria-expanded="false">
                 <span class="rovid-szoveg"><span class="nav-ikon nav-ikon-hamburger" aria-hidden="true"></span></span>
                 <span class="teljes-szoveg">${tr('more', 'Több')}</span>
             </a>
         `;
+        moreLi.querySelector('a').setAttribute('aria-expanded', String(fiokNyitva()));
         moreLi.querySelector('a').addEventListener('click', (e) => {
             e.preventDefault();
             window.toggleNavDrawer();
@@ -172,17 +176,132 @@ function rajzol() {
     jeloles('nav-kirajzolva');
 }
 
+// ---------- A "Több" fiók nyitása, zárása, lehúzása ----------
+// A fiók a menüsáv magasságában ül (--nav-magassag), záráskor a sáv mögé csúszik le. Nyitáskor egy history
+// bejegyzés kerül fel, így a telefon "vissza" gombja/mozdulata a fiókot csukja be, nem az oldalt hagyja el.
+const FIOK_ALLAPOT = 'tobbMenu';
+const LEHUZAS_ELEG = 80;        // ennyi px lehúzás után csukódik be elengedéskor
+const LEHUZAS_SEBESSEG = 0.5;   // vagy ha ennél gyorsabb (px/ms) a lefelé húzás
+const fiokLap = new CSSStyleSheet();
+document.adoptedStyleSheets = [...document.adoptedStyleSheets, fiokLap];
+let fiokHuzas = 0;
+let fiokBejegyzes = null; // a nyitáskor felrakott history bejegyzés azonosítója (újratöltés után sem téveszthető össze)
+let huzasUtan = false;    // lehúzás után az elengedés ne számítson koppintásnak
+
+// a változók egy saját (adoptált) stíluslapon: így nincs inline stílus
+function fiokValtozok(navMagassag = fiokValtozok.nav || 0) {
+    fiokValtozok.nav = navMagassag;
+    fiokLap.replaceSync(`:root { --nav-magassag: ${navMagassag}px; --fiok-huzas: ${fiokHuzas}px; }`);
+}
+
+function fiokNyitva() {
+    return !!document.getElementById('nav-more-drawer')?.classList.contains('open');
+}
+
 // Nyitáskor a fókusz a × gombra kerül, záráskor vissza a "Több" gombra
-window.toggleNavDrawer = function () {
+function fiokAllit(nyitva) {
     const drawer = document.getElementById('nav-more-drawer');
     const overlay = document.getElementById('nav-drawer-overlay');
     if (!drawer || !overlay) return;
-    const nyitva = drawer.classList.toggle('open');
+    drawer.classList.toggle('open', nyitva);
     overlay.classList.toggle('open', nyitva);
     document.body.classList.toggle('drawer-nyitva', nyitva);
-    if (nyitva) drawer.querySelector('.drawer-close')?.focus();
-    else document.querySelector('.mobile-more-btn a')?.focus();
+    document.querySelector('.mobile-more-btn a')?.setAttribute('aria-expanded', String(nyitva));
+    if (nyitva) drawer.querySelector('.drawer-close')?.focus({ preventScroll: true });
+    else document.querySelector('.mobile-more-btn a')?.focus({ preventScroll: true });
+}
+
+function fiokNyit() {
+    if (fiokNyitva()) return;
+    fiokAllit(true);
+    fiokBejegyzes = `${Date.now()}`;
+    history.pushState({ ...(history.state || {}), [FIOK_ALLAPOT]: fiokBejegyzes }, '');
+}
+
+// ha a fiók nyitásakor felkerült bejegyzés még ott van, a "vissza" veszi le (a popstate zár)
+function fiokBezar() {
+    if (!fiokNyitva()) return;
+    if (fiokBejegyzes && history.state?.[FIOK_ALLAPOT] === fiokBejegyzes) history.back();
+    else fiokAllit(false);
+}
+
+window.toggleNavDrawer = function () {
+    if (fiokNyitva()) fiokBezar();
+    else fiokNyit();
 };
+
+window.addEventListener('popstate', () => {
+    if (fiokNyitva() && history.state?.[FIOK_ALLAPOT] !== fiokBejegyzes) {
+        fiokBejegyzes = null;
+        fiokAllit(false);
+    }
+});
+
+function fiokBekotese(drawer, navBar) {
+    // a menüsáv magassága (a biztonsági sávval együtt) változhat: forgatás, betűméret
+    new ResizeObserver(() => fiokValtozok(navBar.offsetHeight)).observe(navBar);
+    fiokValtozok(navBar.offsetHeight);
+
+    // Menüpontra koppintva a fiók bejegyzése helyére kerül az új oldal, így onnan egy "vissza" elég
+    drawer.addEventListener('click', (e) => {
+        if (huzasUtan) {
+            e.preventDefault();
+            return;
+        }
+        const link = e.target.closest('.drawer-list a');
+        if (!link || !fiokBejegyzes || history.state?.[FIOK_ALLAPOT] !== fiokBejegyzes || e.ctrlKey || e.metaKey || e.shiftKey) return;
+        e.preventDefault();
+        location.replace(link.href);
+    });
+
+    // Lehúzás: a fogantyúnál/fejlécnél bárhol, a listán csak ha a fiók nincs legörgetve
+    let kezdoY = null, utolsoY = 0, utolsoIdo = 0, sebesseg = 0, huz = false;
+    drawer.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        if (e.target.closest('.drawer-close')) return;
+        kezdoY = utolsoY = e.clientY;
+        utolsoIdo = e.timeStamp;
+        sebesseg = 0;
+        huz = false;
+    });
+    drawer.addEventListener('pointermove', (e) => {
+        if (kezdoY === null) return;
+        const dy = e.clientY - kezdoY;
+        if (!huz) {
+            const fejlecen = !!e.target.closest('.drawer-fogantyu, .drawer-header');
+            if (dy < 8 || (!fejlecen && drawer.scrollTop > 0)) {
+                if (dy < -8) kezdoY = null; // felfelé: görgetés, nem húzás
+                return;
+            }
+            huz = true;
+            drawer.classList.add('huzas');
+            drawer.setPointerCapture?.(e.pointerId);
+        }
+        const ido = e.timeStamp - utolsoIdo;
+        if (ido > 0) sebesseg = (e.clientY - utolsoY) / ido;
+        utolsoY = e.clientY;
+        utolsoIdo = e.timeStamp;
+        fiokHuzas = Math.max(0, dy);
+        fiokValtozok();
+    });
+    const vege = () => {
+        if (kezdoY === null) return;
+        kezdoY = null;
+        if (!huz) return;
+        huz = false;
+        huzasUtan = true;
+        setTimeout(() => { huzasUtan = false; }, 0);
+        drawer.classList.remove('huzas');
+        const bezar = fiokHuzas > LEHUZAS_ELEG || sebesseg > LEHUZAS_SEBESSEG;
+        fiokHuzas = 0;
+        fiokValtozok();
+        if (bezar) fiokBezar();
+    };
+    drawer.addEventListener('pointerup', vege);
+    drawer.addEventListener('pointercancel', vege);
+    // húzás közben a lista ne görgessen és a koppintás ne nyisson meg menüpontot
+    drawer.addEventListener('touchmove', (e) => { if (huz) e.preventDefault(); }, { passive: false });
+}
 
 // Egy összevont menüpont oldalain (pl. Játékok: Szabályok / Tabella) a fejlécben a #oldal-fulek
 // elem kapja meg a tagok linkjeit; csak a látható oldalak, és csak ha legalább kettő van
