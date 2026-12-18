@@ -443,6 +443,8 @@
     "err_debt_no_permission": "Keine Berechtigung: Nur Gruppenmitglieder können Schulden hinzufügen.",
     "err_member_not_in_group": "Das ausgewählte Mitglied ist nicht in dieser Gruppe.",
     "err_debt_too_big": "Betrag zu hoch: höchstens {max} pro Person.",
+    "err_debt_too_small": "Betrag zu klein: für {n} Personen mindestens {min}.",
+    "err_debt_amount_invalid": "Ungültiger Betrag: pro Person muss mindestens 1 Ft entfallen.",
     "err_fill_all_debt": "Fülle alle Felder aus und wähle mindestens eine Person.",
     "err_login_for_debt": "Melde dich an, um eine Schuld hinzuzufügen.",
     "err_need_debtor": "Neben dem Gläubiger muss es mindestens einen Schuldner geben.",

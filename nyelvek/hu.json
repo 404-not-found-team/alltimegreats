@@ -443,6 +443,8 @@
     "err_debt_no_permission": "Ehhez nincs jogosultságod: csak a csoport tagjai rögzíthetnek tartozást.",
     "err_member_not_in_group": "A kiválasztott tag nem tagja ennek a csoportnak.",
     "err_debt_too_big": "Túl nagy összeg: egy főre legfeljebb {max} jöhet ki.",
+    "err_debt_too_small": "Túl kicsi összeg: {n} főre legalább {min} kell.",
+    "err_debt_amount_invalid": "Érvénytelen összeg: egy főre legalább 1 Ft-nak kell jutnia.",
     "err_fill_all_debt": "Tölts ki minden mezőt, és válassz legalább egy résztvevőt.",
     "err_login_for_debt": "Tartozás felvételéhez jelentkezz be.",
     "err_need_debtor": "Legalább egy adósnak kell lennie a hitelezőn kívül.",

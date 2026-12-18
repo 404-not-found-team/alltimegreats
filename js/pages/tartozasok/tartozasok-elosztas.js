@@ -125,6 +125,12 @@ export function frissitKozosKoltseg() {
 
     if (egyenlo) {
         const { n, resz, maradek } = egyenloAdatok(osszeg, resztvevok, hitelezo());
+        // Ha egy főre 0 Ft jutna, az adatbázis nem fogadja el (tartozasok_mennyiert_korlat): már itt jelezzük
+        if (resz === 0) {
+            elonezet.textContent = tulKicsiSzoveg(n);
+            elonezet.classList.add('hiba');
+            return;
+        }
         let szoveg = tr('n_people_times', '{n} fő × {amount}', { n, amount: formatFt(resz) });
         if (maradek > 0) szoveg += ` `;
         elonezet.textContent = szoveg;
@@ -134,9 +140,15 @@ export function frissitKozosKoltseg() {
     }
 }
 
+// Egyenlő elosztásnál fejenként legalább 1 Ft kell, különben 0 Ft-os sorok keletkeznének
+function tulKicsiSzoveg(n) {
+    return tr('err_debt_too_small', 'Túl kicsi összeg: {n} főre legalább {min} kell.', { n, min: formatFt(n) });
+}
+
 // Sorok a felvitel előtt. Hibaüzenetet ad vissza, ha az elosztás nem helyes.
 export function tartozasSorok(osszeg, resztvevok, hitelezo) {
     if (egyenloElosztasE()) {
+        if (osszeg < resztvevok.length) return { hiba: tulKicsiSzoveg(resztvevok.length) };
         return { sorok: egyenloSorok(osszeg, resztvevok, hitelezo), mod: null };
     }
     const map = egyediOsszegekOlvas();
@@ -156,7 +168,11 @@ export function tartozasHiba(error) {
     if (/row-level security|policy/i.test(uzenet)) {
         return tr('err_debt_no_permission', 'Ehhez nincs jogosultságod: csak a csoport tagjai rögzíthetnek tartozást.');
     }
-    if (/foreign key|violates/i.test(uzenet)) {
+    // Összeg-megszorítás (tartozasok_mennyiert_korlat): ez nem taghiba, külön üzenet kell
+    if (/check constraint|mennyiert_korlat/i.test(uzenet)) {
+        return tr('err_debt_amount_invalid', 'Érvénytelen összeg: egy főre legalább 1 Ft-nak kell jutnia.');
+    }
+    if (/foreign key/i.test(uzenet)) {
         return tr('err_member_not_in_group', 'A kiválasztott tag nem tagja ennek a csoportnak.');
     }
     return tr('err_saving', 'Nem sikerült menteni. Próbáld újra.');
