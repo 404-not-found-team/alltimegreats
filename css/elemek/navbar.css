@@ -240,12 +240,8 @@ ul#navBar .teljes-szoveg {
 }
 
 /* Menüikonok: a nav-bar.js a .nav-ikon-<név> osztályt adja, az aktív menüpontnál (li.active) a kitöltött változat */
+/* a "Több" gomb ikonja mindig a kitöltött változat */
 .nav-ikon-hamburger {
-    --ikon: url("../../img/nav/hamburger.webp");
-}
-
-/* a "Több" gomb nyitott fióknál kitöltött (nav-bar.js toggleNavDrawer: body.drawer-nyitva) */
-.drawer-nyitva .nav-ikon-hamburger {
     --ikon: url("../../img/nav/hamburger_filled.webp");
 }
 
@@ -413,6 +409,30 @@ body.drawer-nyitva ul#navBar .mobile-more-btn a {
 body.drawer-nyitva ul#navBar .mobile-more-btn .rovid-szoveg {
     background: color-mix(in srgb, var(--accent-color) 20%, transparent);
     color: var(--accent-text);
+}
+
+/* nyitott fióknál csak a "Több" látszik kiválasztottnak: az aktuális oldal füle ilyenkor sima
+   (1,3,3) > ul#navBar li.active a / .rovid-szoveg (1,2,3) */
+body.drawer-nyitva ul#navBar li.active:not(.mobile-more-btn) a {
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+body.drawer-nyitva ul#navBar li.active:not(.mobile-more-btn) .rovid-szoveg {
+    background: transparent;
+    color: inherit;
+}
+
+body.drawer-nyitva ul#navBar li.active:not(.mobile-more-btn) .nav-ikon-home {
+    --ikon: url("../../img/nav/home.webp");
+}
+
+body.drawer-nyitva ul#navBar li.active:not(.mobile-more-btn) .nav-ikon-debts {
+    --ikon: url("../../img/nav/debts.webp");
+}
+
+body.drawer-nyitva ul#navBar li.active:not(.mobile-more-btn) .nav-ikon-drinks {
+    --ikon: url("../../img/nav/drinks.webp");
 }
 
 /* a "húzd le" fogantyú a lap tetején (megfogva lehúzható) */
