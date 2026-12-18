@@ -7,13 +7,13 @@ import { hibaVan } from '../../supabase_hibakezeles.js';
 const K = () => window.italKategoriak;
 
 // az italok oszlopai, amiket a lista és a kártyák használnak
-export const ITAL_MEZOK = 'id, marka, nev, kategoria_id, alkategoria_id, alkategoria_kezi, zero, alkohol_fok, kiszereles, recept_mod, jovahagyva, javasolta_id, kep_forma, kep_minta, kep_szin_1, kep_szin_2, kep_szin_3, kep_szin_1_id, kep_szin_2_id, kep_szin_3_id';
+export const ITAL_MEZOK = 'id, marka, nev, kategoria_id, alkategoria_id, alkategoria_kezi, zero, alkohol_fok, kiszereles, recept_mod, jovahagyva, javasolta_id, kep_forma, kep_minta, kep_szin_1, kep_szin_2, kep_szin_3';
 
 // Az oldal teljes adatcsomagja (minden lekérdezés párhuzamosan):
-// { kategoriak, katalogus, osszetevok, ranglista, szinPaletta }; ha a kategóriák vagy a
+// { kategoriak, katalogus, osszetevok, ranglista, szavazatok }; ha a kategóriák vagy a
 // katalógus nem jött le, undefined
 export async function ranglistaLekerese(groupId = null) {
-    const [kategoriak, katalogusRes, osszetevoRes, rangRes, szinPalettaRes, szavazatRes] = await Promise.all([
+    const [kategoriak, katalogusRes, osszetevoRes, rangRes, szavazatRes] = await Promise.all([
         K().lekeres(client).catch(err => ({ hiba: err })),
         client.from('italok')
             .select(ITAL_MEZOK)
@@ -25,7 +25,6 @@ export async function ranglistaLekerese(groupId = null) {
         groupId
             ? client.from('ital_csoport_szintek').select('ital_id, szint').eq('group_id', groupId)
             : Promise.resolve({ data: [], error: null }),
-        client.from('szin_paletta').select('id, nev, kep_szin_1').order('nev', { ascending: true }),
         // a csoport tagjainak személyes szavazatai (public.ital_szavazatok); a csoport eredménye
         // (ital_csoport_szintek) ezekből számolódik az adatbázisban (ital_csoport_szint)
         groupId
@@ -38,7 +37,6 @@ export async function ranglistaLekerese(groupId = null) {
 
     hibaVan(osszetevoRes.error, 'a receptek betöltésekor');
     hibaVan(rangRes.error, 'a ranglista betöltésekor');
-    hibaVan(szinPalettaRes.error, 'a színpaletta betöltésekor');
     hibaVan(szavazatRes.error, 'a szavazatok betöltésekor');
 
     return {
@@ -46,7 +44,6 @@ export async function ranglistaLekerese(groupId = null) {
         katalogus: katalogusRes.data || [],
         osszetevok: osszetevoRes.data || [],
         ranglista: (rangRes.data || []).map(csoportHely),
-        szinPaletta: szinPalettaRes.data || [],
         szavazatok: szavazatRes.data || [],
     };
 }
