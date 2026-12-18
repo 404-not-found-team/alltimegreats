@@ -408,6 +408,8 @@
     "err_revert": "A visszavonás nem sikerült.",
     "settle_debts": "Tartozások egyenlítése",
     "close": "Bezárás",
+    "toast_more": "+{n} további",
+    "toast_collapse": "Összecsukás",
     "settle": "Egyenlítés",
     "debt_of_change": "{name} tartozása: {from} → {to}.",
     "err_settle": "Az egyenlítés nem sikerült.",

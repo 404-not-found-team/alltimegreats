@@ -408,6 +408,8 @@
     "err_revert": "Reverting failed.",
     "settle_debts": "Settle debts",
     "close": "Close",
+    "toast_more": "+{n} more",
+    "toast_collapse": "Collapse",
     "settle": "Settle",
     "debt_of_change": "{name} owes: {from} → {to}.",
     "err_settle": "The settlement failed.",
