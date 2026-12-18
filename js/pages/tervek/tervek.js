@@ -9,12 +9,12 @@ window.addEventListener('load', async function () {
     loadTervek(true);
 });
 
-// aktualisGroupCode(): lásd js/segedek/csoport-kod.js (közös, minden klasszikus oldalscript használja)
+// aktualisGroupId(): lásd js/segedek/csoport-kod.js (közös, minden klasszikus oldalscript használja)
 
 // Oldalbetöltéskor (elsoBetoltes) előbb az utoljára látott lista jelenik meg azonnal, a friss a háttérben
 // érkezik (js/segedek/adat-gyorsitotar.js); módosítás utáni újratöltésnél csak a friss
 async function loadTervek(elsoBetoltes = false) {
-    const lekero = () => tervekLekerese(aktualisGroupCode());
+    const lekero = () => tervekLekerese(aktualisGroupId());
     const megjelenito = (data) => listaKirajzolasa(data, { torleskor: deleteTerv, pipalaskor: pipaMentese });
     await betolt('tervek', lekero, megjelenito, { taroltElobb: elsoBetoltes });
 };
@@ -28,7 +28,7 @@ async function add() {
     const szoveg = inputField.value.trim();
 
     if (szoveg === '') return;
-    if (!await tervHozzaadasa(aktualisGroupCode(), szoveg)) return;
+    if (!await tervHozzaadasa(aktualisGroupId(), szoveg)) return;
     kezdoLepesKesz('program');
 
     zardUjTervModal();
@@ -37,7 +37,7 @@ async function add() {
 
 // Terv törlése Supabase-ből
 async function deleteTerv(id) {
-    if (!await tervTorlese(id, aktualisGroupCode())) {
+    if (!await tervTorlese(id, aktualisGroupId())) {
         goatsAblak.toast(tr('err_deleting', 'Nem sikerült törölni. Próbáld újra.'), 'hiba');
         return;
     }
@@ -45,7 +45,7 @@ async function deleteTerv(id) {
 }
 
 async function pipaMentese(id, kesz) {
-    if (!await tervAllapotMentese(id, aktualisGroupCode(), kesz)) {
+    if (!await tervAllapotMentese(id, aktualisGroupId(), kesz)) {
         return false;
     }
     loadTervek();

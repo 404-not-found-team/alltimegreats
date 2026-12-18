@@ -10,10 +10,7 @@ const telefonNezet = window.matchMedia?.('(max-width: 600px)');
 
 // aktualisGroupCode(): lásd js/segedek/csoport-kod.js (közös, minden klasszikus oldalscript használja)
 
-// A képek mappája a csoport azonosítója (groups.id), a kódcsere után sem változik
-function aktualisGroupId() {
-    return window.goatsAuth?.getState()?.group?.id || null;
-}
+// A képek mappája a csoport azonosítója (groups.id, aktualisGroupId: js/segedek/csoport-kod.js)
 
 // A korábbi, sessionStorage-os aláírtURL-gyorsítótár maradványa (FELADAT12 óta nem használjuk)
 try { sessionStorage.removeItem('goats_kep_url'); } catch { /* nem kritikus */ }

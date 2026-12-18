@@ -224,10 +224,8 @@ function nyitottOsszeg(adosId, hitelezoId) {
 // Oldalbetöltéskor (elsoBetoltes) előbb az utoljára látott tartozások jelennek meg azonnal, a friss
 // adat a háttérben érkezik (js/segedek/adat-gyorsitotar.js); módosítás utáni újratöltésnél csak a friss
 async function loadTartozasok(elsoBetoltes = false) {
-    const groupCode = aktualisGroupCode();
-
-    const groupId = window.goatsAuth?.getState()?.group?.id || null;
-    await betolt('tartozasok', () => tartozasokLekerese(groupCode, groupId), megjelenitTartozasok, { taroltElobb: elsoBetoltes === true });
+    const groupId = aktualisGroupId();
+    await betolt('tartozasok', () => tartozasokLekerese(groupId), megjelenitTartozasok, { taroltElobb: elsoBetoltes === true });
 }
 
 const getTolTol = tolTol;
@@ -684,7 +682,7 @@ async function deleteTartozas(id) {
         tr('confirm_delete_debt', 'Biztosan törlöd ezt a tételt? Nem lehet visszavonni. Ha kifizették, inkább a „Kifizetve” gombot használd.'),
         { gomb: tr('delete', 'Törlés'), veszely: true });
     if (!biztos) return;
-    if (!await tartozasTorlese(id, aktualisGroupCode())) {
+    if (!await tartozasTorlese(id, aktualisGroupId())) {
         goatsAblak.toast(tr('err_deleting', 'Nem sikerült törölni. Próbáld újra.'), 'hiba');
         return;
     }

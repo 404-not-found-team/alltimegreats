@@ -8,19 +8,19 @@ import { hibaVan } from '../../supabase_hibakezeles.js';
 // és a Legutóbbi tételek nyers sorai (az utolsó felvett tartozás-sorok és egyenlítések):
 // { osszesites, legacy, legutobbi: { tetelek, egyenlitesek } }; ha az összesítés nem jött le, undefined
 const LEGUTOBBI_SOROK = 40; // egy közös költség több sor (fejenként egy), ezért több kell, mint amennyi látszik
-export async function tartozasokLekerese(groupCode, groupId) {
+export async function tartozasokLekerese(groupId) {
     const [osszesitesRes, legacyRes, tetelRes, egyenlitesRes, szinRes] = await Promise.all([
         client.rpc('tartozas_osszesites', { p_group: null }),
         client
             .from('tartozasok')
             .select('*')
-            .eq('group_code', groupCode)
+            .eq('group_id', groupId)
             .or('ados_id.is.null,hitelezo_id.is.null')
             .order('id', { ascending: false }),
         client
             .from('tartozasok')
             .select('id, miert, mennyiert, hitelezo_id, ados_id, felvette_id, felvetel_ideje, kiadas_id')
-            .eq('group_code', groupCode)
+            .eq('group_id', groupId)
             .not('hitelezo_id', 'is', null)
             .order('felvetel_ideje', { ascending: false })
             .limit(LEGUTOBBI_SOROK),
@@ -82,12 +82,12 @@ const REGI_ZARADEK = /\s*\(\d[\d\s]* Ft(?: \/ \d+ fő|, egyedi összegek)\)\s*$/
 export const zaradekNelkul = (miert) => String(miert || '').replace(REGI_ZARADEK, '');
 
 // true, ha sikerült
-export async function tartozasTorlese(id, groupCode) {
+export async function tartozasTorlese(id, groupId) {
     const { error } = await client
         .from('tartozasok')
         .delete()
         .eq('id', id)
-        .eq('group_code', groupCode);
+        .eq('group_id', groupId);
     return !hibaVan(error, 'a tartozás törlésekor');
 }
 
