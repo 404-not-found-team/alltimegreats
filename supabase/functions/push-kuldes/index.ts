@@ -42,8 +42,10 @@ const nakNek = (nev: string) => nev + (/[aáoóuú]/i.test(nev) ? 'nak' : 'nek')
 const osszeg = (ertek: number, nyelv: Nyelv) =>
     `${new Intl.NumberFormat(LOCALE[nyelv], { maximumFractionDigits: 0 }).format(ertek)} Ft`;
 
-// A közös költség leírásának végén lévő "(10 000 Ft / 4 fő)" záradék itt felesleges
-const alapMiert = (miert: string) => String(miert || '').replace(/\s*\([^)]*\)\s*$/, '');
+// Régi sorok leírásának végén "(10 000 Ft / 4 fő)" vagy "(3 000 Ft, egyedi összegek)" záradék lehet: itt felesleges.
+// Csak ezt a mintát vágjuk le, a felhasználó saját zárójelét nem (js/pages/tartozasok/tartozasok-adat.js).
+const alapMiert = (miert: string) =>
+    String(miert || '').replace(/\s*\(\d[\d\s]* Ft(?: \/ \d+ fő|, egyedi összegek)\)\s*$/, '');
 
 const JELENTES_OK: Record<string, Record<Nyelv, string>> = {
     gyermekbiztonsag: { hu: 'gyermekbiztonság', en: 'child safety', de: 'Kinderschutz' },

@@ -159,7 +159,7 @@ export function tartozasSorok(osszeg, resztvevok, hitelezo) {
     const sorok = resztvevok
         .filter(id => id !== hitelezo && (map[id] || 0) > 0)
         .map(id => ({ adosId: id, osszeg: map[id] }));
-    return { sorok, mod: 'egyedi összegek' };
+    return { sorok, mod: 'egyedi' };
 }
 
 // Az RLS-hibákat érthető magyar üzenetre fordítjuk (a szabályt maga az adatbázis tartja)

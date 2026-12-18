@@ -3,7 +3,7 @@
 // Dinamikusan importálva a tartozasok.js-ből (FELADAT4 teljesítményszabály): csak akkor töltődik be,
 // amikor a felhasználó először megnyit egy párt.
 // Az adatbázis-hívások a tartozasok-adat.js-ben vannak.
-import { reszletekLekerese, tartozasokEgyenlitese } from './tartozasok-adat.js';
+import { reszletekLekerese, tartozasokEgyenlitese, zaradekNelkul } from './tartozasok-adat.js';
 
 function fmt(szam) {
   return window.formatFt ? window.formatFt(szam) : `${szam} Ft`;
@@ -43,9 +43,9 @@ function rovidDatum(iso) {
   return d.toLocaleDateString(goatsNyelv.locale(), opciok);
 }
 
-// A "miert" a közös költség felvételekor kap egy "(3 660 Ft / 2 fő)"-szerű záradékot –
-// itt, a már egyénre bontott összeg mellett ez redundáns, ezért levágjuk.
-const tetelNev = (t) => t.miert.replace(/\s*\([^)]*\)\s*$/, '');
+// A régi sorok leírásán még "(3 660 Ft / 2 fő)"-szerű záradék lehet: itt, az egyénre bontott összeg mellett
+// redundáns, ezért levágjuk (az újaknál a felosztás a kiadasok táblában van).
+const tetelNev = (t) => zaradekNelkul(t.miert);
 
 // Egy tétel sora: leírás + dátum · összeg (részben rendezettnél alatta az eredeti, áthúzva) ·
 // Kifizetve gomb (megerősítéssel) · kuka; rendezett tételnél egyik sincs, a dátum mellett "kifizetve"
