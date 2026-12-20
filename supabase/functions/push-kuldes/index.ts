@@ -11,10 +11,13 @@
 // - Nyelv (magyar, angol, német): profiles.language, ha üres, a feliratkozáskor rögzített eszköznyelv,
 //   végül magyar.
 // - A lejárt (404/410) feliratkozásokat törli.
-// Titkos beállítások: VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT (mailto:...).
+// - A natív Android app tokenjeire (push_tokenek) Firebase Cloud Messaginggel (FCM HTTP v1) küld, "data" üzenetként.
+// Titkos beállítások: VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT (mailto:...),
+//   FCM_SERVICE_ACCOUNT (a Firebase service account JSON teljes tartalma; ha nincs, az FCM-küldés kimarad).
 // Telepítés: supabase functions deploy push-kuldes --no-verify-jwt
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import webpush from 'npm:web-push@3.6.7';
+import { importPKCS8, SignJWT } from 'npm:jose@5.9.6';
 
 type Nyelv = 'hu' | 'en' | 'de';
 const NYELVEK: Nyelv[] = ['hu', 'en', 'de'];
@@ -257,12 +260,67 @@ async function esemenyek(idk: string[]): Promise<Kuldendo[]> {
     });
 }
 
+// --- FCM (natív Android app) ---
+type FcmFiok = { project_id: string; client_email: string; private_key: string };
+const fcmFiok: FcmFiok | null = (() => {
+    try { return JSON.parse(Deno.env.get('FCM_SERVICE_ACCOUNT') || ''); } catch { return null; }
+})();
+let fcmHozzaferes: { ertek: string; lejar: number } | null = null;
+
+// OAuth hozzáférési token a service accountból (1 óráig érvényes, addig újrahasználjuk)
+async function fcmToken(): Promise<string | null> {
+    if (!fcmFiok) return null;
+    if (fcmHozzaferes && fcmHozzaferes.lejar > Date.now() + 60_000) return fcmHozzaferes.ertek;
+    const kulcs = await importPKCS8(fcmFiok.private_key, 'RS256');
+    const most = Math.floor(Date.now() / 1000);
+    const jwt = await new SignJWT({ scope: 'https://www.googleapis.com/auth/firebase.messaging' })
+        .setProtectedHeader({ alg: 'RS256', typ: 'JWT' })
+        .setIssuer(fcmFiok.client_email)
+        .setAudience('https://oauth2.googleapis.com/token')
+        .setIssuedAt(most)
+        .setExpirationTime(most + 3600)
+        .sign(kulcs);
+    const v = await fetch('https://oauth2.googleapis.com/token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: jwt }),
+    });
+    const adat = await v.json();
+    if (!v.ok) { console.error('FCM hozzáférési hiba:', JSON.stringify(adat)); return null; }
+    fcmHozzaferes = { ertek: adat.access_token, lejar: Date.now() + adat.expires_in * 1000 };
+    return fcmHozzaferes.ertek;
+}
+
+// egy üzenet egy telefonra; 'lejart' = a token már nem érvényes (törölni kell)
+async function fcmKuldes(token: string, u: Uzenet): Promise<'ok' | 'lejart' | 'hiba'> {
+    const hozzaferes = await fcmToken();
+    if (!hozzaferes || !fcmFiok) return 'hiba';
+    const v = await fetch(`https://fcm.googleapis.com/v1/projects/${fcmFiok.project_id}/messages:send`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${hozzaferes}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            message: {
+                token,
+                data: { cim: u.cim, szoveg: u.szoveg, tag: u.tag, url: u.url },
+                android: { priority: 'high', ttl: '86400s' },
+            },
+        }),
+    });
+    if (v.ok) return 'ok';
+    const hiba = await v.json().catch(() => ({}));
+    const kod = (hiba?.error?.details || []).map((d: { errorCode?: string }) => d.errorCode).find(Boolean);
+    if (v.status === 404 || kod === 'UNREGISTERED') return 'lejart';
+    console.error('FCM-küldési hiba:', v.status, JSON.stringify(hiba));
+    return 'hiba';
+}
+
 async function kuldes(lista: Kuldendo[]) {
     const userIdk = [...new Set(lista.map(k => k.userId))];
     if (userIdk.length === 0) return { kuldve: 0, torolve: 0 };
-    const [{ data: feliratkozasok }, { data: profilok }] = await Promise.all([
+    const [{ data: feliratkozasok }, { data: profilok }, { data: tokenek }] = await Promise.all([
         admin.from('push_feliratkozasok').select('id, user_id, endpoint, p256dh, auth, nyelv').in('user_id', userIdk),
         admin.from('profiles').select('id, language').in('id', userIdk),
+        fcmFiok ? admin.from('push_tokenek').select('id, user_id, token, nyelv').in('user_id', userIdk) : Promise.resolve({ data: [] }),
     ]);
     const fiokNyelv = new Map((profilok || []).map(p => [p.id, p.language]));
     let kuldve = 0;
@@ -287,11 +345,26 @@ async function kuldes(lista: Kuldendo[]) {
         }
     })));
 
+    // natív app (FCM)
+    const fcmLejart: number[] = [];
+    const fcmSikeres: number[] = [];
+    await Promise.all(lista.flatMap(k => (tokenek || []).filter(t => t.user_id === k.userId).map(async t => {
+        const nyelvKod = fiokNyelv.get(t.user_id) || t.nyelv;
+        const ny: Nyelv = NYELVEK.includes(nyelvKod) ? nyelvKod : 'hu';
+        const eredmeny = await fcmKuldes(t.token, k.uzenet(ny));
+        if (eredmeny === 'ok') { kuldve++; fcmSikeres.push(t.id); }
+        else if (eredmeny === 'lejart') fcmLejart.push(t.id);
+    })));
+    if (fcmLejart.length) await admin.from('push_tokenek').delete().in('id', [...new Set(fcmLejart)]);
+    if (fcmSikeres.length) {
+        await admin.from('push_tokenek').update({ utoljara_hasznalva: new Date().toISOString() }).in('id', [...new Set(fcmSikeres)]);
+    }
+
     if (lejart.length) await admin.from('push_feliratkozasok').delete().in('id', lejart);
     if (sikeres.length) {
         await admin.from('push_feliratkozasok').update({ utoljara_hasznalva: new Date().toISOString() }).in('id', [...new Set(sikeres)]);
     }
-    return { kuldve, torolve: lejart.length };
+    return { kuldve, torolve: lejart.length + fcmLejart.length };
 }
 
 Deno.serve(async (req) => {
