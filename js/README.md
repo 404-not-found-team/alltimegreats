@@ -17,7 +17,7 @@ Hivatkozás oldalra/fájlra JS-ből: `ut('ranglista/')` a `segedek/utvonal.js`-b
 | `supabase-client.js` | Az egyetlen közös Supabase kliens (`window._supabase`) |
 | `supabase_hibakezeles.js` | Közös Supabase-hibakezelő (`window.goatsHiba.hibaVan`) |
 | `admin-muveletek.js` | Csoport- és profilműveletek (RPC-hívások) |
-| `nav-bar.js` | A menü: telefonon alsó sáv, gépen oldalsáv |
+| `nav-bar.js` | A lebegő menüsáv (telefonon alul, gépen felül), a „Több” kártya és a + gomb |
 | `beallitasok-modal.js` | A beállítások ablak kerete |
 
 ## `pages/<oldal>/` – oldalanként egy mappa
@@ -36,8 +36,9 @@ Néhány külön fájl:
 
 | Fájl | Mire való |
 |---|---|
-| `app/naptar.js` | Főoldali naptár: Hónap/Lista nézet, kiválasztott nap eseményei, közelgő események kártya |
-| `app/galeria.js` | Főoldali képsáv |
+| `app/naptar.js` | Kezdőlapi naptár: hét / hónap nézet, a kiválasztott nap eseményei, új esemény és szerkesztés |
+| `app/galeria.js` | Kezdőlap: friss képek |
+| `app/fooldal-kartyak.js` | Kezdőlap: az egyenleg sora |
 | `app/app-orzo.js` | Munkamenet nélkül visszaküld a kezdőlapra |
 | `ranglista/ranglista.js` | Vezérlő: betöltés, tier-ek kirajzolása, drag & drop mentés, eseménykezelők, `window`-ra tett függvények |
 | `ranglista/ranglista-allapot.js` | Közös, változó állapot egy `allapot` objektumban (modulok között így osztható meg) |
@@ -51,7 +52,7 @@ Néhány külön fájl:
 | `tartozasok/tartozasok-egyenlites.js` | Egy pár tételei, kölcsönös egyenlítés |
 | `tartozasok/tartozasok-elosztas.js` | Közös költség elosztása az Új tartozás ablakban (egyenlő / egyedi összegek, előnézet) |
 | `jatekszabalyok/jatekszabalyok-szoveg.js` | A lépések szövegének felbontása, visszaépítése, HTML-be írása; keresés |
-| `hanynapja/hanynapja-fooldal.js` | A főoldali Hány napja sáv |
+| `hanynapja/hanynapja-fooldal.js` | Kezdőlap: a saját számlálók sora |
 | `kepek/kepek-kivago.js` | Négyzetes kivágás feltöltés előtt |
 | `ujdonsagok/ujdonsagok-lista.js` | **Az újdonságok listája** (az Újdonságok oldal ezt mutatja) |
 

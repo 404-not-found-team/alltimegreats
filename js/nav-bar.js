@@ -2,14 +2,23 @@ import { ready, getState, onChange, isDeveloper, oldalEngedelyezett } from './hi
 import { jeloles } from './segedek/teljesitmeny.js';
 import { OLDALAK, DEVELOPER_OLDAL, MENUK } from './segedek/oldalak.js';
 import { ut, aktualisOldal } from './segedek/utvonal.js';
+import { szinezes } from './segedek/szin-pottyok.js';
+import { tartozasJelveny } from './segedek/tartozas-jelveny.js';
 
-// Az alsó sáv ikonjai: a menüpont kulcsa -> az img/nav/<alapnev>.webp fajl.
+// A menü egy lebegő sáv (css/elemek/navbar.css): telefonon alul, a kiválasztott oldal ikonnal és névvel,
+// a többi csak ikonnal; a sor végén a saját kör nyitja a "Több" kártyát (profil és a további oldalak).
+// Gépen felül, minden oldal a nevével, a sor végén a profil. Ha az oldalnak van "új" gombja a fejlécben
+// ([data-sav-plusz]), telefonon az a sáv mellé kerül egy kerek + gombnak.
+
+// A sáv ikonjai: a menüpont kulcsa -> az img/nav/<alapnev>.webp fajl.
 // Az aktualis oldalon a "<alapnev>_filled.webp" (kitoltott) valtozat jelenik meg.
 const NAV_IKON = {
     index: 'home',
     tartozasok: 'debts',
     ranglista: 'drinks',
+    hanynapja: 'clock',
     tervek: 'plans',
+    kepek: 'picture',
     jatekok: 'games',
     developer: 'developer',
 };
@@ -30,7 +39,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 function rajzol() {
     const navBar = document.getElementById("navBar");
     if (!navBar) return;
-    const { user, group } = getState();
+    const { user, group, displayName } = getState();
 
     // Egy oldal látszik, ha (developer) VAGY a globális kapcsolója be van kapcsolva. Csoport nélkül
     // (kijelentkezve vagy még nincs csoport) csak a publikus oldalak. A Developer oldal csak developernek.
@@ -42,109 +51,49 @@ function rajzol() {
         if (!group) return !!o.publikus;
         return oldalEngedelyezett(o.kulcs);
     };
-    const lathatoOldalak = OLDALAK.filter(o => o.navban !== false && lathato(o));
+    const lathatoOldalak = OLDALAK.filter(o => lathato(o));
     // az azonos "menu" kulcsú oldalak egy menüpontba kerülnek (az első látható tag helyén)
     const menuOldalak = [];
     for (const o of lathatoOldalak) {
         if (!o.menu) { menuOldalak.push(o); continue; }
         if (menuOldalak.some(m => m.kulcs === o.menu)) continue;
         const tagok = lathatoOldalak.filter(t => t.menu === o.menu);
-        menuOldalak.push({ ...MENUK[o.menu], fajl: tagok[0].fajl, tagok });
+        // ha csak egy tagja látszik, a menüpont annak a nevét viseli (pl. csak a Szabályok)
+        const nev = tagok.length === 1 ? tagok[0].nev : MENUK[o.menu].nev;
+        menuOldalak.push({ ...MENUK[o.menu], nev, fajl: tagok[0].fajl, tagok });
     }
     if (developer) menuOldalak.push(DEVELOPER_OLDAL);
 
-    const menuAzonosito = JSON.stringify([!!user, menuOldalak.map(o => [o.kulcs, (o.tagok || []).map(t => t.kulcs)])]);
+    const menuAzonosito = JSON.stringify([!!user, displayName, menuOldalak.map(o => [o.kulcs, (o.tagok || []).map(t => t.kulcs)])]);
     if (menuAzonosito === kirajzoltMenu) return;
     kirajzoltMenu = menuAzonosito;
 
     const aktualisUtvonal = aktualisOldal();
     navBar.innerHTML = '';
 
-    // A "Több" menü: alsó lap, ami a menüsáv TETEJÉN ül (a sáv végig látszik és felette marad), mögüle
-    // csúszik fel. Becsukás: lehúzás, kívülre koppintás, a "Több" újbóli megnyomása, ×, Esc, vissza gomb.
-    let drawer = document.getElementById('nav-more-drawer');
-    if (!drawer) {
-        drawer = document.createElement('div');
-        drawer.id = 'nav-more-drawer';
-        drawer.className = 'nav-more-drawer';
-        drawer.setAttribute('role', 'dialog');
-        drawer.setAttribute('aria-modal', 'true');
-        drawer.setAttribute('aria-labelledby', 'nav-more-cim');
-        drawer.innerHTML = `
-            <span class="drawer-fogantyu" aria-hidden="true"></span>
-            <div class="drawer-header">
-                <h2 id="nav-more-cim" class="drawer-cim">${tr('more_menu_items', 'További menüpontok')}</h2>
-                <button type="button" class="ablak-bezar drawer-close" aria-label="${tr('close', 'Bezárás')}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
-            </div>
-            <ul id="drawer-list" class="drawer-list"></ul>
-        `;
-        document.body.appendChild(drawer);
-        drawer.querySelector('.drawer-close').addEventListener('click', () => fiokBezar());
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && drawer.classList.contains('open')) fiokBezar();
-        });
+    const drawer = document.getElementById('nav-more-drawer') || tobbKartya();
+    const drawerList = drawer.querySelector('#drawer-list');
+    drawerList.replaceChildren();
+    profilSorKirajzolasa(drawer, user, displayName);
 
-        const overlay = document.createElement('div');
-        overlay.id = 'nav-drawer-overlay';
-        overlay.className = 'nav-drawer-overlay';
-        overlay.addEventListener('click', () => fiokBezar());
-        document.body.appendChild(overlay);
-
-        fiokBekotese(drawer, navBar);
-    }
-
-    const drawerList = document.getElementById('drawer-list');
-    if (drawerList) drawerList.innerHTML = '';
-
-    let vanExtraOldal = false;
+    let aktivTovabbi = null; // a "Több" kártyáról nyíló, éppen látható oldal
 
     for (const o of menuOldalak) {
         // A "Kezdőlap" fül bejelentkezve az app/ oldalra visz (ott az alkalmazás), kijelentkezve
         // (vagy ha még nincs session) az index.html-re (a bejelentkezési oldalra).
         const celFajl = o.kulcs === 'index' ? (user ? 'app/' : 'index.html') : o.fajl;
-        const isMainTab = !!o.fo;
-
-        const oldal = document.createElement('li');
-        const link = document.createElement('a');
-        const teljesNev = document.createElement('span');
-        const emojiNev = document.createElement('span');
-
         // Az "app.html" is a "Kezdőlap" fület jelöli aktívnak, nem csak az "index.html"
         const aktivE = aktualisUtvonal === celFajl || (o.kulcs === 'index' && aktualisUtvonal === 'app/')
             || !!o.tagok?.some(t => t.fajl === aktualisUtvonal);
-        if (aktivE) oldal.className = "active";
 
-        teljesNev.textContent = o.nev;
-        teljesNev.className = "teljes-szoveg";
-        link.appendChild(teljesNev);
-
-        emojiNev.className = "rovid-szoveg";
-        const ikonAlap = NAV_IKON[o.kulcs];
-        if (ikonAlap) {
-            // a kép csak maszk (forma); a színét a CSS adja a link színéből (currentColor),
-            // így minden témán jól látszik
-            const ikon = document.createElement('span');
-            // a képet az osztály választja ki (navbar.css: .nav-ikon-<név>), aktív oldalon a _filled változatot
-            ikon.className = `nav-ikon nav-ikon-${ikonAlap}`;
-            ikon.setAttribute('aria-hidden', 'true');
-            emojiNev.appendChild(ikon);
-        } else {
-            emojiNev.textContent = o.emoji; // tartalek, ha az oldalhoz nincs nav-kep
-        }
-        link.appendChild(emojiNev);
-
-        link.href = ut(celFajl);
-        oldal.appendChild(link);
-
-        if (isMainTab) {
-            navBar.appendChild(oldal);
-        } else {
-            // Másodlagos oldal: mobilon a fiókba, asztali nézetben a sávba
-            vanExtraOldal = true;
-            if (drawerList) drawerList.appendChild(oldal.cloneNode(true));
+        const oldal = menupont(o, ut(celFajl), aktivE);
+        if (!o.fo) {
+            // további oldal: telefonon a "Több" kártyán, gépen a sávban
+            drawerList.appendChild(menupont(o, ut(celFajl), aktivE, true));
             oldal.classList.add('desktop-only-item');
-            navBar.appendChild(oldal);
+            if (aktivE) aktivTovabbi = o;
         }
+        navBar.appendChild(oldal);
     }
 
     oldalFulekKirajzolasa(menuOldalak, aktualisUtvonal);
@@ -153,28 +102,195 @@ function rajzol() {
     lapozhatoOldalak = menuOldalak.filter(o => o.fo).map(o => (o.kulcs === 'index' ? (user ? 'app/' : 'index.html') : o.fajl));
     lapozasBekotese();
 
-    // A "Több" gomb (a haver hamburger rajza), ha van extra oldal; nyitott fióknál a kitöltött változat
-    if (vanExtraOldal) {
-        const moreLi = document.createElement('li');
-        moreLi.className = 'mobile-more-btn';
-        moreLi.innerHTML = `
-            <a href="#" aria-controls="nav-more-drawer" aria-expanded="false">
-                <span class="rovid-szoveg"><span class="nav-ikon nav-ikon-hamburger" aria-hidden="true"></span></span>
-                <span class="teljes-szoveg">${tr('more', 'Több')}</span>
-            </a>
-        `;
-        moreLi.querySelector('a').setAttribute('aria-expanded', String(fiokNyitva()));
-        moreLi.querySelector('a').addEventListener('click', (e) => {
-            e.preventDefault();
-            window.toggleNavDrawer();
-        });
-        navBar.appendChild(moreLi);
+    if (user) {
+        navBar.append(tobbGomb(aktivTovabbi, displayName), profilGomb(displayName));
+        tartozasJelveny(jelvenyKirajzolasa);
     }
+    pluszGomb();
     jeloles('nav-kirajzolva');
 }
 
-// ---------- A "Több" fiók nyitása, zárása, lehúzása ----------
-// A fiók a menüsáv magasságában ül (--nav-magassag), záráskor a sáv mögé csúszik le. Nyitáskor egy history
+// Egy menüpont: ikon (a kép csak maszk, a színét a CSS adja; az aktív oldalon a _filled változat) és név;
+// a "Több" kártyán alatta egy rövid leírás
+function menupont(o, href, aktiv, leirassal = false) {
+    const li = document.createElement('li');
+    li.dataset.oldal = o.kulcs;
+    if (aktiv) li.className = 'active';
+    const link = document.createElement('a');
+    link.href = href;
+    link.draggable = false; // a kártyát lehúzó egér ne a linket vigye
+    if (aktiv) link.setAttribute('aria-current', 'page');
+
+    const ikonHely = document.createElement('span');
+    ikonHely.className = 'rovid-szoveg';
+    ikonHely.appendChild(navIkon(o));
+
+    const nev = document.createElement('span');
+    nev.className = 'teljes-szoveg';
+    nev.textContent = o.nev;
+    link.append(ikonHely, nev);
+    if (leirassal && o.leiras) {
+        const leiras = document.createElement('span');
+        leiras.className = 'drawer-leiras';
+        leiras.textContent = o.leiras;
+        nev.appendChild(leiras);
+    }
+    li.appendChild(link);
+    return li;
+}
+
+function navIkon(o) {
+    const ikon = document.createElement('span');
+    ikon.setAttribute('aria-hidden', 'true');
+    if (NAV_IKON[o.kulcs]) ikon.className = `nav-ikon nav-ikon-${NAV_IKON[o.kulcs]}`;
+    else ikon.textContent = o.emoji; // tartalék, ha az oldalhoz nincs rajz
+    return ikon;
+}
+
+// A saját kör: a név első betűje a saját színeddel. A színt a js/settings/csoport-adatok.js frissíti
+// (.sajat-avatar), itt az utoljára látott kerül rá azonnal.
+function sajatAvatar(nev) {
+    const kor = document.createElement('span');
+    kor.className = 'sajat-avatar';
+    kor.setAttribute('aria-hidden', 'true');
+    kor.textContent = (nev || '?').charAt(0).toUpperCase();
+    const { user, group } = getState();
+    let szin = null;
+    try { szin = localStorage.getItem(`goats_sajat_szin:${group?.id}:${user?.id}`); } catch { /* nem kritikus */ }
+    if (szin) {
+        szinezes(kor, szin);
+        kor.classList.add('sajat-szin');
+    }
+    return kor;
+}
+
+// Telefonon a sáv utolsó eleme: a saját kör, vagy ha egy további oldalon vagy, annak az ikonja és neve
+function tobbGomb(aktivOldal, nev) {
+    const li = document.createElement('li');
+    li.className = `mobile-more-btn${aktivOldal ? ' active' : ''}`;
+    const gomb = document.createElement('button');
+    gomb.type = 'button';
+    gomb.setAttribute('aria-controls', 'nav-more-drawer');
+    gomb.setAttribute('aria-expanded', String(fiokNyitva()));
+    const ikonHely = document.createElement('span');
+    ikonHely.className = 'rovid-szoveg';
+    ikonHely.appendChild(aktivOldal ? navIkon(aktivOldal) : sajatAvatar(nev));
+    const felirat = document.createElement('span');
+    felirat.className = 'teljes-szoveg';
+    felirat.textContent = aktivOldal ? aktivOldal.nev : tr('more', 'Több');
+    if (aktivOldal) gomb.setAttribute('aria-label', `${tr('more', 'Több')}: ${aktivOldal.nev}`);
+    gomb.append(ikonHely, felirat);
+    gomb.addEventListener('click', () => window.toggleNavDrawer());
+    li.appendChild(gomb);
+    return li;
+}
+
+// Gépen a sáv végén a profil (a menüjét a js/settings/profil-modal.js nyitja)
+function profilGomb(nev) {
+    const li = document.createElement('li');
+    li.className = 'nav-profil';
+    const gomb = document.createElement('button');
+    gomb.type = 'button';
+    gomb.id = 'open-profile-modal-btn';
+    gomb.className = 'nav-profile-btn';
+    gomb.title = tr('profile', 'Profil');
+    gomb.setAttribute('aria-label', tr('profile', 'Profil'));
+    gomb.appendChild(sajatAvatar(nev));
+    li.appendChild(gomb);
+    return li;
+}
+
+// Hány nyitott tételben te vagy az adós: piros szám a Tartozások ikonján
+function jelvenyKirajzolasa(db) {
+    const hely = document.querySelector('#navBar > [data-oldal="tartozasok"] .rovid-szoveg');
+    if (!hely) return;
+    hely.querySelector('.nav-jelveny')?.remove();
+    if (!db) return;
+    const jel = document.createElement('span');
+    jel.className = 'nav-jelveny';
+    jel.textContent = db > 99 ? '99+' : db;
+    const felirat = document.createElement('span');
+    felirat.className = 'csak-olvaso';
+    felirat.textContent = ` ${tr('nav_open_debts', 'nyitott tartozás')} `;
+    jel.appendChild(felirat);
+    hely.appendChild(jel);
+}
+
+// Az oldal "új" gombja telefonon a sáv mellett: a fejléc gombját nyomja meg, és követi, ha az rejtett
+// vagy kikapcsolt lesz (pl. a developer kikapcsolta a funkciót)
+function pluszGomb() {
+    const eredeti = document.querySelector('[data-sav-plusz]');
+    const kontenet = document.querySelector('.jobb-kontenet');
+    if (!eredeti || !kontenet || kontenet.querySelector('.nav-plusz')) return;
+    const gomb = document.createElement('button');
+    gomb.type = 'button';
+    gomb.className = 'nav-plusz';
+    gomb.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>';
+    gomb.addEventListener('click', () => eredeti.click());
+    const masol = () => {
+        gomb.setAttribute('aria-label', eredeti.getAttribute('aria-label') || tr('add', 'Hozzáadás'));
+        gomb.title = eredeti.title;
+        gomb.hidden = eredeti.hidden;
+        gomb.disabled = eredeti.disabled;
+        gomb.classList.toggle('funkcio-kikapcsolva', eredeti.classList.contains('funkcio-kikapcsolva'));
+    };
+    masol();
+    new MutationObserver(masol).observe(eredeti, { attributes: true, attributeFilter: ['hidden', 'disabled', 'class', 'title', 'aria-label'] });
+    kontenet.appendChild(gomb);
+    document.body.classList.add('van-plusz');
+}
+
+// A "Több" kártya a sáv fölött: a profil sora, alatta a további oldalak. Becsukás: kívülre koppintás,
+// lehúzás, a "Több" újbóli megnyomása, Esc, vissza gomb.
+function tobbKartya() {
+    const drawer = document.createElement('div');
+    drawer.id = 'nav-more-drawer';
+    drawer.className = 'nav-more-drawer';
+    drawer.setAttribute('role', 'dialog');
+    drawer.setAttribute('aria-modal', 'true');
+    drawer.setAttribute('aria-label', tr('more', 'Több'));
+    drawer.innerHTML = '<div class="drawer-profil-hely"></div><ul id="drawer-list" class="drawer-list"></ul>';
+    document.body.appendChild(drawer);
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && fiokNyitva()) fiokBezar();
+    });
+
+    const overlay = document.createElement('div');
+    overlay.id = 'nav-drawer-overlay';
+    overlay.className = 'nav-drawer-overlay';
+    overlay.addEventListener('click', () => fiokBezar());
+    document.body.appendChild(overlay);
+
+    fiokBekotese(drawer);
+    return drawer;
+}
+
+function profilSorKirajzolasa(drawer, user, nev) {
+    const hely = drawer.querySelector('.drawer-profil-hely');
+    hely.replaceChildren();
+    if (!user) return;
+    const gomb = document.createElement('button');
+    gomb.type = 'button';
+    gomb.className = 'drawer-profil';
+    gomb.dataset.profilNyitas = '';
+    const szoveg = document.createElement('span');
+    szoveg.className = 'drawer-profil-szoveg';
+    const nevElem = document.createElement('b');
+    nevElem.textContent = nev || tr('no_name', 'Nincs név');
+    const leiras = document.createElement('span');
+    leiras.className = 'drawer-leiras';
+    leiras.textContent = tr('more_profile_desc', 'Profil és beállítások');
+    szoveg.append(nevElem, leiras);
+    const nyil = document.createElement('span');
+    nyil.className = 'drawer-nyil';
+    nyil.setAttribute('aria-hidden', 'true');
+    nyil.textContent = '›';
+    gomb.append(sajatAvatar(nev), szoveg, nyil);
+    hely.appendChild(gomb);
+}
+
+// ---------- A "Több" kártya nyitása, zárása, lehúzása ----------
+// Nyitáskor egy history
 // bejegyzés kerül fel, így a telefon "vissza" gombja/mozdulata a fiókot csukja be, nem az oldalt hagyja el.
 const FIOK_ALLAPOT = 'tobbMenu';
 const LEHUZAS_ELEG = 80;        // ennyi px lehúzás után csukódik be elengedéskor
@@ -185,27 +301,27 @@ let fiokHuzas = 0;
 let fiokBejegyzes = null; // a nyitáskor felrakott history bejegyzés azonosítója (újratöltés után sem téveszthető össze)
 let huzasUtan = false;    // lehúzás után az elengedés ne számítson koppintásnak
 
-// a változók egy saját (adoptált) stíluslapon: így nincs inline stílus
-function fiokValtozok(navMagassag = fiokValtozok.nav || 0) {
-    fiokValtozok.nav = navMagassag;
-    fiokLap.replaceSync(`:root { --nav-magassag: ${navMagassag}px; --fiok-huzas: ${fiokHuzas}px; }`);
+// a lehúzás állása egy saját (adoptált) stíluslapon: így nincs inline stílus
+function fiokValtozok() {
+    fiokLap.replaceSync(`:root { --fiok-huzas: ${fiokHuzas}px; }`);
 }
 
 function fiokNyitva() {
     return !!document.getElementById('nav-more-drawer')?.classList.contains('open');
 }
 
-// Nyitáskor a fókusz a × gombra kerül, záráskor vissza a "Több" gombra
+// Nyitáskor a fókusz az első sorra kerül, záráskor vissza a "Több" gombra (ha közben más nem vette át)
 function fiokAllit(nyitva) {
     const drawer = document.getElementById('nav-more-drawer');
     const overlay = document.getElementById('nav-drawer-overlay');
     if (!drawer || !overlay) return;
+    const fokuszBenne = drawer.contains(document.activeElement) || document.activeElement === document.body;
     drawer.classList.toggle('open', nyitva);
     overlay.classList.toggle('open', nyitva);
     document.body.classList.toggle('drawer-nyitva', nyitva);
-    document.querySelector('.mobile-more-btn a')?.setAttribute('aria-expanded', String(nyitva));
-    if (nyitva) drawer.querySelector('.drawer-close')?.focus({ preventScroll: true });
-    else document.querySelector('.mobile-more-btn a')?.focus({ preventScroll: true });
+    document.querySelector('.mobile-more-btn button')?.setAttribute('aria-expanded', String(nyitva));
+    if (nyitva) drawer.querySelector('button, a')?.focus({ preventScroll: true });
+    else if (fokuszBenne) document.querySelector('.mobile-more-btn button')?.focus({ preventScroll: true });
 }
 
 function fiokNyit() {
@@ -234,15 +350,16 @@ window.addEventListener('popstate', () => {
     }
 });
 
-function fiokBekotese(drawer, navBar) {
-    // a menüsáv magassága (a biztonsági sávval együtt) változhat: forgatás, betűméret
-    new ResizeObserver(() => fiokValtozok(navBar.offsetHeight)).observe(navBar);
-    fiokValtozok(navBar.offsetHeight);
-
+function fiokBekotese(drawer) {
     // Menüpontra koppintva a fiók bejegyzése helyére kerül az új oldal, így onnan egy "vissza" elég
     drawer.addEventListener('click', (e) => {
         if (huzasUtan) {
             e.preventDefault();
+            e.stopPropagation();
+            return;
+        }
+        if (e.target.closest('[data-profil-nyitas]')) {
+            fiokBezar();
             return;
         }
         const link = e.target.closest('.drawer-list a');
@@ -251,11 +368,10 @@ function fiokBekotese(drawer, navBar) {
         location.replace(link.href);
     });
 
-    // Lehúzás: a fogantyúnál/fejlécnél bárhol, a listán csak ha a fiók nincs legörgetve
+    // Lehúzás: a kártyán bárhol, ha nincs legörgetve
     let kezdoY = null, utolsoY = 0, utolsoIdo = 0, sebesseg = 0, huz = false;
     drawer.addEventListener('pointerdown', (e) => {
         if (e.pointerType === 'mouse' && e.button !== 0) return;
-        if (e.target.closest('.drawer-close')) return;
         kezdoY = utolsoY = e.clientY;
         utolsoIdo = e.timeStamp;
         sebesseg = 0;
@@ -265,8 +381,7 @@ function fiokBekotese(drawer, navBar) {
         if (kezdoY === null) return;
         const dy = e.clientY - kezdoY;
         if (!huz) {
-            const fejlecen = !!e.target.closest('.drawer-fogantyu, .drawer-header');
-            if (dy < 8 || (!fejlecen && drawer.scrollTop > 0)) {
+            if (dy < 8 || drawer.scrollTop > 0) {
                 if (dy < -8) kezdoY = null; // felfelé: görgetés, nem húzás
                 return;
             }
@@ -324,12 +439,12 @@ function oldalFulekKirajzolasa(menuOldalak, aktualisUtvonal) {
 // (vagy gyorsan) húzva elengedéskor a jelző a helyére siklik, és megnyílik az új oldal (az átmenetet a
 // js/segedek/oldal-atmenet.js és a css/elemek/oldal-atmenet.css adja, az irány a sessionStorage-ben megy át).
 // Az alsó menü gombjainál ugyanez a jelző-csúszás és átmenet fut.
-// Nem lapoz, ha a húzás egy beviteli mezőn, a galérián, egy vízszintesen görgethető elemen indult, ha egy
+// Nem lapoz, ha a húzás egy beviteli mezőn, egy vízszintesen görgethető elemen indult, ha egy
 // ablak vagy a fiók nyitva van, vagy ha a képernyő szélénél kezdődik (ott a telefon saját "vissza" mozdulata van).
 let lapozhatoOldalak = [];
 let lapozasBekotve = false;
 
-const LAPOZAS_KIVETEL = 'input, textarea, select, [contenteditable="true"], .kepek, .ital-kartya, [data-nem-lapoz]';
+const LAPOZAS_KIVETEL = 'input, textarea, select, [contenteditable="true"], .ital-kartya, [data-nem-lapoz]';
 const NYITOTT_ABLAK = '.ablak-hatter:not([hidden]), .sm-overlay:not([hidden]), #modal-hatter:not([hidden]), .hn-uj-hatter.nyitva, .nav-more-drawer.open, dialog[open]';
 const LAPOZAS_ELEG = 70;        // ennyi px húzás után vált oldalt
 const JELZO_SIKLAS_MS = 140;    // a jelző ennyi idő alatt ér a cél fülre, utána nyílik az új oldal
@@ -351,11 +466,10 @@ function aktualisIndex() {
     return lapozhatoOldalak.indexOf(aktualis === 'index.html' && lapozhatoOldalak.includes('app/') ? 'app/' : aktualis);
 }
 
-// a fő oldal alsó menüs pirulája (ikon háttere) a menüpont címe alapján
+// a fő oldal menüpontja (a lila pirula) a címe alapján
 function pirula(oldal) {
     const href = ut(oldal);
-    const link = [...document.querySelectorAll('ul#navBar > li:not(.desktop-only-item) > a')].find(a => a.href === href);
-    return link?.querySelector('.rovid-szoveg') || null;
+    return [...document.querySelectorAll('ul#navBar > li:not(.desktop-only-item) > a')].find(a => a.href === href) || null;
 }
 
 // a húzás közben mozgó jelző (a valódi aktív pirula háttere ilyenkor el van rejtve)
@@ -380,7 +494,8 @@ function lapozasRajzol(dx, honnan, hova, arany) {
         const h = honnan.getBoundingClientRect();
         const c = (hova || honnan).getBoundingClientRect();
         const x = h.left + (c.left - h.left) * arany - alap.left;
-        jelzoSzabaly = ` --jelzo-x: ${x}px; --jelzo-y: ${h.top - alap.top}px;`;
+        const szelesseg = h.width + (c.width - h.width) * arany;
+        jelzoSzabaly = ` --jelzo-x: ${x}px; --jelzo-y: ${h.top - alap.top}px; --jelzo-w: ${szelesseg}px;`;
     }
     const halvanyitas = Math.min(Math.abs(dx) / (window.innerWidth * 0.9), 0.6);
     lapozasLap.replaceSync(`:root { --lapoz-x: ${dx}px; --lapoz-atlatszosag: ${1 - halvanyitas};${jelzoSzabaly} }`);

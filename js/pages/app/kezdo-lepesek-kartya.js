@@ -18,6 +18,11 @@ function kirajzol() {
         if (kesz) keszDb++;
         kartya.querySelector(`[data-lepes="${lepes}"]`)?.classList.toggle('kesz', kesz);
     });
+    const sav = document.getElementById('kezdo-sav');
+    if (sav) {
+        sav.max = LEPESEK.length;
+        sav.value = keszDb;
+    }
     const allas = document.getElementById('kezdo-allas');
     if (allas) allas.textContent = tr('n_of_m', '{n} / {m}', { n: keszDb, m: LEPESEK.length });
 }

@@ -7,6 +7,17 @@
 .link-akcent { color: var(--accent-text); text-decoration: underline; }
 .ures-uzenet { color: var(--text-secondary); text-align: center; }
 
+/* Csak a képernyőolvasónak szóló szöveg (pl. a Kezdőlap címe, ami a képernyőn nem látszik) */
+.csak-olvaso {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
 /* Elrendezés */
 .ikon-20 { width: 20px; height: 20px; }
 
@@ -29,13 +40,6 @@
     border-radius: 8px;
     border: none;
     cursor: pointer;
-}
-
-/* Főoldal: az üres galéria a képsáv kártyáján belül kitölti a helyet (a kinézet a lenti .ures-allapot) */
-.galeria-ures {
-    width: 100%;
-    min-height: 200px;
-    justify-content: center;
 }
 
 /* További segédosztályok a JS-ben korábban inline módon beállított értékek helyett */

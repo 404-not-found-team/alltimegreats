@@ -226,6 +226,8 @@ function nyitottOsszeg(adosId, hitelezoId) {
 async function loadTartozasok(elsoBetoltes = false) {
     const groupId = aktualisGroupId();
     await betolt('tartozasok', () => tartozasokLekerese(groupId), megjelenitTartozasok, { taroltElobb: elsoBetoltes === true });
+    // módosítás után a menü jelvénye is frissüljön (js/segedek/tartozas-jelveny.js)
+    if (elsoBetoltes !== true) window.dispatchEvent(new Event('goats:tartozasok-valtoztak'));
 }
 
 const getTolTol = tolTol;

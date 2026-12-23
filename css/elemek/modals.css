@@ -173,10 +173,12 @@
 
 #profile-modal .google-profile-card {
     position: fixed;
-    top: calc(env(safe-area-inset-top, 0px) + 64px);
-    right: max(8px, calc((100vw - 640px) / 2 + 8px));
-    width: 280px;
-    max-width: calc(100vw - 16px);
+    left: calc(16px + env(safe-area-inset-left));
+    right: calc(16px + env(safe-area-inset-right));
+    bottom: calc(84px + env(safe-area-inset-bottom));
+    width: auto;
+    max-width: 480px;
+    margin: 0 auto;
     height: auto;
     max-height: calc(100vh - 80px);
     padding: 8px;
@@ -189,22 +191,21 @@
     animation: profil-lenyilas 0.14s ease-out;
 }
 
-@supports (position-anchor: --a) {
-    .nav-profile-btn {
-        anchor-name: --profil-gomb;
-    }
-
+/* gépen a menüsáv profilgombja alatt, a sáv jobb széléhez igazítva */
+@media (min-width: 960px) {
     #profile-modal .google-profile-card {
-        position-anchor: --profil-gomb;
-        top: calc(anchor(bottom) + 8px);
-        right: max(8px, anchor(right));
+        top: 90px;
+        bottom: auto;
+        left: auto;
+        right: max(16px, calc((100vw - 1040px) / 2));
+        width: 280px;
     }
 }
 
 @keyframes profil-lenyilas {
     from {
         opacity: 0;
-        transform: translateY(-6px);
+        transform: translateY(6px);
     }
 }
 
@@ -220,7 +221,7 @@
     margin-bottom: 6px;
 }
 
-/* ugyanolyan, mint a fejléc profil-köre (css/elemek/oldal-fejlec.css): kiemelő színű keret, nem kitöltve */
+/* kiemelő színű keret, nem kitöltve */
 #profile-modal .google-avatar-circle.large {
     width: 44px;
     height: 44px;
@@ -232,8 +233,7 @@
 }
 
 /* A felhasználó saját színe (js/settings/csoport-adatok.js, --szp): kitöltött kör fehér betűvel,
-   a fejlécben és a profil menüben egyformán */
-#header-user-avatar.sajat-szin,
+   mint a menüsávban */
 #profile-modal #group-avatar-badge.sajat-szin {
     background: var(--szp);
     border: 2px solid var(--szp);
@@ -249,11 +249,6 @@
 .profil-csoportnev {
     font-size: var(--fs-sm);
     color: var(--text-secondary);
-}
-
-/* gépen az oldalsáv profilkártyája már mutatja a nevet és a csoportot */
-#profile-modal[data-oldalsav="igen"] .google-user-header {
-    display: none;
 }
 
 .profil-menu-lista {

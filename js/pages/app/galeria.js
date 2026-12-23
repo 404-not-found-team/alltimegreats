@@ -1,201 +1,161 @@
-// Főoldali galéria: csak lapozható nézegető, kis képekkel (nagyítás nincs, FELADAT12).
+// Kezdőlap: a legfrissebb képek kicsiben. Telefonon egy sor négyzet, ami magától lassan úszik és körbeér
+// (érintésre, egérre, fókuszra megáll, 3 másodperc múlva folytatja; csökkentett mozgásnál áll); gépen rács.
 // Feltöltés, törlés, jelentés és a feltöltő neve a Képek oldalon van (kepek/, js/pages/kepek/kepek.js).
 // A képeket a helyi gyorsítótár (js/segedek/kep-gyorsitotar.js) adja blob URL-ként.
+import { ready, getState, isDeveloper, oldalEngedelyezett, onChange } from '../../hitelesites.js';
+import { betolt } from '../../segedek/adat-gyorsitotar.js';
+import { csoportMappak, mappaFajljai } from '../../segedek/csoport-kepek.js';
+import { kepUrlek } from '../../segedek/kep-gyorsitotar.js';
 
-let kepekLista = []; // { name, path } elemek
-let currentIndex = 0;
-let megjelenitesSorszam = 0; // gyors lapozásnál a régebbi, később befutó betöltést eldobjuk
-// ugyanaz a határ, mint a css/pages/bejelentkezes.css-ben (.kepek img.messze)
-const telefonNezet = window.matchMedia?.('(max-width: 600px)');
+const KEPEK_DB = 12;         // ennyi legfrissebb kép van a sorban (gépen a CSS az első hatot mutatja)
+const SEBESSEG = 28;         // px / másodperc
+const SZUNET_MS = 3000;      // érintés után ennyi idő múlva indul újra
 
-// aktualisGroupCode(): lásd js/segedek/csoport-kod.js (közös, minden klasszikus oldalscript használja)
+const sav = document.getElementById('fo-kepsav');
+const gep = window.matchMedia('(min-width: 960px)');
+const kevesebbMozgas = window.matchMedia('(prefers-reduced-motion: reduce)');
+let sorszam = 0; // a régebbi, később befutó betöltést eldobjuk
 
-// A képek mappája a csoport azonosítója (groups.id, aktualisGroupId: js/segedek/csoport-kod.js)
-
-// A korábbi, sessionStorage-os aláírtURL-gyorsítótár maradványa (FELADAT12 óta nem használjuk)
-try { sessionStorage.removeItem('goats_kep_url'); } catch { /* nem kritikus */ }
-
-// Előbb az utoljára látott képlista (azonnal, a képek a helyi gyorsítótárból jönnek), majd a friss
-// lista a háttérben (js/segedek/adat-gyorsitotar.js)
-async function betoltKepek() {
-    const groupId = aktualisGroupId();
-    const groupCode = aktualisGroupCode();
-
-    if (!groupId) {
-        kepekLista = [];
-        frissitGaleria();
-        return;
-    }
-
-    // A csoport mappái: a csoport azonosítója (és átmenetileg a régi, kód alapú mappa), párhuzamosan
-    const lekero = async () => {
-        let hiba = false;
-        const mappak = await Promise.all(window.goatsKepek.csoportMappak(groupId, groupCode).map(mappa =>
-            window.goatsKepek.mappaFajljai(mappa).catch(error => {
-                console.error('Hiba a képek listázásakor:', error);
-                hiba = true;
-                return [];
-            })
-        ));
-        return hiba ? undefined : mappak.flat();
-    };
-    const megjelenito = (utak) => {
-        kepekLista = utak.map(u => ({ name: u.split('/').pop(), path: u }));
-        if (currentIndex >= kepekLista.length) {
-            currentIndex = Math.max(0, kepekLista.length - 1);
-        }
-        frissitGaleria();
-        automataUtemezes();
-    };
-
-    if (window.goatsAdatTar) await window.goatsAdatTar.betolt('galeria', lekero, megjelenito);
-    else {
-        const utak = await lekero();
-        if (utak !== undefined) megjelenito(utak);
-    }
+function kepElem(url, alt) {
+    const img = document.createElement('img');
+    img.className = 'fo-kep';
+    img.width = 150;
+    img.height = 150;
+    img.decoding = 'async';
+    img.alt = alt;
+    img.src = url;
+    return img;
 }
 
-// Üres galéria: a közös üres állapot (css/base/segedosztalyok.css, .ures-allapot) a képsáv kártyáján belül;
-// a gomb a Képek oldalra visz, ahol fel lehet tölteni
-function uresAllapot(lathato) {
-    const placeholder = document.getElementById('galeria-placeholder');
-    if (!placeholder) return;
-    placeholder.hidden = !lathato;
-    if (lathato && !placeholder.hasChildNodes()) {
-        const ikon = document.createElement('span');
-        ikon.className = 'ures-allapot-ikon';
-        const rajz = document.createElement('span'); // a haver rajza (img/nav/picture.webp)
-        rajz.className = 'rajz-ikon rajz-kep';
-        rajz.setAttribute('aria-hidden', 'true');
-        ikon.appendChild(rajz);
-        const cim = document.createElement('p');
-        cim.className = 'ures-allapot-cim';
-        cim.textContent = tr('no_pictures_yet', 'Még nincsenek képek');
-        const leiras = document.createElement('p');
-        leiras.className = 'ures-allapot-szoveg';
-        leiras.textContent = tr('home_pictures_empty_text', 'A legfrissebb közös fotó itt jelenik meg.');
-        const gomb = document.createElement('a');
-        gomb.className = 'ures-allapot-gomb';
-        gomb.href = '../kepek/'; // a főoldal (app/) mellől
-        gomb.textContent = tr('upload_picture', 'Kép feltöltése');
-        placeholder.append(ikon, cim, leiras, gomb);
-    }
-}
-
-function frissitGaleria() {
-    if (!aktualisGroupId()) return;
-
-    const vanKep = kepekLista.length > 0;
-    document.querySelectorAll('.kepek .galeria-kep, .kepek .nyil, .kepek .kepek-hatterkep').forEach(el => { el.hidden = !vanKep; });
-    uresAllapot(!vanKep);
-    if (!vanKep) return;
-
-    const n = kepekLista.length;
-    const kep = (eltolas) => kepekLista[((currentIndex + eltolas) % n + n) % n];
-    const aktualis = kep(0);
-
-    const parok = [
-        ['kepBal', kep(-1)],
-        ['kepKozep', aktualis],
-        ['kepJobb', kep(1)],
-        ['kepek-hatterkep', aktualis], // a képsáv elmosott háttere
-    ];
-    // gépen a két szélső kép is (telefonon a CSS elrejti, ott be se töltjük)
-    if (!telefonNezet?.matches) parok.push(['kepBal2', kep(-2)], ['kepJobb2', kep(2)]);
-    kepekMegjelenitese(parok);
-}
-
-// A látható képek betöltése a helyi gyorsítótárból (hiányzónál egy aláírás + letöltés)
-async function kepekMegjelenitese(parok) {
-    const sorszam = ++megjelenitesSorszam;
+async function kirajzol(utak) {
+    const sajat = ++sorszam;
+    uresAllapot(!utak.length);
+    if (!utak.length) return;
+    const frissek = utak.slice(-KEPEK_DB).reverse(); // a lista feltöltési sorrendben jön
     let urlek;
     try {
-        urlek = await window.goatsKepGyorsitotar.kepUrlek(parok.map(([, kep]) => kep.path));
+        urlek = await kepUrlek(frissek);
     } catch (err) {
         console.error('Hiba a képek betöltésekor:', err);
         return;
     }
-    if (sorszam !== megjelenitesSorszam) return;
-    parok.forEach(([id, kep]) => {
-        const elem = document.getElementById(id);
-        if (!elem) return;
-        const url = urlek.get(kep.path);
-        if (url) elem.src = url;
-        else elem.removeAttribute('src');
-    });
+    if (sajat !== sorszam) return;
+    const kepek = frissek.map(u => urlek.get(u)).filter(Boolean);
+    sav.replaceChildren(...kepek.map(url => kepElem(url, tr('home_picture_alt', 'Kép a csoporttól'))));
+    korbeeres(kepek);
 }
 
-// Következő kép: a jobb oldali kép kerül középre (jobb nyíl, balra húzás, automatikus váltás)
-function kovetkezoKep() {
-    if (kepekLista.length === 0) return;
-    currentIndex = (currentIndex + 1) % kepekLista.length;
-    frissitGaleria();
-    automataUtemezes(); // kézi lapozás után újra a teljes idő, mielőtt magától továbblép
+// ---------- Úszás ----------
+// A sor után még egyszer ott vannak a képek (a képernyőolvasó elől rejtve): amikor az első sor kiúszott,
+// a görgetés észrevétlenül visszaugrik az elejére. Ha a képek kiférnek, nincs mit úsztatni.
+let sorHossz = 0;
+let szunetVege = 0;
+let futo = null;
+
+function korbeeres(kepek) {
+    const koz = parseFloat(getComputedStyle(sav).columnGap) || 0;
+    sorHossz = kepek.length * (150 + koz);
+    if (sorHossz - koz <= 640) sorHossz = 0;
+    else {
+        sav.append(...kepek.map(url => {
+            const masolat = kepElem(url, '');
+            masolat.classList.add('masolat');
+            masolat.setAttribute('aria-hidden', 'true');
+            return masolat;
+        }));
+    }
+    uszasIndit();
 }
 
-// Előző kép: a bal oldali kép kerül középre (bal nyíl, jobbra húzás)
-function elozoKep() {
-    if (kepekLista.length === 0) return;
-    currentIndex = (currentIndex - 1 + kepekLista.length) % kepekLista.length;
-    frissitGaleria();
-    automataUtemezes();
+function uszasIndit() {
+    cancelAnimationFrame(futo);
+    if (!sorHossz || gep.matches || kevesebbMozgas.matches) return;
+    let hely = sav.scrollLeft; // törtben számoljuk: a scrollLeft-et van, ahol egészre kerekíti a böngésző
+    let elozo = null;
+    const lepes = (most) => {
+        futo = requestAnimationFrame(lepes);
+        const eltelt = elozo === null ? 0 : Math.min(most - elozo, 100);
+        elozo = most;
+        if (most < szunetVege) {
+            hely = sav.scrollLeft;
+            return;
+        }
+        hely += SEBESSEG * eltelt / 1000;
+        if (hely >= sorHossz) hely -= sorHossz;
+        sav.scrollLeft = hely;
+    };
+    futo = requestAnimationFrame(lepes);
 }
 
-// ---------- Automatikus váltás és húzás ----------
-// A képek 6 másodpercenként maguktól továbblépnek: a jobb oldali kép kerül középre. Megáll, amíg az egér a képsáv
-// fölött van, a fókusz benne van, a lap nem látszik, vagy ha a rendszerben kérték a mozgás csökkentését.
-// Telefonon a képsávon oldalra húzva is lehet lapozni (a nav-bar.js oldallapozása itt nem indul el).
-const VALTAS_MS = 6000;
-let automataIdozito = null;
-let automataSzunetel = false;
-const kevesebbMozgas = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+const megall = () => { szunetVege = Infinity; };
+const folytat = () => { szunetVege = performance.now() + SZUNET_MS; };
 
-function automataUtemezes() {
-    clearTimeout(automataIdozito);
-    if (kepekLista.length < 2 || kevesebbMozgas?.matches) return;
-    automataIdozito = setTimeout(() => {
-        if (automataSzunetel || document.hidden) automataUtemezes();
-        else kovetkezoKep();
-    }, VALTAS_MS);
+function uszasBekotese() {
+    ['touchstart', 'mouseenter', 'focusin'].forEach(e => sav.addEventListener(e, megall, { passive: true }));
+    ['touchend', 'touchcancel', 'mouseleave', 'focusout'].forEach(e => sav.addEventListener(e, folytat, { passive: true }));
+    gep.addEventListener('change', uszasIndit);
+    kevesebbMozgas.addEventListener('change', uszasIndit);
 }
 
-function automataBekotese() {
-    const sav = document.querySelector('.kepek');
+// ---------- Üres állapot ----------
+// A közös üres állapot (css/base/segedosztalyok.css, .ures-allapot); a gomb a Képek oldalra visz,
+// ahol fel lehet tölteni
+function uresAllapot(lathato) {
+    const placeholder = document.getElementById('galeria-placeholder');
+    sav.hidden = lathato;
+    placeholder.hidden = !lathato;
+    if (!lathato || placeholder.hasChildNodes()) return;
+    const ikon = document.createElement('span');
+    ikon.className = 'ures-allapot-ikon';
+    const rajz = document.createElement('span');
+    rajz.className = 'rajz-ikon rajz-kep';
+    rajz.setAttribute('aria-hidden', 'true');
+    ikon.appendChild(rajz);
+    const cim = document.createElement('p');
+    cim.className = 'ures-allapot-cim';
+    cim.textContent = tr('no_pictures_yet', 'Még nincsenek képek');
+    const leiras = document.createElement('p');
+    leiras.className = 'ures-allapot-szoveg';
+    leiras.textContent = tr('home_pictures_empty_text', 'A legfrissebb közös fotó itt jelenik meg.');
+    const gomb = document.createElement('a');
+    gomb.className = 'ures-allapot-gomb';
+    gomb.href = '../kepek/'; // a főoldal (app/) mellől
+    gomb.textContent = tr('upload_picture', 'Kép feltöltése');
+    placeholder.append(ikon, cim, leiras, gomb);
+}
+
+// Az "Összes" link ugyanakkor látszik, mint a menüben a Képek: developernek mindig, másnak ha az oldal
+// be van kapcsolva
+function osszesLinkFrissites() {
+    document.getElementById('osszesKepLink').hidden = !getState().group
+        || !(isDeveloper() || oldalEngedelyezett('kepek'));
+}
+
+async function indit() {
     if (!sav) return;
-    sav.addEventListener('mouseenter', () => { automataSzunetel = true; });
-    sav.addEventListener('mouseleave', () => { automataSzunetel = false; });
-    sav.addEventListener('focusin', () => { automataSzunetel = true; });
-    sav.addEventListener('focusout', () => { automataSzunetel = false; });
-
-    let kezdet = null;
-    sav.addEventListener('touchstart', (e) => {
-        kezdet = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
-    }, { passive: true });
-    sav.addEventListener('touchend', (e) => {
-        if (!kezdet) return;
-        const dx = e.changedTouches[0].clientX - kezdet.x;
-        const dy = e.changedTouches[0].clientY - kezdet.y;
-        kezdet = null;
-        if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
-        if (dx < 0) kovetkezoKep(); else elozoKep(); // balra húzva a jobb oldali kép kerül középre
-    }, { passive: true });
+    await ready;
+    osszesLinkFrissites();
+    onChange(osszesLinkFrissites); // a háttérben érkező friss kapcsolók után is
+    const { group } = getState();
+    if (!group) {
+        document.getElementById('fo-kepek').hidden = true;
+        return;
+    }
+    uszasBekotese();
+    let kesz = false;
+    await betolt('galeria', async () => {
+        try {
+            return (await Promise.all(csoportMappak(group.id, group.group_code).map(mappaFajljai))).flat();
+        } catch (err) {
+            console.error('Hiba a képek listázásakor:', err);
+            return undefined;
+        }
+    }, (utak) => {
+        kesz = true;
+        kirajzol(utak);
+    });
+    // nincs se tárolt, se friss lista (pl. nincs internet): ne maradjanak ott a helytartók
+    if (!kesz) document.getElementById('fo-kepek').hidden = true;
 }
 
-// Az "Összes kép" link ugyanakkor látszik, mint a menüben a Képek fül: developernek mindig,
-// másnak ha a globális kapcsolója be van kapcsolva
-function osszesKepLinkFrissites() {
-    const link = document.getElementById('osszesKepLink');
-    if (!link) return;
-    const auth = window.goatsAuth;
-    link.hidden = !aktualisGroupId()
-        || !(auth?.isDeveloper?.() || auth?.oldalEngedelyezett?.('kepek') !== false);
-}
-
-document.addEventListener("DOMContentLoaded", async function () {
-    if (window.goatsAuth) await window.goatsAuth.ready;
-    osszesKepLinkFrissites();
-    window.goatsAuth?.onChange(osszesKepLinkFrissites); // a háttérben érkező friss kapcsolók után is
-    automataBekotese();
-    telefonNezet?.addEventListener?.('change', frissitGaleria); // gépen szélesebbre húzva a szélső képek is kellenek
-    betoltKepek();
-});
+indit();

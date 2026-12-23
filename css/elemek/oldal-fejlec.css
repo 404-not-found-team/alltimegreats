@@ -1,7 +1,6 @@
-/* Közös oldalfejléc minden oldal tetején, telefonon és gépen is egy sor: balra a cím, jobbra a gombok,
-   a sor végén a profil (a profilt a js/settings/beallitasok-sablonok.js teszi ide). A köz 8px, így a "+"
-   pár pixelre van a profiltól. Ha nem fér ki (pl. a Játékoknál a fülek miatt), a sor tördelődik,
-   a gombok jobbra maradnak. */
+/* Közös oldalfejléc az oldalak tetején, telefonon és gépen is egy sor: balra a cím, jobbra a gombok
+   (kijelentkezve a végén a Belépés). Az "új" gomb ([data-sav-plusz]) telefonon a menüsáv mellett van
+   (js/nav-bar.js), a fejlécben csak gépen látszik. Ha nem fér ki, a sor tördelődik. */
 
 .fejlec-gombok-tarolo {
     width: 100%;
@@ -185,22 +184,11 @@
 .oldal-ful[data-tab="tab-jelentesek"][aria-selected="true"] { --ful-ikon: url("../../img/nav/testers_filled.webp"); }
 .oldal-ful[data-tab="tab-statisztika"][aria-selected="true"] { --ful-ikon: url("../../img/nav/clock_filled.webp"); }
 
-/* a profil a fejléc sorában: nem lebeg (position: static), és ugyanolyan magas, mint a gombok (40px).
+/* kijelentkezve a Belépés gomb a fejléc sorában: nem lebeg (position: static).
    Három osztály (0,3,0), hogy erősebb legyen a navbar.css lebegő .top-user-nav szabályánál. */
 .fejlec-gombok-tarolo > .top-user-nav.fejlec-profil {
     position: static;
     flex: 0 0 auto;
-}
-
-.fejlec-gombok-tarolo .fejlec-profil .google-avatar-circle {
-    width: 40px;
-    height: 40px;
-    box-sizing: border-box;
-    font-size: var(--fs-base);
-    /* kitöltött kör helyett kiemelő színű keret, hogy a "+" gombok mellett ne ez legyen a leghangosabb */
-    background: var(--card-bg);
-    border: 2px solid var(--accent-color);
-    color: var(--accent-text);
 }
 
 /* A cím-sor dobozát "feloldjuk" (display: contents): a cím és a fülek közvetlenül a fejléc
@@ -263,4 +251,11 @@
 
 .fejlec-gombok .fejlec-gomb.csak-rovid:hover {
     background: color-mix(in srgb, var(--accent-color) 22%, transparent);
+}
+
+/* telefonon az "új" gomb a menüsáv mellett van; (0,4,1), hogy erősebb legyen a fenti rövid gomb szabályánál */
+@media (max-width: 959.98px) {
+    body.van-plusz .fejlec-gombok .fejlec-gomb.csak-rovid[data-sav-plusz] {
+        display: none;
+    }
 }

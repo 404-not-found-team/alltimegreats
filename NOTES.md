@@ -4,7 +4,7 @@
 - `js/pages/<oldal>/` – oldalankénti JS (pl. tartozasok.js, tartozasok-adat.js, tartozasok-egyenlites.js; ranglista-szuro.js, ranglista-kartyak.js, ranglista-urlap.js, ranglista-naplo.js, ital-kep.js)
 - `js/segedek/` – közös segédek: ablakok.js (goatsAblak: toast, megerosites, begepeloMegerosites, pontBekeres, nyit, zar, lenyilo, lenyiloFrissit), nyelv.js (tr), html-esemenyek.js (data-katt / data-valtozas / data-bevitel kötés), funkcio-kapcsolo.js, szin-osztaly.js
 - `js/settings/`, `js/beallitasok-modal.js` – profil és beállítások ablakai (beallitasok-sablonok.js: injectUserNavHTML, profilHelyeTelefonon)
-- `js/nav-bar.js` – menü (NAV_IKON, img/nav/*.webp, „Több” fiók)
+- `js/nav-bar.js` – lebegő menüsáv (telefonon alul, 960px fölött felül), „Több” kártya, + gomb a sáv mellett ([data-sav-plusz])
 - `css/elemek/` – közös stílusok: ablak.css (új ablak-alap + görgetés-tiltás), ablakok.css, oldal-fejlec.css, navbar.css, tartozasok-egyenlitese.css (pár-panel); `css/base/valtozok.css` – témák
 - `nyelvek/*.json` – fordítások; `sw.js` – gyorsítótár (CACHE_NEV, ALAP lista); `js/pages/ujdonsagok/ujdonsagok-lista.js` – Újdonságok
 - Android: a Play-ben natív app van (külön repó); a TWA és a `tesztelok/` oldal 2026-12-23-án kikerült innen. A `.well-known/assetlinks.json` a natív app meghívó linkjeihez kell.
@@ -67,8 +67,10 @@
 - CSP: semmi inline stílus vagy szkript (style-src-attr 'none'); csak .css fájlok, !important nélkül; dinamikus szín: szinOsztaly(), dinamikus méret: adoptedStyleSheets; gombok: data-katt.
 - Minden változásnál emelni a sw.js CACHE_NEV-et; új fájl az ALAP listába.
 - Minden új szöveg hu/en/de-ben; névragozás: getNakNek / getTolTol.
-- Ablakok („C terv”): telefonon teljes képernyő (× · cím · fő gomb), gépen középső kártya; igen/nem kérdés → kis középső ablak; választás lenyíló sorral (.ablak-lenyilo / goatsAblak.lenyilo), NEM chipekkel; „Több” menü alsó lap, Profil menü lenyíló, Játékmód marad.
-- A „Több” menühöz, az Újdonságokhoz és a Feltételek újraelfogadásához Zolcs kérésére nem nyúlunk.
+- Ablakok („C terv”): telefonon teljes képernyő (× · cím · fő gomb), gépen középső kártya; igen/nem kérdés → kis középső ablak; választás lenyíló sorral (.ablak-lenyilo / goatsAblak.lenyilo), NEM chipekkel; „Több” menü és Profil menü lebegő kártya a sáv mellett, Játékmód marad.
+- A web a natív Android appot követi (Zolcs, 2026-12-23): oldalanként, tervek és jóváhagyás után, külön PR-ben. Kész: közös keret (fény, lebegő sáv, Több kártya) és a Kezdőlap. A „Több” menü korábbi „nem nyúlunk” szabálya ezzel megszűnt.
+- Telefonon a Kezdőlapon nincs látható cím; a profil a menüsávban van, nem a fejlécben. Az „ital vár rád” csak a Ranglistán látszik.
+- Az Újdonságokhoz és a Feltételek újraelfogadásához Zolcs kérésére nem nyúlunk.
 - Tartozásoknál a kifizetés és az egyenlítés nem vonható vissza; az előzmények maradnak.
 - Formakorlátozás italfajtánként, developer kivétel nélkül.
 - Fejlécgomb rejtéséhez 3 osztályos szabály kell (specificitás).

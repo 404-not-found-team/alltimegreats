@@ -58,6 +58,13 @@ export async function osszesitesLekerese() {
     return data || [];
 }
 
+// A tagok saját színe a csoportban (goatgame_szinek, a Tabellával közös); hibánál üres
+export async function tagSzinekLekerese(groupId) {
+    const { data, error } = await client.from('goatgame_szinek').select('user_id, szin').eq('group_id', groupId);
+    hibaVan(error, 'a tagok színeinek betöltésekor');
+    return data || [];
+}
+
 // Egy közös költség (kiadás) és a fejenkénti tartozás-sorai egy RPC-hívásban (kiadas_felvetele):
 // vagy minden bekerül, vagy semmi. sorok: [{ adosId, osszeg }].
 // Visszaadja a hibát (sikernél null), mert a felület a hibakód alapján ír üzenetet.

@@ -4,6 +4,33 @@
 // A kirajzolás az ujdonsagok.js-ben van.
 export const UJDONSAGOK = [
     {
+        datum: '2026-12-23',
+        hu: [
+            'Új menü: lebegő sáv, telefonon alul, gépen felül minden oldal nevével; a Tartozásoknál szám mutatja, hány nyitott tételed van',
+            'Telefonon a sávban a saját köröd nyitja a „Több” menüt, benne a profilod, a Hány napja, a Tervek, a Képek és a Tabella',
+            'Telefonon az új tételt felvevő + gomb a menü mellé került',
+            'Kezdőlap: egy kártyán az egyenleged és a számlálóid, a „Ma csináltam” gombbal helyben újra is kezdheted',
+            'Kezdőlap: új naptár, telefonon a hét látszik, a hónap nevére bökve az egész hónap; az eseményeknek színt is adhatsz',
+            'Kezdőlap: a friss képek telefonon maguktól úsznak, gépen rácsban látszanak, két oszlopos elrendezéssel',
+        ],
+        en: [
+            'New menu: a floating bar, at the bottom on phones and at the top on computers with every page name; a number on Debts shows how many open items you have',
+            'On phones your own circle in the bar opens the “More” menu with your profile, Days since, Plans, Pictures and Standings',
+            'On phones the + button for adding something new now sits next to the menu',
+            'Home: your balance and your counters on one card; restart a counter right there with the “I did it today” button',
+            'Home: a new calendar, showing the week on phones and the whole month when you tap its name; events can have a colour',
+            'Home: the latest pictures glide by on phones and appear in a grid on computers, in a two-column layout',
+        ],
+        de: [
+            'Neues Menü: eine schwebende Leiste, auf dem Handy unten, am Computer oben mit allen Seitennamen; bei den Schulden zeigt eine Zahl deine offenen Posten',
+            'Auf dem Handy öffnet dein Kreis in der Leiste das Menü „Mehr“ mit Profil, Tage seit, Plänen, Bildern und Tabelle',
+            'Auf dem Handy liegt der + Knopf für neue Einträge jetzt neben dem Menü',
+            'Startseite: dein Kontostand und deine Zähler auf einer Karte; mit „Heute gemacht“ startest du direkt dort neu',
+            'Startseite: ein neuer Kalender, auf dem Handy mit der Woche und per Tipp auf den Monatsnamen mit dem ganzen Monat; Termine können eine Farbe haben',
+            'Startseite: die neuesten Bilder gleiten auf dem Handy vorbei und erscheinen am Computer als Raster, in zwei Spalten',
+        ],
+    },
+    {
         datum: '2026-12-18',
         hu: [
             'iPhone: saját indítóképernyő az app ikonjával, a felső sáv a téma színét kapja, és rendes ATG-ikon kerül a főképernyőre',

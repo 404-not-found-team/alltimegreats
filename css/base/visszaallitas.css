@@ -83,3 +83,29 @@ input[type="radio"] {
     /* stylelint-disable-next-line declaration-no-important */
     display: none !important;
 }
+
+/* Halvány fény a lap tetején a téma kiemelőszínéből, minden oldalon, ahol menü van (mint a natív appban).
+   Nem görög a lappal. A böngésző a body hátterét a lap alá festi, ezért a -1 réteg még a tartalom alatt,
+   de a háttér fölött van. */
+body:has(#navBar)::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(ellipse max(95vw, 370px) 370px at 50% 0,
+        color-mix(in srgb, var(--accent-color) var(--fejfeny-kozep), transparent) 0%,
+        color-mix(in srgb, var(--accent-color) var(--fejfeny-szel), transparent) 45%,
+        transparent 100%);
+    pointer-events: none;
+}
+
+@media (min-width: 960px) {
+    body:has(#navBar)::before {
+        background-size: 100% 460px;
+        background-image: radial-gradient(ellipse 62% 460px at 50% 0,
+            color-mix(in srgb, var(--accent-color) var(--fejfeny-kozep), transparent) 0%,
+            color-mix(in srgb, var(--accent-color) var(--fejfeny-szel), transparent) 45%,
+            transparent 100%);
+        background-repeat: no-repeat;
+    }
+}
