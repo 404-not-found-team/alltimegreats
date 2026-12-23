@@ -320,64 +320,6 @@
 }
 
 /* ---------- Goats Game pontbeíró ---------- */
-.app-pont-lista {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    width: 100%;
-    text-align: left;
-}
-
-.app-pont-sor {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 10px;
-    border-radius: 12px;
-    background: var(--inner-bg);
-    border: 1px solid var(--border-color);
-}
-
-.app-pont-nev {
-    flex: 1;
-    min-width: 0;
-    font-weight: 600;
-    color: var(--text-primary);
-    overflow-wrap: anywhere;
-}
-
-.app-pont-gomb {
-    width: 40px;
-    height: 40px;
-    flex-shrink: 0;
-    border-radius: 10px;
-    border: 1px solid var(--border-color);
-    background: var(--card-bg);
-    color: var(--text-primary);
-    font-size: 1.1rem;
-    cursor: pointer;
-}
-
-.app-pont-mezo {
-    width: 64px;
-    height: 40px;
-    box-sizing: border-box;
-    text-align: center;
-    border-radius: 10px;
-    border: 1px solid var(--border-color);
-    background: var(--input-bg);
-    color: var(--text-primary);
-    font: inherit;
-    font-size: var(--fs-base);
-    -moz-appearance: textfield;
-}
-
-.app-pont-mezo::-webkit-inner-spin-button,
-.app-pont-mezo::-webkit-outer-spin-button {
-    -webkit-appearance: none;
-    margin: 0;
-}
-
 @media (prefers-reduced-motion: reduce) {
     .toast,
     .toast.eltunik {
@@ -387,7 +329,7 @@
 }
 
 /* ---------- Igen/nem kérdés: kis középső ablak (a "C" terv) ----------
-   Csak a megerősítésekre (.app-ablak-kerdes); a pontbeíró űrlap a fenti, általános stílust kapja.
+   Csak a megerősítésekre (.app-ablak-kerdes); a szót kérő a fenti, általános stílust kapja.
    A gombok soronként, a művelet felül, a Mégse alatta (a DOM-ban fordítva vannak, így a
    billentyűzettel a Mégse jön előbb, és veszélyes műveletnél az kapja a fókuszt). */
 .app-ablak.app-ablak-kerdes {

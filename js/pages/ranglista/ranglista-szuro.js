@@ -1,6 +1,7 @@
 // Ranglista szűrő: mely kategóriák látszanak. A beállítás csak a saját böngészőben él (localStorage),
 // csoportonként külön, és újratöltés után is megmarad. Alapból minden kategória látszik.
 
+import { frissitsUresKartyat } from './ranglista-ures.js';
 import { K, ujElem } from './ranglista-seged.js';
 import { allapot, ujSajatSzuro } from './ranglista-allapot.js';
 import { frissitsSavokat } from './ranglista-kartyak.js';
@@ -167,9 +168,7 @@ function frissitsSzamlalokat() {
             cs.hidden = !cs.querySelector('.ital-kartya:not([hidden])');
         });
     });
-    // üres ranglistánál (új csoport) a tier-sorok fölött egy tipp, hogyan kerül ital a sorokba
-    const tipp = document.getElementById('rl-ures-tipp');
-    if (tipp) tipp.hidden = !!document.querySelector('#kategoriak-kontener .ital-kartya');
+    frissitsUresKartyat();
     // a "Még nincs a listán" cím csak akkor, ha van még rangsorolatlan ital
     const szakasz = document.getElementById('rl-forras-cim');
     if (szakasz) szakasz.hidden = !document.querySelector('.forras-doboz:not([hidden])');

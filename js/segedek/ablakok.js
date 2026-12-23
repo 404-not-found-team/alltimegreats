@@ -7,7 +7,6 @@
 //                                        pakliba csúszik, „+N további” gombbal nyitható)
 //   megerosites(szoveg, { gomb, veszely }) kérdés Mégse + művelet gombbal  → Promise<boolean>
 //   begepeloMegerosites({ szoveg, szo, gomb }) csak a szó/név beírása után engedi → Promise<boolean>
-//   pontBekeres({ cim, jatekosok })      Goats Game: minden játékos pontja egy ablakban → Promise<tomb|null>
 //
 // A HTML-ben megírt ablakok (.ablak-hatter, lásd css/elemek/ablak.css) nyitása és zárása:
 //   nyit(id, { bezaras, fokusz })        megmutatja; a háttérre kattintás és az Esc a bezaras-t hívja
@@ -250,57 +249,6 @@ export function begepeloMegerosites({ cim, szoveg, szo, gomb }) {
     return promise;
 }
 
-// ---------- Goats Game: pontok egy ablakban ----------
-
-const PONT_HATAR = 1000000;
-
-export function pontBekeres({ cim, jatekosok }) {
-    const lista = elem('div', 'app-pont-lista');
-    const mezok = jatekosok.map((j) => {
-        const sor = elem('div', 'app-pont-sor');
-        const nev = elem('span', 'app-pont-nev', j.nev);
-        const minusz = elem('button', 'app-pont-gomb', '−');
-        const plusz = elem('button', 'app-pont-gomb', '+');
-        minusz.type = plusz.type = 'button';
-        minusz.setAttribute('aria-label', t('points_minus', '{name}: eggyel kevesebb', { name: j.nev }));
-        plusz.setAttribute('aria-label', t('points_plus', '{name}: eggyel több', { name: j.nev }));
-        const mezo = elem('input', 'app-pont-mezo');
-        mezo.type = 'number';
-        mezo.inputMode = 'numeric';
-        mezo.step = '1';
-        mezo.value = '0';
-        mezo.setAttribute('aria-label', t('points_of', '{name} pontja', { name: j.nev }));
-        const lep = (d) => { mezo.value = String((Math.round(Number(mezo.value)) || 0) + d); };
-        minusz.addEventListener('click', () => lep(-1));
-        plusz.addEventListener('click', () => lep(1));
-        sor.append(nev, minusz, mezo, plusz);
-        lista.appendChild(sor);
-        return { user_id: j.user_id, mezo };
-    });
-
-    const gombok = (lezaro) => [
-        { szoveg: t('cancel', 'Mégse'), osztaly: 'app-gomb-masodlagos', kattintas: () => lezaro(null) },
-        {
-            szoveg: t('save', 'Mentés'),
-            osztaly: 'app-gomb-fo',
-            kattintas: () => lezaro(mezok.map(({ user_id, mezo }) => {
-                let pont = Math.round(Number(mezo.value));
-                if (!Number.isFinite(pont)) pont = 0;
-                return { user_id, pont: Math.max(-PONT_HATAR, Math.min(PONT_HATAR, pont)) };
-            })),
-        },
-    ];
-    gombok.megse = null;
-    return ablak({
-        ikon: '★',
-        cim,
-        szoveg: t('points_hint', 'Add meg a pontokat'),
-        tartalom: lista,
-        gombok,
-        alapFokusz: () => mezok[0]?.mezo,
-    });
-}
-
 // ---------- HTML-ben megírt ablakok nyitása és zárása ----------
 // Az oldalak saját nyisd.../zard... függvénye ezt hívja, így a háttérre kattintás, az Esc és a
 // fókusz visszaadása mindenhol egyformán működik. Egymásra nyitott ablakoknál az Esc a legfelsőt zárja.
@@ -454,7 +402,7 @@ export function lenyilo(select) {
     lenyiloFrissit(select);
 }
 
-window.goatsAblak = { toast, megerosites, begepeloMegerosites, pontBekeres, nyit, zar, lenyilo, lenyiloFrissit };
+window.goatsAblak = { toast, megerosites, begepeloMegerosites, nyit, zar, lenyilo, lenyiloFrissit };
 
 // Ötlet-chipek (.otlet-chipek[data-cel] > .otlet-chip): bökésre a felirata a cél mezőbe kerül
 // (pl. Új terv: "Sielés", Tabella új játék: "Darts")

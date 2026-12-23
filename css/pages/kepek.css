@@ -1,16 +1,10 @@
 /* ==========================================================================
-   KÉPEK OLDAL (kepek.html): rács, feltöltés, ⋮ menü, jelentés-ablak
+   KÉPEK (kepek/index.html): a képek hónaponként mozaikban, képre bökve menü, nagy nézet, feltöltés, jelentés
    ========================================================================== */
 
 .kepek-oldal {
     width: 100%;
-    max-width: 1100px;
-    margin: 0 auto;
-    background-color: var(--card-bg);
-    padding: 20px;
-    border-radius: 16px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-    border: 1px solid var(--border-color);
+    padding-bottom: 40px;
     box-sizing: border-box;
 }
 
@@ -80,133 +74,267 @@
     flex-shrink: 0;
 }
 
-.kepek-szamlalo {
-    margin: 0 0 10px;
-    color: var(--text-secondary);
-    font-size: var(--fs-xs);
+/* ---------- Mozaik: a méreteket a kepek-megjelenites.js osztja ki (tel-…, gep-…) ---------- */
+.kepek-honapok {
+    display: grid;
+    gap: 20px;
 }
 
-/* Rács: kis, négyzetes csempék (mobilon 3, szélesebben több oszlop) */
+.kepek-honap-cim {
+    margin: 0 4px 10px;
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
 .kepek-racs {
-    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-auto-flow: row dense;
+    gap: 6px;
     margin: 0;
     padding: 0;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-    gap: 16px;
+    border-radius: 0;
+    background: none;
+    list-style: none;
 }
 
 .kepek-csempe {
-    display: flex;
-    flex-direction: column;
-    background: var(--inner-bg);
-    border: 1px solid var(--border-color);
-    border-radius: 12px;
-    overflow: visible;
     min-width: 0;
+    aspect-ratio: 1;
+}
+
+.kepek-csempe-gomb {
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: 12px;
+    background: var(--inner-bg);
+    cursor: pointer;
+}
+
+.kepek-csempe-gomb:focus-visible {
+    outline: 3px solid var(--accent-color);
+    outline-offset: 2px;
 }
 
 .kepek-csempe-kep {
     display: block;
     width: 100%;
-    height: auto;
-    aspect-ratio: 1 / 1;
+    height: 100%;
     object-fit: cover;
-    border-radius: 12px 12px 0 0;
-    background: var(--border-color);
+    transition: transform 0.25s ease;
 }
 
-.kepek-csempe.betoltesi-hiba .kepek-csempe-kep {
+/* amíg a kép meg nem jött, ne látszódjon törött kép jele */
+.kepek-csempe-kep:not([src]) {
+    visibility: hidden;
+}
+
+.kepek-csempe.betoltesi-hiba {
     opacity: 0.4;
 }
 
-.kepek-csempe-info {
+@media (hover: hover) {
+    .kepek-csempe-gomb:hover .kepek-csempe-kep {
+        transform: scale(1.04);
+    }
+}
+
+@media (max-width: 959.98px) {
+    .tel-nagy-bal {
+        grid-area: span 2 / 1 / auto / span 8;
+    }
+
+    .tel-kicsi-bal {
+        grid-column: 9 / span 4;
+    }
+
+    .tel-nagy-jobb {
+        grid-area: span 2 / 5 / auto / span 8;
+    }
+
+    .tel-kicsi-jobb {
+        grid-column: 1 / span 4;
+    }
+
+    .tel-negyed {
+        grid-column: span 3;
+    }
+
+    .tel-fel {
+        grid-column: span 6;
+    }
+
+    /* nincs oldalcím (a sávban látszik), a + gomb a sáv mellett van */
+    .fejlec-gombok-tarolo {
+        padding: 0;
+    }
+
+    .fejlec-gombok-tarolo h1 {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+}
+
+@media (min-width: 960px) {
+    .jobb-sav:has(.kepek-oldal) {
+        max-width: 1040px;
+    }
+
+    .kepek-racs {
+        grid-template-columns: repeat(24, minmax(0, 1fr));
+    }
+
+    .gep-nagy-bal {
+        grid-area: span 2 / 1 / auto / span 8;
+    }
+
+    .gep-kicsi-bal {
+        grid-column: 9 / span 4;
+    }
+
+    .gep-kicsi-jobb {
+        grid-column: 13 / span 4;
+    }
+
+    .gep-nagy-jobb {
+        grid-area: span 2 / 17 / auto / span 8;
+    }
+
+    .gep-nyolcad {
+        grid-column: span 3;
+    }
+
+    .gep-negyed {
+        grid-column: span 6;
+    }
+}
+
+/* ---------- Egy kép menüje ---------- */
+.kep-menu-fej {
     display: flex;
     align-items: center;
-    gap: 4px;
-    padding: 6px 4px 6px 8px;
+    gap: 12px;
     min-width: 0;
+    padding: 12px 0;
 }
 
-.kepek-csempe-szoveg {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-    min-width: 0;
-}
-
-.kepek-feltolto {
-    font-size: var(--fs-xs);
-    color: var(--text-primary);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.kepek-datum {
-    font-size: var(--fs-xs);
-    color: var(--text-secondary);
-}
-
-/* ⋮ menü */
-.kepek-menu {
-    position: relative;
-    flex-shrink: 0;
-}
-
-.kepek-menu-gomb {
-    width: 30px;
-    height: 30px;
-    border: none;
-    border-radius: 50%;
-    background: transparent;
-    color: var(--text-secondary);
-    cursor: pointer;
-}
-
-.kepek-menu-gomb:hover,
-.kepek-menu-gomb[aria-expanded="true"] {
-    background: var(--border-color);
-    color: var(--text-primary);
-}
-
-.kepek-menu-lista {
-    position: absolute;
-    right: 0;
-    bottom: calc(100% + 4px);
-    z-index: 50;
-    min-width: 130px;
-    display: flex;
-    flex-direction: column;
-    padding: 4px;
-    background: var(--card-bg);
-    border: 1px solid var(--border-color);
+.kep-menu-fej img {
+    flex: none;
     border-radius: 10px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
-    backdrop-filter: blur(8px);
+    background: var(--inner-bg);
+    object-fit: cover;
 }
 
-.kepek-menupont {
-    text-align: left;
-    padding: 8px 10px;
-    border: none;
-    border-radius: 6px;
+.kep-menu-fej h2 {
+    margin: 0;
+    color: var(--text-primary);
+    font-size: var(--fs-base);
+    font-weight: 700;
+    overflow-wrap: anywhere;
+    outline: none;
+}
+
+.kep-menu-fej p {
+    margin: 2px 0 0;
+    color: var(--text-secondary);
+    font-size: var(--fs-sm);
+}
+
+.kep-menu-sorok {
+    display: grid;
+    gap: 2px;
+}
+
+.kep-menu-sorok button {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 48px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 12px;
     background: transparent;
     color: var(--text-primary);
-    font-size: var(--fs-sm);
+    font: inherit;
+    text-align: left;
     cursor: pointer;
 }
 
-.kepek-menupont:hover,
-.kepek-menupont:focus-visible {
-    background: var(--border-color);
+.kep-menu-sorok button[hidden] {
+    display: none;
 }
 
-.kepek-menupont.veszelyes {
+.kep-menu-sorok button:hover {
+    background: var(--inner-bg);
+}
+
+.kep-menu-sorok button:focus-visible {
+    outline: 2px solid var(--accent-color);
+}
+
+.kep-menu-sorok .veszelyes {
     color: var(--hiba-color);
 }
 
-/* Jelentés- és kivágó ablak: natív <dialog>, a közös ablak (.ablak, css/elemek/ablak.css) kinézetével.
+/* ---------- Nagy nézet ---------- */
+.kep-nagy {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: grid;
+    place-items: center;
+    background: var(--fenykep-hatter);
+}
+
+.kep-nagy[hidden] {
+    display: none;
+}
+
+/* a képek 360 képpontosak, ennél sokkal nagyobbra nem érdemes nyújtani */
+.kep-nagy img {
+    width: min(100%, 640px, 100dvh - 180px);
+    aspect-ratio: 1;
+    object-fit: contain;
+}
+
+.kep-nagy img:not([src]) {
+    visibility: hidden;
+}
+
+.kep-nagy-info {
+    position: absolute;
+    left: 20px;
+    bottom: calc(24px + env(safe-area-inset-bottom));
+    display: grid;
+    gap: 2px;
+    color: var(--fenykep-szoveg);
+}
+
+.kep-nagy-info span {
+    font-size: var(--fs-sm);
+    opacity: 0.75;
+}
+
+.kep-nagy .ablak-bezar {
+    position: absolute;
+    top: calc(16px + env(safe-area-inset-top));
+    right: 16px;
+    background: color-mix(in srgb, var(--fenykep-szoveg) 18%, transparent);
+    color: var(--fenykep-szoveg);
+}
+
+/* Kivágó ablak: natív <dialog>, a közös ablak (.ablak, css/elemek/ablak.css) kinézetével.
    Itt csak a <dialog> saját alapértékeit írjuk felül. */
 .kepek-dialog {
     position: fixed;
@@ -225,14 +353,6 @@
 .kepek-dialog::backdrop {
     background: rgba(8, 6, 16, 0.72);
     backdrop-filter: blur(4px);
-}
-
-/* a jelentésnél az űrlap az ablak teljes belseje: fejléc + görgethető törzs */
-.kepek-dialog-urlap {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-    min-height: 0;
 }
 
 .kepek-jelentes-szoveg {
@@ -304,36 +424,6 @@
     .kepek-dialog::backdrop {
         background: transparent;
         backdrop-filter: none;
-    }
-}
-
-@media (max-width: 600px) {
-    .kepek-oldal {
-        padding: 14px 12px;
-        border-radius: 12px;
-    }
-
-    .kepek-racs {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 8px;
-    }
-
-    .kepek-csempe-info {
-        padding: 4px 2px 4px 6px;
-    }
-
-    .kepek-datum {
-        display: none;
-    }
-
-    /* Szűk csempén csak a név (az előtag vizuálisan rejtett, felolvasva marad) */
-    .kepek-feltolto-elotag {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip-path: inset(50%);
-        white-space: nowrap;
     }
 }
 
