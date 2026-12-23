@@ -1,6 +1,6 @@
 // Cache verzió: minden éles kiadás után EMELD (pl. 'goats-v8'), hogy a felhasználók
 // eszközén a régi, lecserélt fájlok biztosan frissüljenek.
-const CACHE_NEV = 'goats-v250';
+const CACHE_NEV = 'goats-v251';
 
 // Az italok rétegképei (a ?v= verzióval együtt) külön, tartós tárba kerülnek: onnan azonnal jönnek,
 // nem kérjük le őket újra minden megnyitáskor, és a CACHE_NEV emelésekor sem törlődnek (az activate a
@@ -209,6 +209,7 @@ const HANYNAPJA = [
     'js/pages/hanynapja/hanynapja.js',
     'js/pages/hanynapja/hanynapja-adat.js',
     'js/pages/hanynapja/hanynapja-megjelenites.js',
+    'js/pages/hanynapja/hanynapja-uj.js',
     'js/pages/hanynapja/hanynapja-seged.js',
     'js/pages/hanynapja/hanynapja-fooldal.js',
 ];

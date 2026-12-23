@@ -724,7 +724,6 @@ input.ablak-mezo[type="number"]::-webkit-outer-spin-button {
 html:has(.ablak-hatter:not([hidden])),
 html:has(.sm-overlay:not([hidden])),
 html:has(#modal-hatter:not([hidden])),
-html:has(.hn-uj-hatter.nyitva),
 html:has(dialog[open]),
 html:has(.tos-ujra:not([hidden])),
 html:has(.jsz-jatekmod:not([hidden])),

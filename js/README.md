@@ -57,6 +57,7 @@ Néhány külön fájl:
 | `tartozasok/tartozasok-elosztas.js` | Közös költség elosztásának számolása és ellenőrzése, `formatFt` |
 | `tartozasok/tartozasok-tagok.js` | A tagok neve, színe, monogramja |
 | `jatekszabalyok/jatekszabalyok-szoveg.js` | A lépések szövegének felbontása, visszaépítése, HTML-be írása; keresés |
+| `hanynapja/hanynapja-uj.js` | Az Új számláló lap: sablonok csipekként, saját javaslat, utolsó alkalom |
 | `hanynapja/hanynapja-fooldal.js` | Kezdőlap: a saját számlálók sora |
 | `kepek/kepek-kivago.js` | Négyzetes kivágás feltöltés előtt |
 | `ujdonsagok/ujdonsagok-lista.js` | **Az újdonságok listája** (az Újdonságok oldal ezt mutatja) |

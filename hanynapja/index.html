@@ -56,64 +56,56 @@
 
         <div class="fejlec-gombok-tarolo">
             <h1 data-i18n="hanynapja_title">Hány napja</h1>
-            <!-- telefonon csak ez a gomb látszik (kerek "+" ikon, mint a többi oldalon – oldal-fejlec.css,
-                 .csak-rovid), az űrlap felugró ablakban nyílik; gépen rejtett, ott az űrlap a fejlécben van -->
             <div class="fejlec-gombok hn-nyito-sor">
                 <button type="button" id="hn-uj-nyito" data-sav-plusz class="fejlec-gomb csak-rovid hn-uj-nyito" aria-haspopup="dialog"
-                    aria-expanded="false" aria-controls="hn-uj-hatter" data-i18n-attr="aria-label:add" aria-label="Hozzáadás"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
-            </div>
-            <!-- gépen a háttér "display: contents", így az űrlap a fejlécben marad; telefonon ez a modal háttere -->
-            <div id="hn-uj-hatter" class="hn-uj-hatter">
-            <form id="hn-uj" class="hn-uj" novalidate>
-                <!-- telefonon a közös ablak fejléce (× · cím · Hozzáadás, css/elemek/ablak.css); gépen rejtett -->
-                <div class="hn-uj-fej ablak-fej">
-                    <button type="button" id="hn-uj-bezar" class="ablak-bezar" aria-label="Bezárás"
-                        data-i18n-attr="aria-label:close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
-                    <h2 id="hn-uj-cim" class="ablak-cim" data-i18n="hn_new_counter">Új számláló</h2>
-                    <button type="submit" class="ablak-fo" data-i18n="add">Hozzáadás</button>
-                </div>
-                <!-- Telefonon a közös ablak csoportjai (css/elemek/ablak.css); gépen a csoport "display: contents",
-                     így az elemek egy sorban maradnak a fejlécben. A "Mit?" választó a közös lenyíló sor
-                     (goatsAblak.lenyilo, hanynapja.js), a select rejtve az érték helye. -->
-                <div class="ablak-csoport hn-uj-csoport">
-                    <label class="ablak-sor hn-sablon-sor"><span class="ablak-cimke" data-i18n="hn_what_short">Mit?</span>
-                        <select id="hn-sablon" class="ablak-mezo jobbra" aria-label="Mit számoljon?"
-                            data-i18n-attr="aria-label:hn_what" required>
-                            <option value="" disabled selected data-i18n="hn_pick">Válassz, mit számolj...</option>
-                        </select></label>
-                    <label id="hn-mit-sor" class="ablak-sor hn-mit-sor" hidden><span class="ablak-cimke" data-i18n="hn_new_short">Új</span>
-                        <input type="text" id="hn-mit" class="ablak-mezo jobbra" maxlength="40" autocomplete="off"
-                            placeholder="Mit nem csinálsz? (pl. Alkohol)" aria-label="Új javaslat neve"
-                            data-i18n-attr="placeholder:hn_what_ph; aria-label:hn_suggestion_name"></label>
-                </div>
-                <p id="hn-javaslat-tipp" class="hn-tipp ablak-megjegyzes" data-i18n="hn_suggestion_tip" hidden>Az új javaslatot
-                    jóváhagyás után mindenki választhatja. A számlálód addig is megy.</p>
-                <div class="hn-mod-valaszto" role="group" aria-label="Hogyan áll ez nálad?"
-                    data-i18n-attr="aria-label:hn_mode_label">
-                    <button type="button" id="hn-mod-soha" class="hn-mod-gomb" aria-pressed="false"
-                        data-i18n="hn_mode_never">Sosem csináltam</button>
-                    <button type="button" id="hn-mod-leszokott" class="hn-mod-gomb aktiv" aria-pressed="true"
-                        data-i18n="hn_mode_quit">Leszoktam</button>
-                </div>
-                <div class="ablak-csoport hn-uj-csoport">
-                    <label class="ablak-sor hn-datum-cimke" id="hn-datum-sor">
-                        <span class="ablak-cimke" data-i18n="hn_since_quit">Mikor szoktál le?</span>
-                        <input type="date" id="hn-datum" class="ablak-mezo jobbra" aria-label="Mikor szoktál le?" data-i18n-attr="aria-label:hn_since_quit">
-                    </label>
-                </div>
-                <!-- gépen ez a Hozzáadás gomb látszik, telefonon a fejlécé -->
-                <button type="submit" class="hn-gomb hn-gomb-fo" data-i18n="add">Hozzáadás</button>
-                <p id="hn-allapot" class="hn-allapot" role="status" aria-live="polite"></p>
-            </form>
+                    data-i18n-attr="aria-label:add" aria-label="Hozzáadás"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
             </div>
         </div>
 
+        <!-- Balra (telefonon felül) a saját számlálóid, jobbra a csoport többi számlálója: lenyitható sorok,
+             a js/pages/hanynapja/hanynapja-megjelenites.js tölti ki -->
         <main class="hn-oldal">
-            <!-- Egyesített nézet: számlálónként egy kártya (saját érték + csoport rangsora); a js/pages/hanynapja.js tölti ki -->
-            <section class="hn-szakasz">
-                <div id="fuggosegek" class="hn-lista"></div>
+            <section id="sajat-szamlalok" class="hn-lista"></section>
+            <section id="csoport-szamlalok" class="hn-lista" aria-labelledby="hn-csoport-cim" hidden>
+                <h2 id="hn-csoport-cim" class="hn-szakcim" data-i18n="hn_group_other">A csoport többi számlálója</h2>
+                <div id="csoport-sorok" class="hn-lista"></div>
             </section>
         </main>
+    </div>
+
+    <!-- Új számláló: alulról felcsúszó lap (css/elemek/ablak.css, .alulrol) -->
+    <div id="hn-uj-ablak" class="ablak-hatter alulrol" hidden>
+        <form id="hn-uj" class="ablak" role="dialog" aria-modal="true" aria-labelledby="hn-uj-cim" novalidate>
+            <div class="ablak-fej">
+                <h2 id="hn-uj-cim" class="ablak-cim" tabindex="-1" data-i18n="hn_new_counter">Új számláló</h2>
+                <button type="button" id="hn-uj-megse" class="ablak-megse" data-i18n="cancel">Mégse</button>
+            </div>
+            <div class="ablak-torzs">
+                <p id="hn-mit-cim" class="ablak-szakasz" data-i18n="hn_what_count">Mit számolj?</p>
+                <div id="hn-csipek" class="hn-csipek" role="radiogroup" aria-labelledby="hn-mit-cim"></div>
+                <div id="hn-mit-sor" hidden>
+                    <div class="ablak-csoport"><div class="ablak-sor">
+                        <input type="text" id="hn-mit" class="ablak-mezo" maxlength="40" autocomplete="off" enterkeyhint="done"
+                            placeholder="Mit számolnál? (pl. Kocsimosás)" aria-label="Új javaslat neve"
+                            data-i18n-attr="placeholder:hn_what_count_ph; aria-label:hn_suggestion_name"></div></div>
+                    <p class="ablak-megjegyzes" data-i18n="hn_suggestion_note">Jóváhagyásig csak te látod a javaslatot, de máris számolhatsz vele.</p>
+                </div>
+                <p class="ablak-szakasz" data-i18n="hn_last_time">Mikor csináltad utoljára?</p>
+                <!-- a dátummező átlátszóan lefedi a sort: bárhová bökve a naptár nyílik; üresen "még sosem" -->
+                <div id="hn-datum-sor" class="hn-datum-sor">
+                    <div class="hn-datum-szoveg">
+                        <b id="hn-datum-ertek"></b>
+                        <span id="hn-datum-tipp"></span>
+                    </div>
+                    <input type="date" id="hn-datum" aria-label="Mikor csináltad utoljára?" data-i18n-attr="aria-label:hn_last_time">
+                    <button type="button" id="hn-datum-torles" class="ablak-bezar" aria-label="Dátum törlése" data-i18n-attr="aria-label:hn_clear_date" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+                </div>
+            </div>
+            <div class="ablak-lab">
+                <p id="hn-allapot" class="ablak-megjegyzes hn-allapot" role="status" aria-live="polite"></p>
+                <button type="submit" id="hn-mentes" class="ablak-lab-gomb" data-i18n="save">Mentés</button>
+            </div>
+        </form>
     </div>
 
     <script src="../js/segedek/sw-regisztracio.js" defer></script>
