@@ -141,7 +141,7 @@
 }
 
 /* ikon csak azokon a füleken, amelyekhez van rajz (lent) */
-.oldal-ful:is([href*="goatsgame"], [href*="jatekszabalyok"], [data-tab])::before {
+.oldal-ful[data-tab]::before {
     content: "";
     flex-shrink: 0;
     width: 18px;
@@ -168,16 +168,12 @@
     outline-offset: 2px;
 }
 
-/* fülek ikonjai: Játékok (Tabella, Szabályok) és a Developer fülei */
-.oldal-ful[href*="goatsgame"] { --ful-ikon: url("../../img/nav/games.webp"); }
-.oldal-ful[href*="jatekszabalyok"] { --ful-ikon: url("../../img/nav/plans.webp"); }
+/* fülek ikonjai: a Developer fülei */
 .oldal-ful[data-tab="tab-globalis"] { --ful-ikon: url("../../img/nav/developer.webp"); }
 .oldal-ful[data-tab="tab-kategoriak"] { --ful-ikon: url("../../img/nav/drinks.webp"); }
 .oldal-ful[data-tab="tab-javaslatok"] { --ful-ikon: url("../../img/nav/bell.webp"); }
 .oldal-ful[data-tab="tab-jelentesek"] { --ful-ikon: url("../../img/nav/testers.webp"); }
 .oldal-ful[data-tab="tab-statisztika"] { --ful-ikon: url("../../img/nav/clock.webp"); }
-.oldal-ful[href*="goatsgame"][aria-current="page"] { --ful-ikon: url("../../img/nav/games_filled.webp"); }
-.oldal-ful[href*="jatekszabalyok"][aria-current="page"] { --ful-ikon: url("../../img/nav/plans_filled.webp"); }
 .oldal-ful[data-tab="tab-globalis"][aria-selected="true"] { --ful-ikon: url("../../img/nav/developer_filled.webp"); }
 .oldal-ful[data-tab="tab-kategoriak"][aria-selected="true"] { --ful-ikon: url("../../img/nav/drinks_filled.webp"); }
 .oldal-ful[data-tab="tab-javaslatok"][aria-selected="true"] { --ful-ikon: url("../../img/nav/bell_filled.webp"); }

@@ -8,7 +8,7 @@
 // gyökerét e script helyéből számoljuk (js/segedek/ -> ../../), lásd js/segedek/utvonal.js.
 (function () {
     const GYOKER = new URL('../../', document.currentScript.src);
-    const OLDALAK = ['app', 'developer', 'goatsgame', 'hanynapja', 'jatekszabalyok', 'kepek', 'ranglista',
+    const OLDALAK = ['app', 'developer', 'goatsgame', 'hanynapja', 'kepek', 'ranglista',
         'tartozasok', 'tervek', 'ujdonsagok'];
     const JOGI = ['privacy', 'felhasznalasi-feltetelek', 'fiok-torles', 'impresszum'];
 
@@ -26,6 +26,10 @@
     }
     // a tesztelői oldal megszűnt (a Play-es app már nem a weboldal): a régi linkjei a kezdőlapra visznek
     for (const regi of ['tesztelok', 'tesztelok/', 'tesztelok/index.html', 'tesztelok.html', 'oldalak/tesztelok.html', 'html/pages/tesztelok.html']) {
+        UJ_HELY[regi] = './';
+    }
+    // a Játékszabályok oldal megszűnt: a régi linkjei a kezdőlapra visznek
+    for (const regi of ['jatekszabalyok', 'jatekszabalyok/', 'jatekszabalyok/index.html', 'jatekszabalyok.html', 'oldalak/jatekszabalyok.html', 'html/pages/jatekszabalyok.html']) {
         UJ_HELY[regi] = './';
     }
     for (const j of JOGI) {

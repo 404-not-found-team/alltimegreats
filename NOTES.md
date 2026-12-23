@@ -1,6 +1,6 @@
 # Projekt röviden
 - Goats-app: baráti kör PWA (tartozások, ital-ranglista, tervek, játékok, képek, Hány napja). Statikus HTML + CSS + vanilla JS (ES modulok), Supabase (auth, adatbázis, RPC-k; projekt: goatsapp, bvositlxbeqztnhdembx), service worker, i18n hu/en/de. Repó: 404-not-found-team/Goats-app (main); helyi mappa: D:\02_Dev\Goats-app.
-- Oldalak a saját mappájukban a gyökérben (app = Kezdőlap, tartozasok, ranglista, tervek, jatekszabalyok, goatsgame, hanynapja, kepek, developer, ujdonsagok), jogi oldalak: `jogi/`. Élő cím: https://alltimegreats.me/
+- Oldalak a saját mappájukban a gyökérben (app = Kezdőlap, tartozasok, ranglista, tervek, goatsgame, hanynapja, kepek, developer, ujdonsagok), jogi oldalak: `jogi/`. Élő cím: https://alltimegreats.me/
 - `js/pages/<oldal>/` – oldalankénti JS (pl. tartozasok.js, tartozasok-adat.js, tartozasok-egyenlites.js; ranglista-szuro.js, ranglista-kartyak.js, ranglista-urlap.js, ital-lap.js, ital-adatok.js, ital-kep.js)
 - `js/segedek/` – közös segédek: ablakok.js (goatsAblak: toast, megerosites, begepeloMegerosites, pontBekeres, nyit, zar, lenyilo, lenyiloFrissit), nyelv.js (tr), html-esemenyek.js (data-katt / data-valtozas / data-bevitel kötés), funkcio-kapcsolo.js, szin-osztaly.js
 - `js/settings/`, `js/beallitasok-modal.js` – profil és beállítások ablakai (beallitasok-sablonok.js: injectUserNavHTML, profilHelyeTelefonon)
@@ -68,6 +68,7 @@
 - Minden változásnál emelni a sw.js CACHE_NEV-et; új fájl az ALAP listába.
 - Minden új szöveg hu/en/de-ben; névragozás: nakNek (js/segedek/ragozas.js).
 - Ablakok („C terv”): telefonon teljes képernyő (× · cím · fő gomb), gépen középső kártya; igen/nem kérdés → kis középső ablak; választás lenyíló sorral (.ablak-lenyilo / goatsAblak.lenyilo), NEM chipekkel; „Több” menü és Profil menü lebegő kártya a sáv mellett, Játékmód marad.
+- A Játékszabályok oldal 2026-12-23-án kikerült a webből (Zolcs kérése); a régi linkjei a kezdőlapra visznek (js/segedek/regi-cim.js).
 - A web a natív Android appot követi (Zolcs, 2026-12-23): oldalanként, tervek és jóváhagyás után, külön PR-ben. Kész: közös keret (fény, lebegő sáv, Több kártya) és a Kezdőlap. A „Több” menü korábbi „nem nyúlunk” szabálya ezzel megszűnt.
 - Tartozások (2026-12-23, a natív mintájára): telefonon nincs cím; a tétel balra húzva (gépen fölé állva) Kifizettem / Törlés, a kifizetés előtt a weben marad a megerősítés; a „Ki fizette” választó is marad (a natívban mindig a felvevő fizet). Névragozás: js/segedek/ragozas.js.
 - Ranglista (2026-12-23, a natív mintájára): a többiek szavazata csak a sajátod után látszik; szavazás után az ital lapja nyitva marad. A webből maradt a szűrő, a Csoport | Saját váltó (developer kapcsoló) és a szavazat visszavonása. A „Rád vár” gomb a fejlécből kikerült, a sáv mutatja a „Nem ittam”-mal kihagyottakat is.

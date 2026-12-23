@@ -23,7 +23,7 @@ Hivatkozás oldalra/fájlra JS-ből: `ut('ranglista/')` a `segedek/utvonal.js`-b
 ## `pages/<oldal>/` – oldalanként egy mappa
 
 Minden oldalnak saját mappája van (`app`, `tartozasok`, `ranglista`, `hanynapja`, `tervek`, `kepek`,
-`goatsgame`, `jatekszabalyok`, `admin`, `bejelentkezes`, `ujdonsagok`). A nagyobbaknál a fájlok szerepe:
+`goatsgame`, `admin`, `bejelentkezes`, `ujdonsagok`). A nagyobbaknál a fájlok szerepe:
 
 | Fájl | Szerepe |
 |---|---|
@@ -57,7 +57,6 @@ Néhány külön fájl:
 | `tartozasok/tartozasok-uj.js` | Az Új tartozás ablak |
 | `tartozasok/tartozasok-elosztas.js` | Közös költség elosztásának számolása és ellenőrzése, `formatFt` |
 | `tartozasok/tartozasok-tagok.js` | A tagok neve, színe, monogramja |
-| `jatekszabalyok/jatekszabalyok-szoveg.js` | A lépések szövegének felbontása, visszaépítése, HTML-be írása; keresés |
 | `hanynapja/hanynapja-uj.js` | Az Új számláló lap: sablonok csipekként, saját javaslat, utolsó alkalom |
 | `hanynapja/hanynapja-fooldal.js` | Kezdőlap: a saját számlálók sora |
 | `kepek/kepek-kivago.js` | Négyzetes kivágás feltöltés előtt |
