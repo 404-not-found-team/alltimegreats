@@ -4,8 +4,6 @@
 // - fo: a sávban mindig látszik (a többi telefonon a "Több" kártyán, gépen a sávban)
 // - leiras: egy rövid sor a név alatt a "Több" kártyán
 // - publikus: csoport nélkül (kijelentkezve) is látszik
-// - menu: az azonos menu-kulcsú oldalak a nav-barban egyetlen menüpontként jelennek meg (MENUK),
-//   az oldalak fejlécében pedig fülként lehet váltani közöttük (#oldal-fulek, lásd nav-bar.js)
 // - fajl: az app gyökeréhez viszonyított útvonal (a nav-bar a js/segedek/utvonal.js ut()-jával teszi teljes címmé)
 export const OLDALAK = [
     { kulcs: 'index', nev: tr('page_home', 'Kezdőlap'), emoji: '🏠', fajl: 'app/', kapcsolo: null, fo: true, publikus: true },
@@ -14,15 +12,9 @@ export const OLDALAK = [
     { kulcs: 'hanynapja', nev: tr('page_hanynapja', 'Hány napja'), leiras: tr('more_hn_desc', 'Mióta nem volt buli'), emoji: '⏳', fajl: 'hanynapja/', kapcsolo: null },
     { kulcs: 'tervek', nev: tr('page_plans', 'Tervek'), leiras: tr('more_plans_desc', 'Közös programok'), emoji: '📋', fajl: 'tervek/', kapcsolo: 'oldal_tervek' },
     { kulcs: 'kepek', nev: tr('page_pictures', 'Képek'), leiras: tr('more_pictures_desc', 'A csoport képei'), emoji: '🖼️', fajl: 'kepek/', kapcsolo: 'oldal_kepek' },
-    { kulcs: 'goatsgame', nev: tr('page_goatsgame', 'Tabella'), emoji: '🎮', fajl: 'goatsgame/', kapcsolo: 'oldal_goatsgame', menu: 'jatekok' },
-    { kulcs: 'jatekszabalyok', nev: tr('page_rules', 'Szabályok'), emoji: '📜', fajl: 'jatekszabalyok/', kapcsolo: 'oldal_jatekszabalyok', menu: 'jatekok' },
+    { kulcs: 'goatsgame', nev: tr('page_goatsgame', 'Tabella'), leiras: tr('more_games_desc', 'Játék a csoporttal'), emoji: '🎮', fajl: 'goatsgame/', kapcsolo: 'oldal_goatsgame' },
     //{ kulcs: 'teszt', nev: tr('', 'teszt'), emoji: '🅰️', fajl: 'teszt.html', kapcsolo: 'oldal_teszt'},
 ];
-
-// Összevont menüpontok: a tagjaik közül az első látható oldalra visznek
-export const MENUK = {
-    jatekok: { kulcs: 'jatekok', nev: tr('page_goatsgame', 'Tabella'), leiras: tr('more_games_desc', 'Játék a csoporttal'), emoji: '🎲' },
-};
 
 // Csak developernek, a csoporttól és a kapcsolóktól függetlenül
 export const DEVELOPER_OLDAL = { kulcs: 'developer', nev: 'Developer', leiras: tr('more_dev_desc', 'Kapcsolók és jóváhagyások'), emoji: '⚙️', fajl: 'developer/' };

@@ -1,6 +1,6 @@
 // Cache verzió: minden éles kiadás után EMELD (pl. 'goats-v8'), hogy a felhasználók
 // eszközén a régi, lecserélt fájlok biztosan frissüljenek.
-const CACHE_NEV = 'goats-v251';
+const CACHE_NEV = 'goats-v253';
 
 // Az italok rétegképei (a ?v= verzióval együtt) külön, tartós tárba kerülnek: onnan azonnal jönnek,
 // nem kérjük le őket újra minden megnyitáskor, és a CACHE_NEV emelésekor sem törlődnek (az activate a
@@ -222,17 +222,6 @@ const GOATSGAME = [
     'js/pages/goatsgame/goatsgame-megjelenites.js',
 ];
 
-const JATEKSZABALYOK = [
-    'jatekszabalyok/',
-    'css/pages/jatekszabalyok.css',
-    'css/pages/jatekszabalyok-szerkeszto.css',
-    'css/pages/jatekszabalyok-jatekmod.css',
-    'js/pages/jatekszabalyok/jatekszabalyok.js',
-    'js/pages/jatekszabalyok/jatekszabalyok-szoveg.js',
-    'js/pages/jatekszabalyok/jatekszabalyok-blokkok.js',
-    'js/pages/jatekszabalyok/jatekszabalyok-adat.js',
-];
-
 const ADMIN = [
     'developer/',
     'css/pages/developer.css',
@@ -273,7 +262,6 @@ const ELOGYORSITOTT = [
     ...KEPEK,
     ...HANYNAPJA,
     ...GOATSGAME,
-    ...JATEKSZABALYOK,
     ...ADMIN,
     ...UJDONSAGOK,
     ...JOGI,
