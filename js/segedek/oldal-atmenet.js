@@ -1,6 +1,6 @@
 // Oldalak közti átmenet (cross-document View Transitions; iPhone-on iOS 18.2+, Androidon Chrome 126+).
-// Az átmenet iránya az oldalak „mélységéből” jön: belépő → fő oldalak (alsó menü) → aloldalak (Újdonságok,
-// Tesztelők, jogi oldalak). Mélyebbre lépve az új oldal jobbról csúszik be, visszafelé jobbra csúszik ki,
+// Az átmenet iránya az oldalak „mélységéből” jön: belépő → fő oldalak (alsó menü) → aloldalak (Profil, Újdonságok,
+// jogi oldalak). Mélyebbre lépve az új oldal jobbról csúszik be, visszafelé jobbra csúszik ki,
 // a fő oldalak között gyors áttűnés van; a fő fülek közti lapozásnál (húzás, alsó menü) a tartalom
 // kicsit a lapozás irányába csúszik és áttűnik, az alsó menü helyben marad.
 // Sima (nem modul) szkript a <head>-ben, mert a pagereveal az első kirajzolás előtt fut le.
@@ -10,7 +10,7 @@
     function melyseg(ut) {
         const reszek = ut.replace(/index\.html$/, '').split('/').filter(Boolean);
         if (!reszek.length) return 0;
-        if (['ujdonsagok', 'jogi'].includes(reszek[0])) return 1 + reszek.length;
+        if (['profil', 'ujdonsagok', 'jogi'].includes(reszek[0])) return 1 + reszek.length;
         return 1;
     }
 

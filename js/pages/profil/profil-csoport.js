@@ -1,15 +1,16 @@
-import { getState, refresh, onChange, leaveGroup } from '../hitelesites.js';
-import { torolCsoportKepei } from '../segedek/csoport-kepek.js';
+// Profil oldal → Csoport adatok: meghívó (kód, link, QR), tagok, átnevezés, új kód, kilépés, törlés.
+import { getState, onChange, leaveGroup } from '../../hitelesites.js';
+import { torolCsoportKepei } from '../../segedek/csoport-kepek.js';
 import {
   removeMember, transferOwnership, renameGroup, regenerateGroupCode, deleteCurrentGroup,
-} from '../admin-muveletek.js';
-import { debounce } from '../segedek/keslelteto.js';
-import { IKON } from './beallitasok-sablonok.js';
-import { ut } from '../segedek/utvonal.js';
-import { meghivoMegosztasa, meghivoLink } from '../segedek/meghivo.js';
-import { kezdoLepesKesz } from '../segedek/kezdo-lepesek.js';
-import { client } from '../supabase-client.js';
-import { szinezes } from '../segedek/szin-pottyok.js';
+} from '../../admin-muveletek.js';
+import { debounce } from '../../segedek/keslelteto.js';
+import { IKON } from '../../settings/beallitasok-sablonok.js';
+import { ut } from '../../segedek/utvonal.js';
+import { meghivoMegosztasa, meghivoLink } from '../../segedek/meghivo.js';
+import { kezdoLepesKesz } from '../../segedek/kezdo-lepesek.js';
+import { client } from '../../supabase-client.js';
+import { szinekBeallit, tagAvatar } from '../tartozasok/tartozasok-tagok.js';
 
 // Csoport nélkül (kilépés, törlés után) a Főoldalra megyünk, ahol a beallitasok-modal.js azonnal
 // megnyitja a csatlakozás / új csoport ablakot (a "már megkínáltuk" jelzőt ezért töröljük)
@@ -18,55 +19,16 @@ function csatlakozasraUgras() {
   location.replace(ut('app/'));
 }
 
-export function initGroupDetails() {
+export function initCsoport() {
   const get = id => document.getElementById(id);
 
   const STATUS_OSZTALY = { '#ef4444': 'status-hiba', '#10b981': 'status-ok', '#3b82f6': 'status-info' };
   const setStatus = (msg, color = '') => {
     const s = get('group-details-status');
-    if (s) { s.textContent = msg || ''; s.className = STATUS_OSZTALY[color] || ''; }
+    if (s) { s.textContent = msg || ''; s.className = `pr-allapot ${STATUS_OSZTALY[color] || ''}`; }
   };
 
   let utolsoMentettCsoportnev = null;
-
-  // A profil-avatar színe: a felhasználó saját színe ebben a csoportban (goatgame_szinek, amit az
-  // "Üdv a csoportban" ablakban vagy a Tabellán választott). Az utoljára látottat a localStorage-ból
-  // azonnal kirakjuk, a frisset a háttérben kérjük le; ha nincs, marad a keretes kiemelőszínű kör.
-  const SZIN_KULCS = 'goats_sajat_szin';
-  let szinLekeres = null;
-  const avatarSzinezes = (szin) => {
-    document.querySelectorAll('#group-avatar-badge, .sajat-avatar').forEach(el => {
-      if (szin) szinezes(el, szin);
-      el.classList.toggle('sajat-szin', !!szin);
-    });
-  };
-  const sajatSzin = (group, user) => {
-    const kulcs = `${SZIN_KULCS}:${group.id}:${user.id}`;
-    let mentett = null;
-    try { mentett = localStorage.getItem(kulcs); } catch { /* nem kritikus */ }
-    avatarSzinezes(mentett);
-    if (szinLekeres) return;
-    szinLekeres = client.from('goatgame_szinek').select('szin').eq('group_id', group.id).eq('user_id', user.id).maybeSingle()
-      .then(({ data, error }) => {
-        if (error) return;
-        const szin = data?.szin || null;
-        try { if (szin) localStorage.setItem(kulcs, szin); else localStorage.removeItem(kulcs); } catch { /* nem kritikus */ }
-        const most = getState();
-        if (most.group?.id === group.id && most.user?.id === user.id) avatarSzinezes(szin);
-      })
-      .finally(() => { szinLekeres = null; });
-  };
-
-  const updateAvatars = () => {
-    const { group, user, displayName } = getState();
-    // a profil-avatar (a menüsávban a nav-bar.js írja ki) a felhasználó nevének első betűje, nem a csoporté
-    const sign = (displayName || '?').charAt(0).toUpperCase();
-    if (get('group-avatar-badge')) get('group-avatar-badge').textContent = sign;
-    if (group && user) sajatSzin(group, user);
-    else avatarSzinezes(null);
-    if (get('header-group-name')) get('header-group-name').textContent = group?.group_name || '';
-    if (get('profile-group-name')) get('profile-group-name').textContent = group?.group_name || '';
-  };
 
   // Melyik tag ⋯ menüje van nyitva (egyszerre csak egy) – csak a régi, beágyazott menünél (Popover API nélkül)
   let nyitottMenu = null;
@@ -100,15 +62,10 @@ export function initGroupDetails() {
     const row = document.createElement('div');
     row.className = 'tag-sor';
 
-    const kor = document.createElement('span');
-    kor.className = 'tag-kor';
-    kor.setAttribute('aria-hidden', 'true');
-    kor.textContent = (m.display_name || '?').charAt(0).toUpperCase();
-
     const name = document.createElement('span');
     name.className = 'nyujt';
     name.textContent = m.display_name + (m.user_id === me ? ` (${tr('you', 'te')})` : '');
-    row.append(kor, name);
+    row.append(tagAvatar(m.user_id), name);
 
     if (m.group_role === 'admin') {
       const badge = document.createElement('span');
@@ -211,23 +168,22 @@ export function initGroupDetails() {
   }
 
   function render() {
-    const { group, groupRole, members } = getState();
+    const { group, groupRole } = getState();
     const isAdmin = groupRole === 'admin';
 
-    const noGroup = get('group-no-group');
-    const content = get('group-content');
-    if (noGroup) noGroup.hidden = !!group;
-    if (content) content.hidden = !group;
-    updateAvatars();
+    get('pr-csoport').hidden = !group;
+    get('open-join-group-btn').hidden = !!group;
+    get('pr-csoport-cim').textContent = tr('group', 'Csoport');
     if (!group) return;
 
-    // Fejléc: név, "4 tag · te vagy az admin", ceruza (csak adminnak)
-    get('csoport-fej-jel').textContent = localStorage.getItem('goats_group_emoji') || (group.group_name || '?').charAt(0).toUpperCase();
-    get('csoport-fej-nev').textContent = group.group_name || '';
-    get('csoport-fej-info').textContent = isAdmin
-      ? tr('n_members_you_admin', '{n} tag · te vagy az admin', { n: members.length })
-      : tr('n_members', '{n} tag', { n: members.length });
-    get('csoport-atnevez-btn').hidden = !isAdmin;
+    const nev = group.group_name || '';
+    const cimNev = document.createElement('span');
+    cimNev.className = 'pr-csak-gep';
+    cimNev.textContent = ` · ${nev}`;
+    get('pr-csoport-cim').append(cimNev);
+    get('pr-csoport-ertek').textContent = nev;
+    get('csoport-nev-ertek').textContent = nev;
+    get('csoport-atnevez-btn').disabled = !isAdmin; // a nevet mindenki látja, átírni csak az admin tudja
     if (!isAdmin) get('csoport-atnevez').hidden = true;
 
     // A név mezőt csak akkor írjuk felül, ha épp nem gépelünk bele
@@ -249,16 +205,14 @@ export function initGroupDetails() {
   onChange(render);
   render();
 
-  // Megnyitáskor friss adat a szerverről
-  get('open-group-details-btn')?.addEventListener('click', async () => {
-    setStatus('');
-    nyitottMenu = null;
-    get('csoport-atnevez').hidden = true;
-    const kod = get('group-code-display');
-    if (kod) { kod.type = 'password'; kodGombAllapot(false); }
-    render();
-    await refresh();
-  });
+  // a tagok saját színe a csoportban (addig a tartalék színek látszanak)
+  const { group: csoport } = getState();
+  if (csoport) {
+    client.from('goatgame_szinek').select('user_id, szin').eq('group_id', csoport.id).then(({ data }) => {
+      szinekBeallit(data);
+      renderTagok();
+    });
+  }
 
   // A csoport képeinek törlése a csoport törlése/utolsó tag kilépése ELŐTT (utána már nincs jogunk)
   async function csoportKepeinekTorlese(group) {
@@ -266,11 +220,11 @@ export function initGroupDetails() {
     if (hibak.length) setStatus(tr('err_some_images_delete', 'Néhány kép törlése nem sikerült, de a művelet folytatódik.'), '#ef4444');
   }
 
-  // Kód mutatása/elrejtése, másolása (a gombokban SVG ikon van, ezért closest-tel keressük a gombot)
+  // Kód mutatása/elrejtése, másolása 
   function kodGombAllapot(lathato) {
     const gomb = get('toggle-group-code-visibility');
     if (!gomb) return;
-    gomb.innerHTML = lathato ? IKON.szemKi : IKON.szem;
+    gomb.textContent = lathato ? tr('hide', 'Elrejt') : tr('show', 'Mutat');
     gomb.setAttribute('aria-label', lathato ? tr('hide_code', 'Kód elrejtése') : tr('show_code', 'Kód mutatása'));
     gomb.setAttribute('aria-pressed', String(lathato));
   }
@@ -340,13 +294,11 @@ export function initGroupDetails() {
       if (!code) return;
       try {
         await navigator.clipboard.writeText(code);
-        // rövid visszajelzés a gombon: pipa, majd vissza a másolás ikonra
-        masolGomb.innerHTML = IKON.pipa;
-        masolGomb.setAttribute('aria-label', tr('copied', 'Másolva'));
+        // rövid visszajelzés a gombon
+        masolGomb.textContent = tr('copied', 'Másolva');
         clearTimeout(masolasIdozito);
         masolasIdozito = setTimeout(() => {
-          masolGomb.innerHTML = IKON.masol;
-          masolGomb.setAttribute('aria-label', tr('copy_code', 'Kód másolása'));
+          masolGomb.textContent = tr('copy', 'Másolás');
         }, 1500);
       } catch {
         setStatus(tr('err_copy', 'A másolás nem sikerült, jelöld ki kézzel.'), '#ef4444');
@@ -382,7 +334,7 @@ export function initGroupDetails() {
     mentCsoportnevetKesleltetve();
   });
   get('group-name-display')?.addEventListener('blur', () => mentCsoportnevetKesleltetve.flush());
-  // ceruza: az átnevező mező ki/be
+  // a név sorára bökve az átnevező mező ki/be
   get('csoport-atnevez-btn')?.addEventListener('click', () => {
     const mezo = get('csoport-atnevez');
     mezo.hidden = !mezo.hidden;

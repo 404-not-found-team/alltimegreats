@@ -1,31 +1,6 @@
-/* Beállítás-ablakok: profil menü, belépés/csoport, Csoport adatok, Beállítások, ÁSZF újraelfogadás.
+/* Belépés / csoport ablak, ÁSZF újraelfogadás, és a Profil oldal néhány eleme (QR-kód, tagok ⋯ menüje).
    A közös keret máshol van: css/elemek/ablak.css (teljes képernyős / középső ablak), és
    css/elemek/ablakok.css (háttér-overlay, toast, megerősítő ablak). */
-
-/* Profil menü kártyája (a helye lent, a "Profil menü" résznél) */
-.google-profile-card {
-    width: 380px;
-    max-width: 92vw;
-    height: 480px;
-    max-height: 85vh;
-    padding: 20px 24px;
-    border-radius: 24px;
-    background: var(--card-bg);
-    color: var(--text-primary);
-    border: 1px solid var(--border-color);
-    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.6);
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    box-sizing: border-box;
-    overflow: hidden;
-    position: relative;
-}
-
-/* Fülek */
-
-/* Sok fülnél (pl. admin oldal) keskeny képernyőn nem férnek ki egyenlő szélességgel:
-   vízszintesen görgethető sorrá válik, a gombok a saját szövegük szélességét veszik fel */
 
 .sm-tab-content {
     display: none;
@@ -94,59 +69,6 @@
     margin-bottom: 0;
 }
 
-/* Google-stílusú elemek */
-.google-user-header {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    padding-bottom: 15px;
-    border-bottom: 1px solid var(--border-color);
-    margin-bottom: 15px;
-}
-
-.google-avatar-circle {
-    width: 48px;
-    height: 48px;
-    line-height: 1;
-    border-radius: 50%;
-    background: var(--accent-color);
-    color: var(--on-accent);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: var(--fs-xl);
-    font-weight: bold;
-}
-
-/* --------------------------------------------------------------------------
-   A settings-templates.js által használt, de eddig stílus nélküli osztályok
-   -------------------------------------------------------------------------- */
-
-/* Gomb, ami szövegként/linkként viselkedik (a böngésző alap gombkinézete nélkül).
-   A színt, vastagságot, hátteret a módosító osztályok adják. */
-
-.google-avatar-circle.large {
-    width: 56px;
-    height: 56px;
-    font-size: var(--fs-xxl);
-    flex-shrink: 0;
-}
-
-.google-user-info h4 {
-    margin: 0 0 2px 0;
-    color: var(--text-primary);
-}
-
-.arrow-icon {
-    font-size: var(--fs-lg);
-    color: var(--text-primary);
-}
-
-/* --------------------------------------------------------------------------
-   settings-templates.js sablon-osztályai (korábban inline style-ok voltak)
-   A módosítók az alapszabályok UTÁN állnak, azonos specificitásnál ők nyernek.
-   -------------------------------------------------------------------------- */
-
 /* Státusz sorok */
 .sm-status {
     font-size: var(--fs-sm);
@@ -160,154 +82,6 @@
     margin: 10px 0 0 0;
     min-height: 0;
 }
-
-/* ==========================================================================
-   Profil menü: lenyíló menü a fejléc profilgombja alatt. Ahol a böngésző tudja (anchor positioning),
-   pontosan a gombhoz igazodik; máshol a fejléc helyéből: a 640 px-es oszlop jobb felső sarka alatt.
-   ========================================================================== */
-
-#profile-modal.profil-lenyilo {
-    background: transparent;
-    backdrop-filter: none;
-}
-
-#profile-modal .google-profile-card {
-    position: fixed;
-    left: calc(16px + env(safe-area-inset-left));
-    right: calc(16px + env(safe-area-inset-right));
-    bottom: calc(84px + env(safe-area-inset-bottom));
-    width: auto;
-    max-width: 480px;
-    margin: 0 auto;
-    height: auto;
-    max-height: calc(100vh - 80px);
-    padding: 8px;
-    border-radius: 16px;
-    /* nem átlátszó: egyes témákban a --card-bg félig átlátszó, és alatta a menü szövege áttűnne */
-    background: linear-gradient(var(--card-bg), var(--card-bg)), var(--bg-color);
-    justify-content: flex-start;
-    overflow-y: auto;
-    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
-    animation: profil-lenyilas 0.14s ease-out;
-}
-
-/* gépen a menüsáv profilgombja alatt, a sáv jobb széléhez igazítva */
-@media (min-width: 960px) {
-    #profile-modal .google-profile-card {
-        top: 90px;
-        bottom: auto;
-        left: auto;
-        right: max(16px, calc((100vw - 1040px) / 2));
-        width: 280px;
-    }
-}
-
-@keyframes profil-lenyilas {
-    from {
-        opacity: 0;
-        transform: translateY(6px);
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    #profile-modal .google-profile-card {
-        animation: none;
-    }
-}
-
-#profile-modal .google-user-header {
-    gap: 12px;
-    padding: 8px 8px 12px;
-    margin-bottom: 6px;
-}
-
-/* kiemelő színű keret, nem kitöltve */
-#profile-modal .google-avatar-circle.large {
-    width: 44px;
-    height: 44px;
-    box-sizing: border-box;
-    font-size: var(--fs-xl);
-    background: var(--card-bg);
-    border: 2px solid var(--accent-color);
-    color: var(--accent-text);
-}
-
-/* A felhasználó saját színe (js/settings/csoport-adatok.js, --szp): kitöltött kör fehér betűvel,
-   mint a menüsávban */
-#profile-modal #group-avatar-badge.sajat-szin {
-    background: var(--szp);
-    border: 2px solid var(--szp);
-    color: var(--monogram-szoveg);
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
-}
-
-#profile-modal .google-user-info h3 {
-    margin: 0;
-    font-size: var(--fs-lg);
-}
-
-.profil-csoportnev {
-    font-size: var(--fs-sm);
-    color: var(--text-secondary);
-}
-
-.profil-menu-lista {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-}
-
-.profil-menu-sor {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    width: 100%;
-    padding: 12px;
-    border: 0;
-    border-radius: 10px;
-    background: transparent;
-    color: var(--text-primary);
-    font-family: inherit;
-    font-size: var(--fs-base);
-    font-weight: 600;
-    text-align: left;
-    text-decoration: none;
-    cursor: pointer;
-    box-sizing: border-box;
-}
-
-.profil-menu-sor:hover,
-.profil-menu-sor:focus-visible {
-    background: var(--inner-bg);
-    outline: none;
-}
-
-.profil-menu-sor:focus-visible {
-    box-shadow: inset 0 0 0 2px var(--accent-color);
-}
-
-.profil-menu-sor .arrow-icon {
-    color: var(--text-secondary);
-}
-
-.profil-menu-sor.veszely {
-    color: var(--hiba-color);
-}
-
-.profil-menu-elvalaszto {
-    height: 1px;
-    margin: 6px 4px;
-    background: var(--border-color);
-}
-
-#profile-status:empty {
-    display: none;
-}
-
-/* ==========================================================================
-   Csoport adatok, Beállítások: a közös ablak (css/elemek/ablak.css) kerete, ‹ vissza a profil menübe.
-   A törzsben szürke szakaszcím + alatta doboz; ami nem fér el, az ablakon belül görgethető.
-   ========================================================================== */
 
 /* a törzs itt nem flex-oszlop (a szakaszcímek és dobozok saját margóval tagolódnak) */
 .ablak-torzs.beall-torzs {
@@ -392,48 +166,6 @@
 .beall-leiras {
     margin: 6px 0 0;
     color: var(--text-secondary);
-}
-
-.beall-tagok {
-    display: flex;
-    flex-direction: column;
-    max-height: 230px;
-    overflow-y: auto;
-}
-
-.beall-tagok .tag-sor {
-    gap: 10px;
-    margin: 0;
-    padding: 9px 12px;
-    border: 0;
-    border-bottom: 1px solid var(--border-color);
-    border-radius: 0;
-    background: transparent;
-}
-
-.beall-tagok .tag-sor:last-child {
-    border-bottom: 0;
-}
-
-.tag-kor {
-    width: 28px;
-    height: 28px;
-    flex-shrink: 0;
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
-    background: var(--accent-color);
-    color: var(--on-accent);
-    font-size: var(--fs-xs);
-    font-weight: 800;
-}
-
-.beall-tagok .admin-jel {
-    margin-left: auto;
-    padding: 2px 8px;
-    border: 1px solid color-mix(in srgb, var(--accent-color) 45%, transparent);
-    border-radius: 999px;
-    font-weight: 700;
 }
 
 .beall-link {
@@ -671,7 +403,7 @@
     display: none;
 }
 
-/* Meghívó a belépés ablakban (meghívó linkkel érkezett) és a Csoport adatok "Meghívó küldése" gombja */
+/* Meghívó a belépés ablakban (meghívó linkkel érkezett) */
 .auth-meghivo {
     display: flex;
     flex-direction: column;
@@ -683,26 +415,6 @@
 
 .auth-meghivo .auth-gomb {
     margin-top: 14px;
-}
-
-.csoport-meghivo-gomb {
-    margin-top: 12px;
-}
-
-/* Meghívó küldése + QR-kód egy sorban; a QR-kód gomb a keskenyebb */
-.csoport-meghivo-sor {
-    display: flex;
-    gap: 8px;
-}
-
-.csoport-meghivo-sor .csoport-meghivo-gomb {
-    flex: 1 1 auto;
-}
-
-.csoport-meghivo-sor .csoport-qr-gomb {
-    flex: 0 0 auto;
-    width: auto;
-    padding-inline: 16px;
 }
 
 /* A QR-kód: mindig fekete a fehéren (a kép maga is fehér kerettel készül), hogy a kamera beolvassa */
@@ -727,163 +439,6 @@
     image-rendering: pixelated;
 }
 
-#group-content .csoport-meghivo-sor + .beall-leiras,
-#group-content .meghivo-qr + .beall-leiras {
-    margin-top: 6px;
-}
-
-/* ==========================================================================
-   Csoport adatok és Beállítások: lapos elrendezés (szakaszcím, alatta sorok vékony vonallal,
-   doboz a dobozban nélkül). A téma- és nyelvválasztó kártyák maradnak (valaszto-kartyak.css).
-   ========================================================================== */
-
-.beall-szakasz {
-    margin: 22px 0 6px;
-    color: var(--text-secondary);
-    font-size: var(--fs-sm);
-    font-weight: 700;
-}
-
-.beall-szakasz.elso {
-    margin-top: 4px;
-}
-
-.beall-szakasz label {
-    cursor: default;
-}
-
-.beall-alcim {
-    margin: 10px 0 6px;
-    color: var(--text-secondary);
-    font-size: var(--fs-xs);
-}
-
-/* sorok egymás alatt, köztük vonal */
-.beall-lista {
-    display: flex;
-    flex-direction: column;
-    border-top: 1px solid var(--border-color);
-}
-
-.beall-sor {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    min-height: 48px;
-    padding: 10px 0;
-    border: 0;
-    border-bottom: 1px solid var(--border-color);
-    background: none;
-    color: var(--text-primary);
-    font: inherit;
-    font-weight: 600;
-    text-align: left;
-    text-decoration: none;
-    cursor: pointer;
-}
-
-.beall-sor[hidden] {
-    display: none;
-}
-
-.beall-sor.veszely {
-    color: var(--hiba-color);
-}
-
-.beall-sor .arrow-icon {
-    color: var(--text-secondary);
-}
-
-.beall-sor:focus-visible {
-    outline: 2px solid var(--accent-color);
-    outline-offset: 2px;
-    border-radius: 6px;
-}
-
-/* Értesítés / Google Naptár: balra cím és leírás, jobbra a kapcsoló */
-.beall-kapcsolo-sor {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 12px 0;
-    border-bottom: 1px solid var(--border-color);
-}
-
-.beall-kapcsolo-sor[hidden] {
-    display: none;
-}
-
-.beall-kapcsolo-szoveg {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    gap: 2px;
-    min-width: 0;
-    color: var(--text-secondary);
-}
-
-.beall-sor-cim {
-    color: var(--text-primary);
-    font-weight: 600;
-}
-
-.beall-kapcsolo-sor .ertesites-kapcsolo {
-    width: auto;
-    margin: 0;
-    padding: 4px;
-    border: 0;
-    background: none;
-}
-
-/* ha egyik kapcsoló sem érhető el ezen az eszközön, a szakasz sem látszik */
-#ertesites-blokk:not(:has(.beall-kapcsolo-sor:not([hidden]))) {
-    display: none;
-}
-
-/* Csoport adatok fejléce: jel, név, létszám, ceruza */
-.csoport-fej {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 4px 0 14px;
-}
-
-.csoport-fej-jel {
-    display: grid;
-    flex-shrink: 0;
-    place-items: center;
-    width: 52px;
-    height: 52px;
-    border-radius: 16px;
-    background: color-mix(in srgb, var(--accent-color) 22%, transparent);
-    color: var(--accent-text);
-    font-size: 1.4rem;
-    font-weight: 800;
-}
-
-.csoport-fej-szoveg {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    min-width: 0;
-}
-
-.csoport-fej-nev {
-    overflow: hidden;
-    font-size: var(--fs-lg);
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.csoport-fej-info {
-    color: var(--text-secondary);
-}
-
-.csoport-atnevez {
-    margin-bottom: 10px;
-}
-
 /* ikon-gomb keret nélkül (ceruza, szem, másolás, új kód, ⋯) */
 .beall-ikon-gomb.lapos {
     width: 40px;
@@ -903,34 +458,7 @@
     display: none;
 }
 
-/* Csoportkód sor: címke, a (rejtett) kód, gombok */
-.csoport-kod-sor {
-    display: flex;
-    align-items: center;
-    gap: 2px;
-    margin-top: 10px;
-    padding: 4px 0;
-    border-top: 1px solid var(--border-color);
-    border-bottom: 1px solid var(--border-color);
-}
-
-.csoport-kod-cimke {
-    flex-shrink: 0;
-    color: var(--text-secondary);
-    font-size: var(--fs-sm);
-}
-
-.csoport-kod-sor .beall-input {
-    padding: 8px 10px;
-    font-weight: 700;
-}
-
 /* Tagok: lapos lista, adminnak ⋯ menü soronként */
-#group-members-list.beall-tagok {
-    max-height: none;
-    overflow: visible;
-    border-top: 1px solid var(--border-color);
-}
 
 #group-members-list .tag-blokk {
     border-bottom: 1px solid var(--border-color);
@@ -991,7 +519,7 @@
 }
 
 /* Lebegő ⋯ menü (Popover API, top layer): a gomb mellett, minden fölött; a top/right/bottom értéket a
-   js/settings/csoport-adatok.js adja egy saját stíluslapból */
+   js/pages/profil/profil-csoport.js adja egy saját stíluslapból */
 .tag-menu.tag-popover {
     position: fixed;
     inset: auto;

@@ -1,0 +1,464 @@
+/* ==========================================================================
+   PROFIL (profil/index.html), a natív app mintájára: minden beállítás egy oldalon, a sorok helyben nyílnak le.
+   Gépen (960px fölött) két oszlop: balra te és a csoportod nyitva, jobbra a beállítások.
+   Szín és betű csak a közös változókból (css/base/valtozok.css).
+   ========================================================================== */
+
+.profil-oldal {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 18px;
+    width: 100%;
+    padding-bottom: 24px;
+    box-sizing: border-box;
+}
+
+.pr-oszlop {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+}
+
+/* ---------- Fejléc: vissza, saját kör, név ---------- */
+.pr-fej {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.pr-fej > div {
+    min-width: 0;
+}
+
+.pr-fej .sajat-avatar {
+    width: 56px;
+    height: 56px;
+    font-size: var(--fs-xxl);
+    box-shadow: 0 0 0 2px var(--bg-color), 0 0 0 5px var(--accent-color);
+}
+
+.pr-fej h1 {
+    margin: 0;
+    overflow: hidden;
+    font-size: 1.3rem;
+    font-weight: 700;
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pr-fej p {
+    margin: 2px 0 0;
+    overflow: hidden;
+    color: var(--text-secondary);
+    font-size: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pr-vissza {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin: 0 -6px 0 -12px;
+    border-radius: 50%;
+    color: var(--text-primary);
+}
+
+/* ---------- Szakasz: kis cím, alatta egy doboz a sorokkal ---------- */
+.pr-szakasz h2,
+.pr-nyilt h3 {
+    margin: 0 4px 6px;
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.pr-doboz {
+    border: 1px solid var(--uveg-keret);
+    border-radius: 18px;
+    background: var(--card-bg);
+    overflow: hidden;
+}
+
+.pr-sor + .pr-sor {
+    border-top: 1px solid var(--uveg-keret);
+}
+
+.pr-sor[hidden] + .pr-sor {
+    border-top: 0;
+}
+
+.pr-sor > summary,
+.pr-link,
+.pr-kapcsolo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 52px;
+    padding: 8px 14px;
+    box-sizing: border-box;
+    color: var(--text-primary);
+    font: inherit;
+    font-size: var(--fs-base);
+    text-align: left;
+    text-decoration: none;
+}
+
+.pr-sor > summary {
+    list-style: none;
+}
+
+.pr-sor > summary::-webkit-details-marker {
+    display: none;
+}
+
+.pr-sor > summary,
+.pr-link {
+    cursor: pointer;
+}
+
+button.pr-link {
+    border: 0;
+    background: none;
+}
+
+.pr-sor[hidden] {
+    display: none;
+}
+
+.pr-link > span:nth-child(2),
+.pr-sor > summary > span:nth-child(2) {
+    flex: 1;
+    min-width: 0;
+}
+
+.pr-ikon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--accent-color) 17%, transparent);
+    color: var(--accent-text);
+}
+
+.pr-sor.veszely {
+    color: var(--hiba-color);
+}
+
+.veszely > .pr-ikon {
+    background: color-mix(in srgb, var(--hiba-color) 15%, transparent);
+    color: var(--hiba-color);
+}
+
+.pr-ertek {
+    max-width: 45%;
+    overflow: hidden;
+    color: var(--text-secondary);
+    font-size: var(--fs-sm);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pr-potty {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--szp);
+}
+
+.pr-nyil {
+    flex: none;
+    color: var(--text-secondary);
+    transition: transform 0.15s ease;
+}
+
+.pr-sor[open] > summary .pr-nyil {
+    transform: rotate(90deg);
+}
+
+.pr-sor > summary:focus-visible,
+.pr-link:focus-visible,
+.pr-csoport-sor:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: -3px;
+    border-radius: 14px;
+}
+
+@media (hover: hover) {
+    .pr-sor > summary:hover,
+    .pr-link:hover {
+        background: color-mix(in srgb, var(--text-primary) 5%, transparent);
+    }
+}
+
+/* ---------- Lenyitott rész ---------- */
+.pr-nyilt {
+    padding: 4px 14px 16px;
+}
+
+.pr-nyilt h3 {
+    margin: 16px 0 4px;
+}
+
+.pr-nyilt p {
+    margin: 8px 0 0;
+    color: var(--text-secondary);
+    font-size: 13px;
+}
+
+.pr-nyilt .szin-pottyok {
+    padding: 4px;
+}
+
+.pr-mezo {
+    display: flex;
+    align-items: center;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    background: var(--inner-bg);
+}
+
+.pr-mezo[hidden] {
+    display: none;
+}
+
+.pr-mezo:focus-within {
+    border-color: var(--accent-color);
+}
+
+.pr-mezo input {
+    flex: 1;
+    min-width: 0;
+    padding: 12px 14px;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 16px; /* iPhone-on ennél kisebb mezőre ránagyítana */
+}
+
+#pr-jogi a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding-left: 44px;
+    color: var(--accent-text);
+    font-size: var(--fs-sm);
+    text-decoration: none;
+}
+
+/* ---------- Kapcsolók ---------- */
+.pr-kapcsolo-szoveg {
+    display: grid;
+    flex: 1;
+    gap: 2px;
+    min-width: 0;
+}
+
+.pr-kapcsolo small {
+    color: var(--text-secondary);
+    font-size: 13px;
+}
+
+.pr-kapcsolo .ertesites-kapcsolo {
+    width: auto;
+    margin: 0;
+    padding: 4px;
+    border: 0;
+    background: none;
+}
+
+/* ha egyik kapcsoló sem érhető el ezen az eszközön, a szakasz sem látszik */
+#ertesites-blokk:not(:has(.pr-kapcsolo:not([hidden]))) {
+    display: none;
+}
+
+.pr-allapot {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.pr-allapot:empty {
+    display: none;
+}
+
+/* ---------- Csoport adatok ---------- */
+.pr-kod {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: var(--inner-bg);
+}
+
+.pr-kod label {
+    grid-column: 1 / -1;
+    color: var(--text-secondary);
+    font-size: 13px;
+}
+
+.pr-kod input {
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+}
+
+.pr-kod button {
+    min-height: 36px;
+    padding: 0 0 0 12px;
+    border: 0;
+    background: none;
+    color: var(--accent-text);
+    font: inherit;
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.pr-gombok {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.pr-gomb {
+    flex: 1 0 auto;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--inner-bg);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.pr-gomb.fo {
+    flex-grow: 2;
+    background: var(--accent-color);
+    color: var(--on-accent);
+}
+
+.pr-kod button:focus-visible,
+.pr-gomb:focus-visible,
+.pr-vissza:focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 2px;
+}
+
+.pr-csoport-sor {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    min-height: 46px;
+    padding: 6px 0;
+    border: 0;
+    background: none;
+    color: var(--text-primary);
+    font: inherit;
+    font-size: var(--fs-base);
+    text-align: left;
+    cursor: pointer;
+}
+
+.pr-csoport-sor[hidden] {
+    display: none;
+}
+
+.pr-csoport-sor:disabled {
+    cursor: default;
+}
+
+.pr-csoport-sor.veszely {
+    color: var(--hiba-color);
+}
+
+#group-members-list .tag-sor {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 46px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+}
+
+#group-members-list .nyujt {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+#group-members-list .admin-jel {
+    padding: 3px 10px;
+    border: 0;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--accent-color) 17%, transparent);
+    color: var(--accent-text);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* a csoport neve a címben csak gépen, telefonon a sorban látszik */
+.pr-csak-gep {
+    display: none;
+}
+
+@media (min-width: 960px) {
+    .jobb-sav:has(.profil-oldal) {
+        max-width: 1040px;
+    }
+
+    .profil-oldal {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 28px;
+    }
+
+    .pr-vissza,
+    #pr-csoport > summary {
+        display: none;
+    }
+
+    .pr-fej {
+        padding: 6px;
+    }
+
+    #pr-csoport > .pr-nyilt {
+        padding-top: 16px;
+    }
+
+    .pr-csak-gep {
+        display: inline;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pr-nyil {
+        transition: none;
+    }
+}

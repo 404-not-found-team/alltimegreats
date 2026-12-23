@@ -1,4 +1,4 @@
-// Push-értesítések be- és kikapcsolása a beállításokban (eszközönként).
+// Push-értesítések be- és kikapcsolása a Profil oldalon (eszközönként).
 // - Bekapcsoláskor engedélyt kér, feliratkozik a böngésző push-szolgáltatására (VAPID), és a feliratkozást
 //   a push_feliratkozas_mentese() RPC-vel elmenti a bejelentkezett felhasználóhoz.
 // - Kikapcsoláskor leiratkozik, és a push_leiratkozas() RPC törli a sort.
@@ -14,7 +14,7 @@ export const tamogatott = () =>
     'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 
 // Értesítést csak telefonra (és tabletre) küldünk, gépre nem: ott a kapcsoló és a felajánló ablak sem
-// jelenik meg, a korábbi gépes feliratkozást pedig megszüntetjük (initErtesitesek).
+// jelenik meg, a korábbi gépes feliratkozást pedig megszüntetjük (gepesLeiratkozas).
 // Az iPadOS asztali Safarinak mondja magát, ezért az érintőpontok számát is nézzük.
 export const telefonon = () =>
     navigator.userAgentData?.mobile === true
@@ -71,6 +71,11 @@ export async function leiratkozas() {
     }
 }
 
+// Gépen nem küldünk: ha korábban itt bekapcsolta, csendben leiratkozunk (minden oldalon lefut)
+export function gepesLeiratkozas(state) {
+    if (state?.user && !telefonon()) leiratkozas().catch(() => { /* nem kritikus */ });
+}
+
 export function initErtesitesek(state) {
     const szakasz = document.getElementById('ertesites-szakasz');
     const gomb = document.getElementById('ertesites-kapcsolo');
@@ -79,12 +84,7 @@ export function initErtesitesek(state) {
 
     // csak bejelentkezve van értelme (a feliratkozás a felhasználóhoz tartozik), és csak telefonon
     szakasz.hidden = !state?.user || !telefonon();
-    if (!state?.user) return;
-    if (!telefonon()) {
-        // gépen nem küldünk: ha korábban itt bekapcsolta, csendben leiratkozunk
-        leiratkozas().catch(() => { /* nem kritikus */ });
-        return;
-    }
+    if (szakasz.hidden) return;
 
     const uzenet = (szoveg = '', hiba = false) => {
         allapot.textContent = szoveg;

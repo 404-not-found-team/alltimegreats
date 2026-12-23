@@ -1,6 +1,6 @@
 // Kerek színpöttyök választáshoz: 10 kész szín és egy "Egyéni" szivárványos kör (az egy színmező,
 // rá bökve a saját színválasztó nyílik, js/segedek/szinvalaszto.js). Közös: az "Üdv a csoportban"
-// oldal, a Beállítások (A színed) és a Tabella új játék ablaka használja. Kinézet: css/elemek/ablakok.css
+// oldal, a Profil (A színed) és a Tabella új játék ablaka használja. Kinézet: css/elemek/ablakok.css
 // (.szin-pottyok). A színek CSS-osztályként kerülnek a pöttyökre (CSP: nincs style attribútum).
 
 export const SZINEK = ['#ef4444', '#f97316', '#eab308', '#22c55e', '#14b8a6', '#3b82f6', '#6366f1', '#a855f7', '#ec4899', '#78716c'];

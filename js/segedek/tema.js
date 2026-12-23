@@ -15,5 +15,5 @@ function rendszersavSzine() {
     meta.content = szin;
 }
 rendszersavSzine();
-// a Beállításokban választott új téma azonnal a rendszersávra is átkerül
+// a Profil oldalon választott új téma azonnal a rendszersávra is átkerül
 new MutationObserver(rendszersavSzine).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });

@@ -214,7 +214,7 @@
 
 /* Csoport nélküli oldal (js/segedek/csoport-nelkul.js): kijelentkezve vagy csoport nélkül az oldal
    tartalma helyett csak az üres állapot látszik */
-body.csoport-nelkul :is(.container-tartozasok, .tervek-oldal-tartalom, .hn-oldal, .kepek-oldal, .goatsgame-container) {
+body.csoport-nelkul :is(.container-tartozasok, .tervek-oldal-tartalom, .hn-oldal, .kepek-oldal, .goatsgame-container, .profil-oldal) {
     display: none;
 }
 

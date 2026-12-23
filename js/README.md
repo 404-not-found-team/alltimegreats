@@ -18,7 +18,7 @@ Hivatkozás oldalra/fájlra JS-ből: `ut('ranglista/')` a `segedek/utvonal.js`-b
 | `supabase_hibakezeles.js` | Közös Supabase-hibakezelő (`window.goatsHiba.hibaVan`) |
 | `admin-muveletek.js` | Csoport- és profilműveletek (RPC-hívások) |
 | `nav-bar.js` | A lebegő menüsáv (telefonon alul, gépen felül), a „Több” kártya és a + gomb |
-| `beallitasok-modal.js` | A beállítások ablak kerete |
+| `beallitasok-modal.js` | Minden oldalon: belépés / csoport ablak, feltételek újraelfogadása, nyelv, saját szín |
 
 ## `pages/<oldal>/` – oldalanként egy mappa
 
@@ -61,6 +61,7 @@ Néhány külön fájl:
 | `hanynapja/hanynapja-fooldal.js` | Kezdőlap: a saját számlálók sora |
 | `kepek/kepek-kivago.js` | Négyzetes kivágás feltöltés előtt |
 | `goatsgame/goatsgame-lapok.js` | Tabella: a + gomb lapjai (új meccs, új játék, játékok kezelése) és a meccs menüje |
+| `profil/profil.js` | Profil oldal: lenyíló sorok; részei: `profil-fiok`, `profil-csoport`, `profil-szin`, `profil-tema`, `profil-naptar` |
 | `ujdonsagok/ujdonsagok-lista.js` | **Az újdonságok listája** (az Újdonságok oldal ezt mutatja) |
 
 ## `segedek/` – általános segédek
@@ -89,11 +90,11 @@ Néhány külön fájl:
 | `regi-cim.js` | 404-oldal: régi címek továbbküldése |
 | `teljesitmeny.js` | Betöltési mérés `?perf=1`-gyel |
 
-## `settings/` – a beállítások ablak részei
+## `settings/` – beállítások, amik több oldalon is kellenek
 
-`belepes-modal.js`, `profil-modal.js`, `csoport-adatok.js`, `tema-valaszto.js`, `nyelv-valaszto.js`,
-`ertesitesek.js`, `ertesites-felajanlas.js`, `google-naptar.js`, `tos-ujraelfogadas.js`, és a HTML-sablonjuk:
-`beallitasok-sablonok.js`.
+`belepes-modal.js`, `uj-tag-profil.js`, `tos-ujraelfogadas.js`, `sajat-avatar.js`, `nyelv-valaszto.js`,
+`ertesitesek.js`, `ertesites-felajanlas.js`, és a HTML-sablonjuk: `beallitasok-sablonok.js`.
+A Profil oldal saját részei a `pages/profil/` mappában vannak.
 
 ## `kulso/` – külső könyvtárak
 

@@ -15,6 +15,7 @@ const TARTALOM = {
     hanynapja: '.hn-oldal',
     kepek: '.kepek-oldal',
     goatsgame: '.goatsgame-container',
+    profil: '.profil-oldal',
 };
 
 let doboz = null;
@@ -29,7 +30,9 @@ function frissites() {
     const tartalom = document.querySelector(TARTALOM[document.body?.dataset.oldal]);
     if (!tartalom) return;
     const { user, group, allapotHiba } = getState();
-    const allapot = !user ? 'kijelentkezve' : (!group && !allapotHiba ? 'nincs-csoport' : null);
+    // a Profil csoport nélkül is kell (név, csatlakozás, kijelentkezés), ott csak a belépés hiányozhat
+    const csoportKell = document.body.dataset.oldal !== 'profil';
+    const allapot = !user ? 'kijelentkezve' : (csoportKell && !group && !allapotHiba ? 'nincs-csoport' : null);
     if (allapot === utolsoAllapot) return;
     utolsoAllapot = allapot;
 

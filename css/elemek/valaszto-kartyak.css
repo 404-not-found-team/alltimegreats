@@ -1,4 +1,4 @@
-/* Kártyás választók a beállításokban: téma és nyelv (js/elemek/beallitasok/tema-valaszto.js, nyelv-valaszto.js).
+/* Kártyás választók a Profil oldalon: téma és nyelv (js/pages/profil/profil-tema.js, js/settings/nyelv-valaszto.js).
    A témakártya saját data-theme attribútumot kap, így a benne lévő színváltozók (valtozok.css) az adott
    téma színei: a kártya maga az előnézet. */
 
@@ -115,7 +115,7 @@
     box-shadow: 0 0 0 1px var(--border-color);
 }
 
-/* ---------- Értesítések: be/ki kapcsoló (js/elemek/beallitasok/ertesitesek.js) ---------- */
+/* ---------- Értesítések: be/ki kapcsoló (js/settings/ertesitesek.js) ---------- */
 
 .ertesites-kapcsolo {
     display: flex;

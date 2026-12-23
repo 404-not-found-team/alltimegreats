@@ -1,16 +1,12 @@
 import { ready, getState } from './hitelesites.js';
 import { injectUserNavHTML } from './settings/beallitasok-sablonok.js';
 import { initAuthModal } from './settings/belepes-modal.js';
-import { initProfileModal, profilMenuNyitas } from './settings/profil-modal.js';
-import { initGroupDetails } from './settings/csoport-adatok.js';
-import { initThemePicker } from './settings/tema-valaszto.js';
 import { initLangPicker } from './settings/nyelv-valaszto.js';
-import { initErtesitesek } from './settings/ertesitesek.js';
-import { initGoogleNaptar } from './settings/google-naptar.js';
+import { gepesLeiratkozas } from './settings/ertesitesek.js';
 import { ertesitesFelajanlas } from './settings/ertesites-felajanlas.js';
 import { initTosUjraelfogadas } from './settings/tos-ujraelfogadas.js';
 import { ujTagProfilFelajanlas } from './settings/uj-tag-profil.js';
-import { initSajatSzin } from './settings/sajat-szin.js';
+import { initSajatAvatar } from './settings/sajat-avatar.js';
 
 document.addEventListener('DOMContentLoaded', async () => {
   // Megvárjuk a session betöltését, hogy a felület már a valós állapotot mutassa
@@ -20,23 +16,17 @@ document.addEventListener('DOMContentLoaded', async () => {
   injectUserNavHTML(state);
 
   initAuthModal();
-  initProfileModal();
-  initGroupDetails();
-  initThemePicker();
   initLangPicker();
-  initErtesitesek(state);
-  initSajatSzin(state);
-  initGoogleNaptar(state);
+  initSajatAvatar();
+  gepesLeiratkozas(state);
   // csatlakozás / új csoport után előbb a név és a szín; az értesítések felajánlása ilyenkor a következő megnyitásra marad
   if (!ujTagProfilFelajanlas(state)) ertesitesFelajanlas(state);
   initTosUjraelfogadas();
 
   const get = id => document.getElementById(id);
 
-  // A beállítások-rendszer "kezdőlapja" a Profil menü (lenyíló menü a profilgomb alatt). Az almenük
-  // (Csoport adatok, Beállítások) fejlécében a ‹ gomb ide visz vissza; az X, az Esc és a
-  // háttérre kattintás mindenhol bezár. A tos-ujraelfogadas-modal szándékosan kimarad: annak nincs
-  // bezáró útja, csak az "Elfogadom".
+  // A közös ablakokat az X, az Esc és a háttérre kattintás bezárja. A tos-ujraelfogadas-modal szándékosan
+  // kimarad: annak nincs bezáró útja, csak az "Elfogadom". (A profil és a beállítások külön oldal: profil/.)
   const ESC_HATTER_KIVETEL = new Set(['tos-ujraelfogadas-modal']);
 
   function bezar(modalId) {
@@ -45,23 +35,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     m.hidden = true;
   }
 
-  document.addEventListener('click', (e) => {
-    const vissza = e.target.closest?.('[data-vissza-profil]');
-    if (!vissza) return;
-    const ablak = vissza.closest('.sm-overlay');
-    if (ablak) ablak.hidden = true;
-    profilMenuNyitas();
-  });
-
-  const closeBtns = [
-    { btn: 'close-auth-btn', modal: 'auth-modal' },
-    { btn: 'close-profile-btn', modal: 'profile-modal' },
-    { btn: 'close-group-details-btn', modal: 'group-details-modal' },
-    { btn: 'close-settings-btn', modal: 'settings-modal' },
-  ];
-  closeBtns.forEach(({ btn, modal }) => {
-    get(btn)?.addEventListener('click', () => bezar(modal));
-  });
+  get('close-auth-btn')?.addEventListener('click', () => bezar('auth-modal'));
 
   // Esc: a jelenleg látható (nem kivételezett) sm-overlay modalra ugyanaz a szabály, mint az X-re
   document.addEventListener('keydown', (e) => {
