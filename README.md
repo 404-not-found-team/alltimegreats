@@ -17,7 +17,7 @@ Egy 18–24 éves baráti társaság vagyunk, és ugyanazok a dolgok mentek el a
 - **Ital ranglista.** Az italokat S–D szintekre soroljuk. Látod a csoport közös sorrendjét és a sajátodat is. Új italt bárki javasolhat, az admin hagyja jóvá.
 - **Tervek és közelgő események.** Hova megyünk, mikor, ki jön. A főoldalon ott a következő pár esemény, push-értesítéssel.
 - **Hány napja.** Számlálók arra, hány napja nem csináltál valamit, rekorddal és csoportos toplistával.
-- **Képek, Goats Game, játékszabályok.** A közös képek egy helyen, és a saját ivós játékaink szabályai.
+- **Képek, Goats Game.** A közös képek egy helyen, és a játékaink állása.
 
 Mindez csoportonként: Google-fiókkal lépsz be, kóddal csatlakozol egy csoporthoz, vagy újat hozol létre. Van csoportadmin és developer szerepkör. Az app magyarul, angolul és németül is megy.
 

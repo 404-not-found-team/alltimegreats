@@ -1,6 +1,6 @@
 import { ready, getState, onChange, isDeveloper, oldalEngedelyezett } from './hitelesites.js';
 import { jeloles } from './segedek/teljesitmeny.js';
-import { OLDALAK, DEVELOPER_OLDAL, MENUK } from './segedek/oldalak.js';
+import { OLDALAK, DEVELOPER_OLDAL } from './segedek/oldalak.js';
 import { ut, aktualisOldal } from './segedek/utvonal.js';
 import { szinezes } from './segedek/szin-pottyok.js';
 import { tartozasJelveny } from './segedek/tartozas-jelveny.js';
@@ -19,7 +19,7 @@ const NAV_IKON = {
     hanynapja: 'clock',
     tervek: 'plans',
     kepek: 'picture',
-    jatekok: 'games',
+    goatsgame: 'games',
     developer: 'developer',
 };
 
@@ -51,20 +51,10 @@ function rajzol() {
         if (!group) return !!o.publikus;
         return oldalEngedelyezett(o.kulcs);
     };
-    const lathatoOldalak = OLDALAK.filter(o => lathato(o));
-    // az azonos "menu" kulcsú oldalak egy menüpontba kerülnek (az első látható tag helyén)
-    const menuOldalak = [];
-    for (const o of lathatoOldalak) {
-        if (!o.menu) { menuOldalak.push(o); continue; }
-        if (menuOldalak.some(m => m.kulcs === o.menu)) continue;
-        const tagok = lathatoOldalak.filter(t => t.menu === o.menu);
-        // ha csak egy tagja látszik, a menüpont annak a nevét viseli (pl. csak a Szabályok)
-        const nev = tagok.length === 1 ? tagok[0].nev : MENUK[o.menu].nev;
-        menuOldalak.push({ ...MENUK[o.menu], nev, fajl: tagok[0].fajl, tagok });
-    }
+    const menuOldalak = OLDALAK.filter(o => lathato(o));
     if (developer) menuOldalak.push(DEVELOPER_OLDAL);
 
-    const menuAzonosito = JSON.stringify([!!user, displayName, menuOldalak.map(o => [o.kulcs, (o.tagok || []).map(t => t.kulcs)])]);
+    const menuAzonosito = JSON.stringify([!!user, displayName, menuOldalak.map(o => o.kulcs)]);
     if (menuAzonosito === kirajzoltMenu) return;
     kirajzoltMenu = menuAzonosito;
 
@@ -83,8 +73,7 @@ function rajzol() {
         // (vagy ha még nincs session) az index.html-re (a bejelentkezési oldalra).
         const celFajl = o.kulcs === 'index' ? (user ? 'app/' : 'index.html') : o.fajl;
         // Az "app.html" is a "Kezdőlap" fület jelöli aktívnak, nem csak az "index.html"
-        const aktivE = aktualisUtvonal === celFajl || (o.kulcs === 'index' && aktualisUtvonal === 'app/')
-            || !!o.tagok?.some(t => t.fajl === aktualisUtvonal);
+        const aktivE = aktualisUtvonal === celFajl || (o.kulcs === 'index' && aktualisUtvonal === 'app/');
 
         const oldal = menupont(o, ut(celFajl), aktivE);
         if (!o.fo) {
@@ -95,8 +84,6 @@ function rajzol() {
         }
         navBar.appendChild(oldal);
     }
-
-    oldalFulekKirajzolasa(menuOldalak, aktualisUtvonal);
 
     // oldalra húzás telefonon: az alsó sáv fő oldalai között (Kezdőlap, Tartozások, Ranglista)
     lapozhatoOldalak = menuOldalak.filter(o => o.fo).map(o => (o.kulcs === 'index' ? (user ? 'app/' : 'index.html') : o.fajl));
@@ -413,24 +400,6 @@ function fiokBekotese(drawer) {
     drawer.addEventListener('pointercancel', vege);
     // húzás közben a lista ne görgessen és a koppintás ne nyisson meg menüpontot
     drawer.addEventListener('touchmove', (e) => { if (huz) e.preventDefault(); }, { passive: false });
-}
-
-// Egy összevont menüpont oldalain (pl. Játékok: Szabályok / Tabella) a fejlécben a #oldal-fulek
-// elem kapja meg a tagok linkjeit; csak a látható oldalak, és csak ha legalább kettő van
-function oldalFulekKirajzolasa(menuOldalak, aktualisUtvonal) {
-    const fulek = document.getElementById('oldal-fulek');
-    if (!fulek) return;
-    const tagok = menuOldalak.find(m => m.kulcs === fulek.dataset.menu)?.tagok || [];
-    fulek.innerHTML = '';
-    fulek.hidden = tagok.length < 2;
-    tagok.forEach(t => {
-        const link = document.createElement('a');
-        link.className = 'oldal-ful';
-        link.href = ut(t.fajl);
-        link.textContent = t.nev;
-        if (t.fajl === aktualisUtvonal) link.setAttribute('aria-current', 'page');
-        fulek.appendChild(link);
-    });
 }
 
 // ---------- Lapozás oldalra húzással (telefonon, mint az Instán) ----------

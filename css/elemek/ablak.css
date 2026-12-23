@@ -726,7 +726,6 @@ html:has(.sm-overlay:not([hidden])),
 html:has(#modal-hatter:not([hidden])),
 html:has(dialog[open]),
 html:has(.tos-ujra:not([hidden])),
-html:has(.jsz-jatekmod:not([hidden])),
 html:has(.nav-more-drawer.open) {
     overflow: hidden;
 }
