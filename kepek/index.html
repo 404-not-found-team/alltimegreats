@@ -72,20 +72,11 @@
             <span id="kepFeltoltesSzoveg"></span>
         </div>
 
-        <p id="kepekSzamlalo" class="kepek-szamlalo"></p>
-
-        <!-- üres állapot (közös .ures-allapot, css/base/segedosztalyok.css): ikon, cím, egy mondat, feltöltés gomb -->
-        <div id="kepekUres" class="ures-allapot" hidden>
-            <span class="ures-allapot-ikon"><span class="rajz-ikon rajz-kep" aria-hidden="true"></span></span>
-            <p class="ures-allapot-cim" data-i18n="no_pictures">Még nincsenek képek</p>
-            <p class="ures-allapot-szoveg" data-i18n="upload_first_picture_text">Töltsétek fel a közös fotókat, a legfrissebb a Főoldalon is megjelenik.</p>
-            <button type="button" id="kepFeltoltesGombUres" class="ures-allapot-gomb"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5M5 20h14"></path></svg><span data-i18n="add">Feltöltés</span></button>
-        </div>
-
-        <ul id="kepekRacs" class="kepek-racs"></ul>
+        <!-- hónaponként egy mozaik, üresen az első kép feltöltése (js/pages/kepek/kepek-megjelenites.js) -->
+        <div id="kepekHonapok" class="kepek-honapok"></div>
     </main>
 
-    <!-- A két ablak natív <dialog> (showModal: a fókusz bent marad, az Esc bezár), a kinézete a közös
+    <!-- A kivágó natív <dialog> (showModal: a fókusz bent marad, az Esc bezár), a kinézete a közös
          ablaké (css/elemek/ablak.css): telefonon teljes képernyő, gépen középső kártya. -->
     <dialog id="kivagoDialog" class="kepek-dialog kivago-dialog ablak" aria-labelledby="kivagoCim">
         <div class="ablak-fej">
@@ -111,12 +102,43 @@
         </div>
     </dialog>
 
-    <dialog id="jelentesDialog" class="kepek-dialog ablak" aria-labelledby="jelentesCim">
-        <form id="jelentesUrlap" method="dialog" class="kepek-dialog-urlap">
+    <!-- Egy kép menüje: képre bökve csúszik fel -->
+    <div id="kep-menu" class="ablak-hatter alulrol" hidden>
+        <div class="ablak" role="dialog" aria-modal="true" aria-labelledby="kep-menu-cim">
             <div class="ablak-fej">
-                <button type="button" id="jelentesMegse" class="ablak-bezar" aria-label="Mégse" data-i18n-attr="aria-label:cancel"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+                <div class="kep-menu-fej">
+                    <img id="kep-menu-kep" alt="" width="56" height="56">
+                    <div>
+                        <h2 id="kep-menu-cim" tabindex="-1"></h2>
+                        <p id="kep-menu-datum"></p>
+                    </div>
+                </div>
+                <button type="button" id="kep-menu-bezar" class="ablak-bezar" aria-label="Bezárás" data-i18n-attr="aria-label:close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+            </div>
+            <div class="ablak-torzs kep-menu-sorok">
+                <button type="button" id="kep-menu-nagy"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6"></path></svg><span data-i18n="picture_view">Megnézés nagyban</span></button>
+                <button type="button" id="kep-menu-ment"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"></path></svg><span data-i18n="picture_save">Kép mentése</span></button>
+                <button type="button" id="kep-menu-jelent"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4h13l-3 4 3 4H5"></path></svg><span data-i18n="report">Jelentés</span></button>
+                <button type="button" id="kep-menu-torles" class="veszelyes"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg><span data-i18n="delete">Törlés</span></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Egy kép nagyban: bárhova bökve vagy Esc-re bezárul -->
+    <div id="kep-nagy" class="kep-nagy" role="dialog" aria-modal="true" aria-labelledby="kep-nagy-nev" hidden>
+        <img id="kep-nagy-kep" alt="">
+        <div class="kep-nagy-info">
+            <strong id="kep-nagy-nev"></strong>
+            <span id="kep-nagy-datum"></span>
+        </div>
+        <button type="button" class="ablak-bezar" aria-label="Bezárás" data-i18n-attr="aria-label:close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+    </div>
+
+    <div id="jelentes-lap" class="ablak-hatter alulrol" hidden>
+        <form id="jelentesUrlap" class="ablak" role="dialog" aria-modal="true" aria-labelledby="jelentesCim">
+            <div class="ablak-fej">
                 <h2 id="jelentesCim" class="ablak-cim" data-i18n="report_image">Kép jelentése</h2>
-                <button type="submit" id="jelentesKuld" class="ablak-fo" data-i18n="send">Küldés</button>
+                <button type="button" id="jelentesMegse" class="ablak-megse" data-i18n="cancel">Mégse</button>
             </div>
             <div class="ablak-torzs">
                 <p class="ablak-megjegyzes" data-i18n="report_reason_desc">Miért jelented ezt a képet? A jelentést az üzemeltetők kapják meg.</p>
@@ -133,8 +155,11 @@
                 </div>
                 <p id="jelentesHiba" class="ablak-megjegyzes hiba" role="alert" hidden></p>
             </div>
+            <div class="ablak-lab">
+                <button type="submit" id="jelentesKuld" class="ablak-lab-gomb" data-i18n="send">Küldés</button>
+            </div>
         </form>
-    </dialog>
+    </div>
     </div>
 </body>
 

@@ -1,35 +1,29 @@
-// Képek – megjelenítés: a képrács (csempék, ⋮ menü, lusta betöltés), az állapotsor a feltöltéshez és a
-// jelentés ablaka. Az adatbázist nem ismeri; a menüpontok a vezérlőtől kapott callbackeket hívják:
-//   muveletek = { torleskor(kep), jelenteskor(utvonal) }
-// A képek csak kicsiben jelennek meg, nagyítás nincs (FELADAT12); a fájlok a helyi gyorsítótárból jönnek
-// (js/segedek/kep-gyorsitotar.js, eszközönként egyszer letöltve, blob URL).
+// Képek – megjelenítés: a képek hónaponként mozaikban (lusta betöltéssel), egy kép menüje és nagy nézete,
+// az állapotsor a feltöltéshez és a jelentés lapja. Az adatbázist nem ismeri; a képre bökés a vezérlőtől
+// kapott menu(kep), az üres oldal gombja a feltoltes() callbacket hívja.
+// A fájlok a helyi gyorsítótárból jönnek (js/segedek/kep-gyorsitotar.js, eszközönként egyszer letöltve, blob URL).
 import { kepUrlek } from '../../segedek/kep-gyorsitotar.js';
 import { funkcioGombTiltas } from '../../segedek/funkcio-kapcsolo.js';
+import { uresKartya } from '../../segedek/ures-kartya.js';
+import { elem, rovidDatum, sajatAzonosito, tagNev } from '../tartozasok/tartozasok-tagok.js';
 
 const BETOLTES_KOTEG_MS = 50; // a láthatóvá vált csempéket ennyi ideig gyűjtjük egy aláírás-kötegbe
 
 const $ = (id) => document.getElementById(id);
 
-function feltoltoNev(userId, tagok) {
-    if (!userId) return null;
-    const tag = tagok.find(m => m.user_id === userId);
-    return tag ? tag.display_name : tr('deleted_member', 'Törölt tag');
+function feltoltoSzoveg(kep) {
+    if (!kep.feltoltotteId) return tr('uploader_unknown', 'A feltöltő nem ismert');
+    if (kep.feltoltotteId === sajatAzonosito()) return tr('uploaded_by_you', 'Te töltötted fel');
+    return tr('uploaded_by', '{name} töltötte fel', { name: tagNev(kep.feltoltotteId) });
 }
 
 // A saját képét, és az ismeretlen feltöltőjűt (a FELADAT9 előtti képek) törölheti a felületen.
 // A tényleges jogosultságot a szerver (RLS) dönti el.
-function torolhetoKep(kep, sajatId) {
-    return !kep.feltoltotteId || kep.feltoltotteId === sajatId;
+function torolhetoKep(kep) {
+    return !kep.feltoltotteId || kep.feltoltotteId === sajatAzonosito();
 }
 
-function ujElem(tag, osztaly, szoveg) {
-    const elem = document.createElement(tag);
-    if (osztaly) elem.className = osztaly;
-    if (szoveg) elem.textContent = szoveg;
-    return elem;
-}
-
-// ---------- Rács ----------
+// ---------- Mozaik ----------
 
 // Lusta betöltés: a láthatóvá váló csempék képeit kötegben kérjük le a helyi gyorsítótártól
 const varakozo = new Map(); // útvonal -> img elem
@@ -64,98 +58,108 @@ async function kotegBetoltes() {
     }
 }
 
-function csempe(kep, { tagok, sajatId }, muveletek) {
-    const li = ujElem('li', 'kepek-csempe');
+// "december", más évben "2025. november"; a dátum nélküli (régi) képek a végén, együtt
+function honapCim(kep) {
+    if (!kep.letrehozva) return tr('pictures_older', 'Korábbi');
+    const d = new Date(kep.letrehozva);
+    const opciok = { month: 'long' };
+    if (d.getFullYear() !== new Date().getFullYear()) opciok.year = 'numeric';
+    return d.toLocaleDateString(goatsNyelv.locale(), opciok);
+}
 
-    const img = ujElem('img', 'kepek-csempe-kep');
-    img.alt = tr('group_picture', 'Csoportkép');
-    img.width = 200;
-    img.height = 200;
-    img.loading = 'lazy';
+// Egy kép mérete és helye a mozaikban (css/pages/kepek.css). Telefonon hetesével: egy nagy és mellette két
+// kicsi, a nagy felváltva balra és jobbra, alattuk négy egy sorban. Gépen tizennégyesével: két ilyen hármas
+// egymás mellett, alattuk nyolc. Ha a végén kevesebb marad, egyforma képek jönnek.
+function telefonHely(i, db) {
+    const j = i % 7;
+    if (j > 2) return 'tel-negyed';
+    if (db - (i - j) < 3) return 'tel-fel';
+    const oldal = Math.floor(i / 7) % 2 === 0 ? 'bal' : 'jobb';
+    return j === 0 ? `tel-nagy-${oldal}` : `tel-kicsi-${oldal}`;
+}
+
+function gepHely(i, db) {
+    const j = i % 14;
+    if (db - (i - j) < 6) return 'gep-negyed';
+    if (j > 5) return 'gep-nyolcad';
+    return ['gep-nagy-bal', 'gep-kicsi-bal', 'gep-kicsi-bal', 'gep-nagy-jobb', 'gep-kicsi-jobb', 'gep-kicsi-jobb'][j];
+}
+
+function csempe(kep, i, db, menu) {
+    const li = elem('li', `kepek-csempe ${telefonHely(i, db)} ${gepHely(i, db)}`);
+    const gomb = elem('button', 'kepek-csempe-gomb');
+    gomb.type = 'button';
+    gomb.setAttribute('aria-label', [feltoltoSzoveg(kep), rovidDatum(kep.letrehozva)].filter(Boolean).join(', '));
+    gomb.addEventListener('click', () => menu(kep));
+
+    const img = elem('img', 'kepek-csempe-kep');
+    img.alt = '';
     img.decoding = 'async';
     img.dataset.utvonal = kep.path;
-    li.appendChild(img);
-
-    const info = ujElem('div', 'kepek-csempe-info');
-    const szoveg = ujElem('div', 'kepek-csempe-szoveg');
-    const nev = feltoltoNev(kep.feltoltotteId, tagok);
-    // Mobilon csak a név látszik (az előtag a CSS-ben rejtett, a képernyőolvasó felolvassa)
-    const feltolto = ujElem('span', 'kepek-feltolto');
-    feltolto.append(ujElem('span', 'kepek-feltolto-elotag', tr('uploaded_by_prefix', 'Feltöltötte: ')), nev || tr('unknown', 'ismeretlen'));
-    feltolto.title = nev ? tr('uploaded_by', 'Feltöltötte: {name}', { name: nev }) : tr('uploader_unknown', 'A feltöltő nem ismert');
-    szoveg.appendChild(feltolto);
-    if (kep.letrehozva) {
-        const datum = new Date(kep.letrehozva);
-        const ido = ujElem('time', 'kepek-datum', datum.toLocaleDateString(goatsNyelv.locale()));
-        ido.dateTime = kep.letrehozva;
-        szoveg.appendChild(ido);
-    }
-    info.appendChild(szoveg);
-
-    // ⋮ menü: Jelentés mindig, Törlés a saját képnél
-    const menu = ujElem('div', 'kepek-menu');
-    const gomb = ujElem('button', 'kepek-menu-gomb');
-    gomb.type = 'button';
-    gomb.title = tr('actions', 'Műveletek');
-    gomb.setAttribute('aria-label', tr('image_actions', 'Kép műveletei'));
-    gomb.setAttribute('aria-haspopup', 'menu');
-    gomb.setAttribute('aria-expanded', 'false');
-    const ikon = ujElem('i', 'fa-solid fa-ellipsis-vertical');
-    ikon.setAttribute('aria-hidden', 'true');
-    gomb.appendChild(ikon);
-
-    const lista = ujElem('div', 'kepek-menu-lista');
-    lista.setAttribute('role', 'menu');
-    lista.hidden = true;
-
-    const jelentes = ujElem('button', 'kepek-menupont', tr('report', 'Jelentés'));
-    jelentes.type = 'button';
-    jelentes.setAttribute('role', 'menuitem');
-    jelentes.addEventListener('click', () => { menukBezarasa(); muveletek.jelenteskor(kep.path); });
-    lista.appendChild(jelentes);
-
-    if (torolhetoKep(kep, sajatId)) {
-        const torles = ujElem('button', 'kepek-menupont veszelyes', tr('delete', 'Törlés'));
-        torles.type = 'button';
-        torles.setAttribute('role', 'menuitem');
-        torles.addEventListener('click', () => { menukBezarasa(); muveletek.torleskor(kep); });
-        lista.appendChild(torles);
-    }
-
-    gomb.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const nyit = lista.hidden;
-        menukBezarasa();
-        lista.hidden = !nyit;
-        gomb.setAttribute('aria-expanded', String(nyit));
-        if (nyit) lista.querySelector('button')?.focus();
-    });
-
-    menu.append(gomb, lista);
-    info.appendChild(menu);
-    li.appendChild(info);
-
     if (megfigyelo) megfigyelo.observe(img);
     else varakozo.set(kep.path, img);
+
+    gomb.append(img);
+    li.append(gomb);
     return li;
 }
 
-// A képrács újrarajzolása. kontextus = { tagok, sajatId } (a feltöltő nevéhez és a törölhetőséghez)
-export function racsKirajzolas(kepek, kontextus, muveletek) {
-    const racs = $('kepekRacs');
-    if (!racs) return;
+export function kepekKirajzolasa(kepek, { menu, feltoltes }) {
     if (megfigyelo) megfigyelo.disconnect();
     varakozo.clear();
-    racs.replaceChildren(...kepek.map(kep => csempe(kep, kontextus, muveletek)));
-    if (!megfigyelo && varakozo.size > 0) kotegBetoltes();
 
-    $('kepekUres').hidden = kepek.length > 0;
-    $('kepekSzamlalo').textContent = kepek.length > 0 ? tr('n_pictures', '{n} kép', { n: kepek.length }) : '';
+    if (!kepek.length) {
+        $('kepekHonapok').replaceChildren(uresKartya({
+            cim: tr('no_pictures', 'Még nincs kép'),
+            leiras: tr('upload_first_picture_text', 'Töltsétek fel az első közös emléket. A képek hónapok szerint rendeződnek, és a Kezdőlapon is úsznak.'),
+            gomb: tr('upload_picture', 'Kép feltöltése'),
+            katt: feltoltes,
+        }));
+        funkcioGombTiltas(document.querySelector('#kepekHonapok .ablak-lab-gomb'), 'funkcio_kepfeltoltes');
+        return;
+    }
+
+    const honapok = new Map();
+    [...kepek]
+        .sort((a, b) => String(b.letrehozva || '').localeCompare(String(a.letrehozva || '')))
+        .forEach(kep => {
+            const cim = honapCim(kep);
+            if (!honapok.has(cim)) honapok.set(cim, []);
+            honapok.get(cim).push(kep);
+        });
+
+    $('kepekHonapok').replaceChildren(...[...honapok].map(([cim, lista]) => {
+        const szakasz = elem('section', 'kepek-honap');
+        const racs = elem('ul', 'kepek-racs');
+        racs.append(...lista.map((kep, i) => csempe(kep, i, lista.length, menu)));
+        szakasz.append(elem('h2', 'kepek-honap-cim', `${cim} · ${lista.length}`), racs);
+        return szakasz;
+    }));
+    if (!megfigyelo) kotegBetoltes();
 }
 
-export function menukBezarasa() {
-    document.querySelectorAll('.kepek-menu-lista').forEach(l => { l.hidden = true; });
-    document.querySelectorAll('.kepek-menu-gomb').forEach(g => g.setAttribute('aria-expanded', 'false'));
+// ---------- Egy kép menüje és nagy nézete ----------
+
+async function kepBeallitasa(img, kep) {
+    img.removeAttribute('src');
+    img.dataset.utvonal = kep.path;
+    const url = (await kepUrlek([kep.path])).get(kep.path);
+    if (url && img.dataset.utvonal === kep.path) img.src = url; // közben másik kép is nyílhatott
+}
+
+export function kepMenuNyitasa(kep) {
+    $('kep-menu-cim').textContent = feltoltoSzoveg(kep);
+    $('kep-menu-datum').textContent = rovidDatum(kep.letrehozva);
+    $('kep-menu-torles').hidden = !torolhetoKep(kep);
+    kepBeallitasa($('kep-menu-kep'), kep);
+    goatsAblak.nyit('kep-menu', { fokusz: '#kep-menu-cim' });
+}
+
+export function kepNagybanNyitasa(kep) {
+    $('kep-nagy-nev').textContent = feltoltoSzoveg(kep);
+    $('kep-nagy-datum').textContent = rovidDatum(kep.letrehozva);
+    kepBeallitasa($('kep-nagy-kep'), kep);
+    goatsAblak.nyit('kep-nagy');
 }
 
 // ---------- Állapotsor (feltöltés, jelentés visszajelzése) ----------
@@ -191,17 +195,13 @@ export function allapotRejtesKesobb(ms) {
     }, ms);
 }
 
-// ---------- Jelentés ablak ----------
+// ---------- Jelentés lapja ----------
 
-// Megnyitja üresen; visszaadja, sikerült-e (nincs ilyen ablak az oldalon: false)
-export function jelentesAblakNyitasa() {
-    const dialog = $('jelentesDialog');
-    if (!dialog) return false;
+export function jelentesLapNyitasa() {
     $('jelentesUrlap').reset();
     $('jelentesHiba').hidden = true;
     $('jelentesKuld').disabled = false;
-    dialog.showModal();
-    return true;
+    goatsAblak.nyit('jelentes-lap', { fokusz: '.ablak-megse' });
 }
 
 // A kitöltött jelentés: { ok, leiras }
@@ -220,15 +220,15 @@ export function jelentesKuldGomb(engedelyezve) {
     $('jelentesKuld').disabled = !engedelyezve;
 }
 
-export function jelentesAblakZarasa() {
-    $('jelentesDialog').close();
+export function jelentesLapZarasa() {
+    goatsAblak.zar('jelentes-lap');
 }
 
 // A feltöltés közben letiltja, utána visszaengedi a gombokat (ha a funkció be van kapcsolva).
-// Két gomb van: a teljes szöveges és a mobilos kerek ikon (lásd oldal-fejlec.css, .csak-rovid).
+// A fejléc két gombja (lásd oldal-fejlec.css, .csak-rovid) és az üres oldalé.
 export function feltoltesGombFoglalt(foglalt) {
     if (foglalt) clearTimeout(allapotRejtesIdozito);
-    for (const gomb of [$('kepFeltoltesGomb'), $('kepFeltoltesGombRovid')]) {
+    for (const gomb of [$('kepFeltoltesGomb'), $('kepFeltoltesGombRovid'), document.querySelector('#kepekHonapok .ablak-lab-gomb')]) {
         if (!gomb) continue;
         if (foglalt) {
             gomb.disabled = true;

@@ -22,14 +22,6 @@ export async function tabellaLekerese(groupId) {
     return { szinek: szinRes.data || [], jatekok: jatekRes.data || [] };
 }
 
-export async function jatekosSzinMentese(groupId, userId, szin) {
-    const { error } = await client
-        .from('goatgame_szinek')
-        .upsert({ group_id: groupId, user_id: userId, szin }, { onConflict: 'group_id,user_id' });
-    hibaVan(error, 'a szín mentésekor');
-    return error;
-}
-
 // Az új játék sora is kell a hívónak (az id-ja), ezért az adatot és a hibát is visszaadja
 export async function jatekFelvetele(groupId, nev, szin) {
     const { data, error } = await client

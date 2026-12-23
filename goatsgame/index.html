@@ -44,7 +44,6 @@
     <script type="module" src="../js/main.js"></script>
     <script src="../js/segedek/szin-osztaly.js"></script>
     <script type="module" src="../js/pages/goatsgame/goatsgame.js"></script>
-    <script src="../js/segedek/html-esemenyek.js" defer></script>
 </head>
 
 <body data-oldal="goatsgame">
@@ -53,18 +52,17 @@
             <ul id="navBar"></ul>
         </div>
     <div class="fejlec-gombok-tarolo">
-        <div class="fejlec-cim-sor">
-            <h1 data-i18n="page_games">Játékok</h1>
-            </div>
-            <div class="fejlec-gombok">
-                <button type="button" id="ujJatekGomb" data-katt="nyisdUjJatekModal" class="gomb-uj-jatek fejlec-gomb csak-teljes" data-i18n="add_new_game">Új játék felvétele</button>
-                <button type="button" id="uj-jatek-gomb-rovid" data-sav-plusz class="fejlec-gomb csak-rovid" data-katt="nyisdUjJatekModal" data-i18n-attr="aria-label:new_game" aria-label="Új játék"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
-            </div>
+        <h1 data-i18n="page_goatsgame">Tabella</h1>
+        <div class="fejlec-gombok">
+            <button type="button" id="felvetel-gomb" data-sav-plusz class="fejlec-gomb csak-rovid" data-i18n-attr="aria-label:add_match_or_game" aria-label="Új meccs vagy játék"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+        </div>
     </div>
-    <div class="goatsgame-container">
-        <!-- Állás: rangsor összpont szerint (a sáv a vezetőhöz mért állás), névre bökve játékonkénti bontás;
-             Meccsek: kártyánként a pontok, játékonként szűrhető (js/pages/goatsgame/goatsgame-megjelenites.js) -->
-        <section class="gg-kartya allas" aria-labelledby="allas-cim">
+
+    <!-- Állás: rangsor összpont szerint (a sáv a vezetőhöz mért állás), névre bökve játékonkénti bontás;
+         Meccsek: a legújabb felül, játékonként szűrhető; üresen ötletek (goatsgame-megjelenites.js) -->
+    <main class="goatsgame-container">
+        <div id="tabella-ures" hidden></div>
+        <section id="allas" class="gg-kartya" aria-labelledby="allas-cim" hidden>
             <div class="gg-kartya-fej">
                 <h2 id="allas-cim" data-i18n="standings">Állás</h2>
                 <span id="meccsSzam" class="gg-halvany"></span>
@@ -72,39 +70,64 @@
             <div id="allasLista" class="allas-lista"></div>
             <p id="allasTipp" class="gg-halvany allas-tipp" data-i18n="standings_hint" hidden>Bökj egy névre a játékonkénti bontásért</p>
         </section>
-
-        <section class="gg-kartya meccsek" aria-labelledby="meccsek-cim">
+        <section id="meccsek" class="gg-kartya" aria-labelledby="meccsek-cim" hidden>
             <div class="gg-kartya-fej">
                 <h2 id="meccsek-cim" data-i18n="matches">Meccsek</h2>
             </div>
-            <div id="meccsSzuro" class="meccs-szuro" role="group" aria-label="Szűrés játékra" data-i18n-attr="aria-label:filter_by_game" hidden></div>
+            <div id="meccsSzuro" class="meccs-csipek" role="group" aria-label="Szűrés játékra" data-i18n-attr="aria-label:filter_by_game" hidden></div>
             <div id="meccsLista" class="meccs-lista"></div>
         </section>
+    </main>
 
-        <div class="jatekok" id="jatekokKontener">
-            <div class="jatek-fejlec">
-                <h2 data-i18n="games">Játékok</h2>
+    <!-- A lapok (goatsgame-lapok.js): a + gomb választéka, új meccs / pontok szerkesztése, új játék,
+         játékok kezelése, egy meccs menüje -->
+    <div id="felvetel-lap" class="ablak-hatter alulrol" hidden>
+        <div class="ablak" role="dialog" aria-modal="true" aria-labelledby="felvetel-cim">
+            <div class="ablak-fej">
+                <h2 id="felvetel-cim" class="ablak-cim" data-i18n="what_to_add">Mit veszel fel?</h2>
+                <button type="button" class="ablak-bezar" data-bezar aria-label="Bezárás" data-i18n-attr="aria-label:close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
             </div>
-
-            <div class="jatek-lista" id="jatekLista">
+            <div class="ablak-torzs felvetel-sorok">
+                <button type="button" id="felvetel-meccs" class="felvetel-sor">
+                    <span class="felvetel-ikon "><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5l11 7-11 7z"></path></svg></span>
+                    <span><strong data-i18n="new_match">Új meccs</strong><small id="felvetel-meccs-leiras" data-i18n="new_match_desc">Pontok egy lejátszott meccshez</small></span>
+                </button>
+                <button type="button" id="felvetel-jatek" class="felvetel-sor">
+                    <span class="felvetel-ikon zold"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></span>
+                    <span><strong data-i18n="new_game">Új játék</strong><small data-i18n="new_game_desc">Pl. Beer pong, Uno: név és szín</small></span>
+                </button>
+                <button type="button" id="felvetel-kezeles" class="felvetel-sor">
+                    <span class="felvetel-ikon piros"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"></path></svg></span>
+                    <span><strong data-i18n="manage_games">Játékok kezelése</strong><small data-i18n="manage_games_desc">Játék törlése a meccseivel együtt</small></span>
+                </button>
             </div>
         </div>
     </div>
-
-    <div id="ujJatekModal" class="ablak-hatter" hidden>
+    <div id="meccs-lap" class="ablak-hatter alulrol" hidden>
+        <div class="ablak" role="dialog" aria-modal="true" aria-labelledby="meccs-lap-cim">
+            <div class="ablak-fej">
+                <h2 id="meccs-lap-cim" class="ablak-cim" ></h2>
+                <button type="button" class="ablak-megse" data-bezar data-i18n="cancel">Mégse</button>
+            </div>
+            <div class="ablak-torzs">
+                <div id="meccs-jatekok" class="meccs-csipek" role="group" data-i18n-attr="aria-label:games" aria-label="Játékok"></div>
+                <div id="meccs-pontok" class="pont-lista"></div>
+            </div>
+            <div class="ablak-lab">
+                <button type="button" id="meccs-ment" class="ablak-lab-gomb" data-i18n="save">Mentés</button>
+            </div>
+        </div>
+    </div>
+    <div id="uj-jatek-lap" class="ablak-hatter alulrol" hidden>
         <div class="ablak" role="dialog" aria-modal="true" aria-labelledby="uj-jatek-cim">
             <div class="ablak-fej">
-                <button type="button" class="ablak-bezar" data-katt="zardUjJatekModal" aria-label="Bezárás" data-i18n-attr="aria-label:close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
-                <h3 id="uj-jatek-cim" data-i18n="add_new_game_modal_title">Új játék hozzáadása</h3>
-                <button type="button" id="ujJatekHozzaadGomb" class="ablak-fo" data-katt="mentUjJatek" data-i18n="add_btn">Hozzáad</button>
+                <h2 id="uj-jatek-cim" class="ablak-cim" data-i18n="new_game">Új játék</h2>
+                <button type="button" class="ablak-megse" data-bezar data-i18n="cancel">Mégse</button>
             </div>
-            <!-- név nagy mezőben, alatta ötletek (egy bökéssel beírja), majd az oszlop színe pöttyökkel
-                 (js/segedek/szin-pottyok.js; a választott szín a rejtett #ujJatekSzinInput-ba kerül) -->
             <div class="ablak-torzs">
-                <label class="nagy-mezo-cimke" for="ujJatekNevInput" data-i18n="game_name_label">Játék neve</label>
-                <input type="text" maxlength="40" id="ujJatekNevInput" class="nagy-mezo" autocomplete="off" enterkeyhint="done"
-                    placeholder="pl. Darts" data-i18n-attr="placeholder:game_name_ph">
-                <div class="otlet-chipek" data-cel="ujJatekNevInput" aria-label="Ötletek" data-i18n-attr="aria-label:ideas">
+                <input type="text" maxlength="40" id="uj-jatek-nev" class="nagy-mezo" autocomplete="off" enterkeyhint="done"
+                    placeholder="Játék neve (pl. Darts)" data-i18n-attr="placeholder:game_name_ph; aria-label:game_name_label" aria-label="Játék neve">
+                <div class="otlet-chipek" data-cel="uj-jatek-nev" aria-label="Ötletek" data-i18n-attr="aria-label:ideas">
                     <button type="button" class="otlet-chip">Darts</button>
                     <button type="button" class="otlet-chip" data-i18n="idea_foosball">Csocsó</button>
                     <button type="button" class="otlet-chip">Beer pong</button>
@@ -114,9 +137,35 @@
                     <button type="button" class="otlet-chip" data-i18n="idea_pingpong">Pingpong</button>
                     <button type="button" class="otlet-chip" data-i18n="idea_bowling">Bowling</button>
                 </div>
-                <p id="uj-jatek-szin-cim" class="nagy-mezo-cimke" data-i18n="column_color_label">Oszlop színe</p>
-                <div id="ujJatekSzinek"></div>
-                <input type="hidden" id="ujJatekSzinInput" value="#22c55e">
+                <p id="uj-jatek-szin-cim" class="nagy-mezo-cimke" data-i18n="color">Szín</p>
+                <div id="uj-jatek-szinek"></div>
+            </div>
+            <div class="ablak-lab">
+                <button type="button" id="uj-jatek-ment" class="ablak-lab-gomb" data-i18n="save" disabled>Mentés</button>
+            </div>
+        </div>
+    </div>
+    <div id="jatekok-lap" class="ablak-hatter alulrol" hidden>
+        <div class="ablak" role="dialog" aria-modal="true" aria-labelledby="jatekok-cim">
+            <div class="ablak-fej">
+                <h2 id="jatekok-cim" class="ablak-cim" data-i18n="games">Játékok</h2>
+                <button type="button" class="ablak-bezar" data-bezar aria-label="Bezárás" data-i18n-attr="aria-label:close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+            </div>
+            <div class="ablak-torzs">
+                <div id="jatekok-lista" class="jatekok-lista"></div>
+            </div>
+        </div>
+    </div>
+    <div id="meccs-menu" class="ablak-hatter alulrol" hidden>
+        <div class="ablak" role="dialog" aria-modal="true" aria-labelledby="meccs-menu-cim">
+            <div class="ablak-fej">
+                <h2 id="meccs-menu-cim" class="ablak-cim" tabindex="-1"></h2>
+                <button type="button" class="ablak-bezar" data-bezar aria-label="Bezárás" data-i18n-attr="aria-label:close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+            </div>
+            <div class="ablak-torzs meccs-menu-gombok">
+                <p class="gg-halvany" data-i18n="match_menu_question">Mit szeretnél ezzel a meccsel?</p>
+                <button type="button" id="meccs-szerkeszt" class="ablak-lab-gomb" data-i18n="edit_points">Pontok szerkesztése</button>
+                <button type="button" id="meccs-torol" class="lap-torles" data-i18n="delete">Törlés</button>
             </div>
         </div>
     </div>

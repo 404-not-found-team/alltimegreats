@@ -1,6 +1,6 @@
 // Cache verzió: minden éles kiadás után EMELD (pl. 'goats-v8'), hogy a felhasználók
 // eszközén a régi, lecserélt fájlok biztosan frissüljenek.
-const CACHE_NEV = 'goats-v254';
+const CACHE_NEV = 'goats-v255';
 
 // Az italok rétegképei (a ?v= verzióval együtt) külön, tartós tárba kerülnek: onnan azonnal jönnek,
 // nem kérjük le őket újra minden megnyitáskor, és a CACHE_NEV emelésekor sem törlődnek (az activate a
@@ -68,6 +68,7 @@ const KOZOS_CSS = [
     'css/elemek/ios-telepites.css',
     'css/elemek/ablakok.css',
     'css/elemek/ablak.css',
+    'css/elemek/ures-kartya.css',
     'css/elemek/szinvalaszto.css',
     'css/elemek/tartozasok-egyenlitese.css',
     'css/elemek/telepites.css',
@@ -107,6 +108,7 @@ const KOZOS_JS = [
     'js/segedek/teljesitmeny.js',
     'js/segedek/tema.js',
     'js/segedek/ures-allapot.js',
+    'js/segedek/ures-kartya.js',
     'js/segedek/csoport-nelkul.js',
     'js/segedek/esc.js',
     'js/segedek/offline-jelzo.js',
@@ -169,6 +171,7 @@ const RANGLISTA = [
     'js/pages/ranglista/ranglista-seged.js',
     'js/pages/ranglista/ranglista-kartyak.js',
     'js/pages/ranglista/ranglista-szuro.js',
+    'js/pages/ranglista/ranglista-ures.js',
     'js/pages/ranglista/ranglista-gyors.js',
     'js/pages/ranglista/ranglista-nem-ittam.js',
     'js/pages/ranglista/ranglista-urlap.js',
@@ -221,6 +224,7 @@ const GOATSGAME = [
     'js/pages/goatsgame/goatsgame.js',
     'js/pages/goatsgame/goatsgame-adat.js',
     'js/pages/goatsgame/goatsgame-megjelenites.js',
+    'js/pages/goatsgame/goatsgame-lapok.js',
 ];
 
 const ADMIN = [

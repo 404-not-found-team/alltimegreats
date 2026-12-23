@@ -60,6 +60,7 @@ Néhány külön fájl:
 | `hanynapja/hanynapja-uj.js` | Az Új számláló lap: sablonok csipekként, saját javaslat, utolsó alkalom |
 | `hanynapja/hanynapja-fooldal.js` | Kezdőlap: a saját számlálók sora |
 | `kepek/kepek-kivago.js` | Négyzetes kivágás feltöltés előtt |
+| `goatsgame/goatsgame-lapok.js` | Tabella: a + gomb lapjai (új meccs, új játék, játékok kezelése) és a meccs menüje |
 | `ujdonsagok/ujdonsagok-lista.js` | **Az újdonságok listája** (az Újdonságok oldal ezt mutatja) |
 
 ## `segedek/` – általános segédek
@@ -69,7 +70,8 @@ Néhány külön fájl:
 | `nyelv.js` | Fordítások (`tr()`, `data-i18n`), szinkron a `<head>` elején |
 | `tema.js` | Téma alkalmazása, alapértelmezett téma |
 | `utvonal.js` | `ut()`: útvonal a gyökérhez képest |
-| `ablakok.js` | Az app saját üzenetei és ablakai a böngésző `alert()`/`confirm()`/`prompt()` helyett: `toast()`, `megerosites()`, `begepeloMegerosites()`, `pontBekeres()`. A `main.js` tölti be, klasszikus scriptből `window.goatsAblak`. **Ne használj `alert()`/`confirm()`-ot**, ezeket hívd. |
+| `ures-kartya.js` | Üres oldal lila kártyája: ötletek, fő gomb (Ranglista, Hány napja, Képek, Tabella) |
+| `ablakok.js` | Az app saját üzenetei és ablakai a böngésző `alert()`/`confirm()`/`prompt()` helyett: `toast()`, `megerosites()`, `begepeloMegerosites()`. A `main.js` tölti be, klasszikus scriptből `window.goatsAblak`. **Ne használj `alert()`/`confirm()`-ot**, ezeket hívd. |
 | `html-esemenyek.js` | `data-katt` / `data-valtozas` / `data-bevitel` kezelése (inline `onclick` helyett) |
 | `szin-osztaly.js` | Dinamikus szín CSS-osztályként (`--szin`), inline stílus nélkül |
 | `oldalak.js` | Az app oldalainak listája (menü, admin kapcsolók) |
