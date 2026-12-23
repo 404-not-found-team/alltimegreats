@@ -21,6 +21,9 @@ export const UJDONSAGOK = [
             'Hány napja: tömör, lenyitható sorok a napjaiddal és a helyezéseddel; új számlálónál elég kiválasztani, mit számolsz, és mikor volt utoljára',
             'Tervek: bakancslista haladás gyűrűvel, számozott tervekkel és zöld csempéken a megvalósultakkal; üres listánál egy bökéssel felvehető ötletek',
             'Tartozások: új csoportnál lépésről lépésre útmutató, és ha mindenki fizetett, „Minden rendezve” jelzés',
+            'Képek: hónapok szerinti mozaik; egy képre bökve megnézheted nagyban és el is mentheted',
+            'Tabella: új kinézet, a + gombbal vehetsz fel meccset és játékot, és egy játékhoz bármennyi meccset rögzíthettek',
+            'Üres oldalak: egy kártya megmutatja, mivel kezdhettek; a népszerű számlálók és játékok egy bökéssel felvehetők',
         ],
         en: [
             'New menu: a floating bar, at the bottom on phones and at the top on computers with every page name; a number on Debts shows how many open items you have',
@@ -38,6 +41,9 @@ export const UJDONSAGOK = [
             'Days since: compact rows with your days and your place that open on tap; for a new counter just pick what to count and when it last happened',
             'Plans: a bucket list with a progress ring, numbered plans and green tiles for the ones you’ve done; an empty list offers ideas you can add with one tap',
             'Debts: a step-by-step guide for new groups, and an “All settled” banner when nobody owes anything',
+            'Pictures: a mosaic for each month; tap a picture to view it large or save it',
+            'Standings: a new look; add matches and games with the + button, and record as many matches per game as you like',
+            'Empty pages: a card shows how to start, and popular counters and games can be added with one tap',
         ],
         de: [
             'Neues Menü: eine schwebende Leiste, auf dem Handy unten, am Computer oben mit allen Seitennamen; bei den Schulden zeigt eine Zahl deine offenen Posten',
@@ -55,6 +61,9 @@ export const UJDONSAGOK = [
             'Tage seit: kompakte, aufklappbare Zeilen mit deinen Tagen und deinem Platz; für einen neuen Zähler wählst du nur, was du zählst und wann es zuletzt war',
             'Pläne: eine Bucket List mit Fortschrittsring, nummerierten Plänen und grünen Kacheln für Erledigtes; bei leerer Liste gibt es Ideen zum Antippen',
             'Schulden: eine Schritt-für-Schritt-Anleitung für neue Gruppen und „Alles beglichen“, wenn niemand etwas schuldet',
+            'Bilder: ein Mosaik für jeden Monat; tippe auf ein Bild, um es groß zu sehen oder zu speichern',
+            'Tabelle: neues Aussehen; Partien und Spiele fügst du mit + hinzu, und pro Spiel sind beliebig viele Partien möglich',
+            'Leere Seiten: eine Karte zeigt, wie ihr anfangt; beliebte Zähler und Spiele sind mit einem Tipp hinzugefügt',
         ],
     },
     {

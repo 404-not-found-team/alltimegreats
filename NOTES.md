@@ -2,7 +2,7 @@
 - Goats-app: baráti kör PWA (tartozások, ital-ranglista, tervek, játékok, képek, Hány napja). Statikus HTML + CSS + vanilla JS (ES modulok), Supabase (auth, adatbázis, RPC-k; projekt: goatsapp, bvositlxbeqztnhdembx), service worker, i18n hu/en/de. Repó: 404-not-found-team/Goats-app (main); helyi mappa: D:\02_Dev\Goats-app.
 - Oldalak a saját mappájukban a gyökérben (app = Kezdőlap, tartozasok, ranglista, tervek, goatsgame, hanynapja, kepek, developer, ujdonsagok), jogi oldalak: `jogi/`. Élő cím: https://alltimegreats.me/
 - `js/pages/<oldal>/` – oldalankénti JS (pl. tartozasok.js, tartozasok-adat.js, tartozasok-egyenlites.js; ranglista-szuro.js, ranglista-kartyak.js, ranglista-urlap.js, ital-lap.js, ital-adatok.js, ital-kep.js)
-- `js/segedek/` – közös segédek: ablakok.js (goatsAblak: toast, megerosites, begepeloMegerosites, pontBekeres, nyit, zar, lenyilo, lenyiloFrissit), nyelv.js (tr), html-esemenyek.js (data-katt / data-valtozas / data-bevitel kötés), funkcio-kapcsolo.js, szin-osztaly.js
+- `js/segedek/` – közös segédek: ablakok.js (goatsAblak: toast, megerosites, begepeloMegerosites, nyit, zar, lenyilo, lenyiloFrissit), nyelv.js (tr), html-esemenyek.js (data-katt / data-valtozas / data-bevitel kötés), funkcio-kapcsolo.js, szin-osztaly.js
 - `js/settings/`, `js/beallitasok-modal.js` – profil és beállítások ablakai (beallitasok-sablonok.js: injectUserNavHTML, profilHelyeTelefonon)
 - `js/nav-bar.js` – lebegő menüsáv (telefonon alul, 960px fölött felül), „Több” kártya, + gomb a sáv mellett ([data-sav-plusz])
 - `css/elemek/` – közös stílusok: ablak.css (új ablak-alap + görgetés-tiltás), ablakok.css, oldal-fejlec.css, navbar.css, tartozasok-egyenlitese.css (pár-panel); `css/base/valtozok.css` – témák
@@ -74,6 +74,9 @@
 - Ranglista (2026-12-23, a natív mintájára): a többiek szavazata csak a sajátod után látszik; szavazás után az ital lapja nyitva marad. A webből maradt a szűrő, a Csoport | Saját váltó (developer kapcsoló) és a szavazat visszavonása. A „Rád vár” gomb a fejlécből kikerült, a sáv mutatja a „Nem ittam”-mal kihagyottakat is.
 - Hány napja (2026-12-23, a natív mintájára): lenyitható sorok, a nyitott állapot eszközönként megjegyezve (`goats_hn_nyitva`). Új számlálónál dátum nélkül „még sosem” lesz. A „Másik nap” nem kérdez rá, a „Ma csináltam” igen.
 - Tervek = „Bakancslista” (2026-12-23, a natív A terve): gyűrű, számozott várakozók, zöld csempék (rábökve vissza vagy törlés), üresen hat ötlet. A webből maradtak az ötletek az Új terv lapon.
+- Képek (2026-12-23, a natív mintájára): hónaponként mozaik, a méreteket a kepek-megjelenites.js osztja ki (telefonon hetesével, gépen tizennégyesével). Képre bökve menü: nagyban, mentés (iPhone-on megosztó lap), jelentés, törlés. A régi „nincs nagyítás” (FELADAT12) szabály ezzel megszűnt.
+- Tabella (2026-12-23, a natív mintájára): minden felvétel a + gomb alatt; egy játékhoz bármennyi meccs rögzíthető. A webből maradt a névre bökős játékonkénti bontás és a beírható pontszám.
+- Üres oldalak: közös lila kártya ötletekkel (js/segedek/ures-kartya.js), Képek, Tabella, Ranglista, Hány napja. A Tartozások és a Tervek a saját mintáját tartja.
 - Tartozások nyitott tétel nélkül: ha előzmény sincs, „Kezdjük el” útmutató; ha van, „Minden rendezve” sáv és az előzmények.
 - Alulról felcsúszó lap telefonon: `.ablak-hatter.alulrol` (ablak.css) + js/segedek/lap-huzas.js.
 - Telefonon a Kezdőlapon nincs látható cím; a profil a menüsávban van, nem a fejlécben. Az „ital vár rád” csak a Ranglistán látszik.

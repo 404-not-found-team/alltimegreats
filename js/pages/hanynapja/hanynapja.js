@@ -16,7 +16,7 @@ import { szamlaloNev, maiDatum, napokKozott, kulcs } from './hanynapja-seged.js'
 // a választható sablonok: a jóváhagyottak + a saját függő javaslataid (az RLS csak ezeket adja vissza)
 let sablonok = [];
 
-const MUVELETEK = { ma: maCsinaltam, masikNap: ujrakezdes, torles };
+const MUVELETEK = { ma: maCsinaltam, masikNap: ujrakezdes, torles, indul: otletInditasa };
 
 async function betoltes() {
     const { group, user } = getState();
@@ -37,6 +37,31 @@ async function betoltes() {
 }
 
 // ---------- Műveletek ----------
+
+// Dátum nélkül "még sosem". Hibánál a kiírandó szöveget adja vissza, sikernél null-t.
+async function szamlaloMentese(sablon, datum) {
+    const hiba = await szamlaloFelvetele({
+        mit: sablon.nev,
+        sablon_id: sablon.id,
+        utoljara: datum || null,
+        soha: !datum,
+        group_id: getState().group.id,
+        lathato_csoportnak: true,
+    });
+    if (!hiba) return null;
+    return hiba.code === '23505'
+        ? tr('hn_err_exists', 'Már van ilyen számlálód.')
+        : tr('err_saving', 'Nem sikerült menteni. Próbáld újra.');
+}
+
+// Az üres oldal egy ötletére bökve a számláló rögtön indul, mai kezdéssel
+async function otletInditasa(sablon, gomb) {
+    gomb.disabled = true;
+    const hiba = await szamlaloMentese(sablon, maiDatum());
+    gomb.disabled = false;
+    if (hiba) goatsAblak.toast(hiba, 'hiba');
+    else await betoltes();
+}
 
 async function felvetel({ sablonId, nev, datum }) {
     const { group } = getState();
@@ -63,18 +88,9 @@ async function felvetel({ sablonId, nev, datum }) {
         sablonok.push(data);
     }
 
-    const hiba = await szamlaloFelvetele({
-        mit: sablon.nev,
-        sablon_id: sablon.id,
-        utoljara: datum || null,
-        soha: !datum,
-        group_id: group.id,
-        lathato_csoportnak: true,
-    });
+    const hiba = await szamlaloMentese(sablon, datum);
     if (hiba) {
-        ujAllapot(hiba.code === '23505'
-            ? tr('hn_err_exists', 'Már van ilyen számlálód.')
-            : tr('err_saving', 'Nem sikerült menteni. Próbáld újra.'), true);
+        ujAllapot(hiba, true);
         return;
     }
     ujZar();

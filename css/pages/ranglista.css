@@ -42,17 +42,7 @@
     box-sizing: border-box;
 }
 
-.rl-ures-tipp {
-    margin: 0 0 12px;
-    padding: 12px 14px;
-    border-radius: 12px;
-    border: 1px dashed var(--border-color);
-    color: var(--text-secondary);
-    font-size: var(--fs-sm);
-    text-align: center;
-}
-
-.rl-ures-tipp[hidden] {
+#kategoriak-kontener[hidden] {
     display: none;
 }
 

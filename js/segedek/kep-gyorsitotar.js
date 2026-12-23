@@ -126,6 +126,22 @@ export async function kepUrlek(utvonalak) {
     return eredmeny;
 }
 
+// Egy kép fájlja (mentéshez): a helyi tárból, vagy ha ott nincs, aláírt linkről; hibánál null
+export async function kepFajl(utvonal) {
+    const cache = await cacheNyitas();
+    const talalat = cache ? await cache.match(kulcsUrl(utvonal)).catch(() => null) : null;
+    if (talalat) return talalat.blob();
+    const { data, error } = await client.storage.from(BUCKET).createSignedUrl(utvonal, ALAIRAS_LEJARAT_MP);
+    if (hibaVan(error, 'a kép aláírásakor')) return null;
+    try {
+        const valasz = await fetch(data.signedUrl);
+        return valasz.ok ? await valasz.blob() : null;
+    } catch (err) {
+        console.error('A kép letöltése nem sikerült:', err);
+        return null;
+    }
+}
+
 // Egy kép eltávolítása a helyi tárból (törléskor)
 export async function torolKepGyorsitotarbol(utvonal) {
     const url = blobUrlek.get(utvonal);

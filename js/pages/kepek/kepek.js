@@ -1,36 +1,37 @@
 // Képek oldal (kepek.html): a csoport összes képe rácsban, feltöltéssel, törléssel és jelentéssel.
-// A feltöltő neve és a dátum csak itt látszik; a főoldali galéria (js/pages/app/galeria.js) csak lapozható nézegető.
+// A feltöltő neve és a dátum csak itt látszik; a főoldali galéria (js/pages/app/galeria.js) csak nézegető.
 // Ez a vezérlő: az állapot (a képek listája) itt van, és ez köti össze az adatréteget (kepek-adat.js)
 // a megjelenítéssel (kepek-megjelenites.js).
 // - Feltöltés: négyzetes kivágás (js/pages/kepek/kepek-kivago.js), majd tömörítés (js/segedek/kep-tomorites.js);
 //   mindkettő az első feltöltéskor töltődik be
 // - Jelentés: a kep-jelentes Edge Function (public.jelentesek sor + másolat a privát "jelentett" bucketbe)
 import { ready, getState, funkcioEngedelyezett } from '../../hitelesites.js';
-import { torolKepGyorsitotarbol } from '../../segedek/kep-gyorsitotar.js';
+import { kepFajl, torolKepGyorsitotarbol } from '../../segedek/kep-gyorsitotar.js';
 import { funkcioGombTiltas, TILTVA_SZOVEG } from '../../segedek/funkcio-kapcsolo.js';
 import { betolt, ir } from '../../segedek/adat-gyorsitotar.js';
+import { lapHuzas } from '../../segedek/lap-huzas.js';
 import {
     kepekLekerese, kepTorlese, kepJelentese, kepKorlatLekerese, rlsHibaE, kepFeltoltese, kepSorRogzitese,
 } from './kepek-adat.js';
 import {
-    racsKirajzolas, menukBezarasa, allapotMutat, allapotRejtesKesobb, feltoltesGombFoglalt,
-    jelentesAblakNyitasa, jelentesAdatai, jelentesHibaMutatasa, jelentesKuldGomb, jelentesAblakZarasa,
+    kepekKirajzolasa, kepMenuNyitasa, kepNagybanNyitasa, allapotMutat, allapotRejtesKesobb, feltoltesGombFoglalt,
+    jelentesLapNyitasa, jelentesAdatai, jelentesHibaMutatasa, jelentesKuldGomb, jelentesLapZarasa,
 } from './kepek-megjelenites.js';
+
+const $ = (id) => document.getElementById(id);
 
 const KORLAT_UZENET = tr('err_image_limit', 'A csoport elérte a képkorlátot, törölj régebbi képeket.');
 
 let kepek = []; // { path, feltoltotteId, letrehozva }
+let menuKep = null;            // amelyiknek a menüje nyitva van
 let jelentendoUtvonal = null;
-
-// amit a csempék menüpontjai hívnak (callbackek a megjelenítésnek)
-const MUVELETEK = { torleskor: torolKep, jelenteskor: jelentesMegnyitas };
 
 function aktualisCsoport() {
     return getState()?.group || null;
 }
 
 function kirajzolas() {
-    racsKirajzolas(kepek, { tagok: getState()?.members || [], sajatId: getState()?.user?.id || null }, MUVELETEK);
+    kepekKirajzolasa(kepek, { menu: kepMenu, feltoltes: () => $('kepFeltoltesInput').click() });
 }
 
 // ---------- Listázás ----------
@@ -51,10 +52,48 @@ async function betoltKepek(elsoBetoltes = false) {
     }, { taroltElobb: elsoBetoltes });
 }
 
+// ---------- Egy kép menüje ----------
+
+function kepMenu(kep) {
+    menuKep = kep;
+    kepMenuNyitasa(kep);
+}
+
+// Előbb a menü záródik (a fókusz visszakerül a képre), aztán jön a művelet
+function menubol(muvelet) {
+    return () => {
+        goatsAblak.zar('kep-menu');
+        muvelet(menuKep);
+    };
+}
+
+// iPhone-on a megosztó lapon van a "Kép mentése" (a letöltés ott a Fájlok közé tenné), máshol letöltés
+async function mentesKeszulekre(kep) {
+    const blob = await kepFajl(kep.path);
+    if (!blob) {
+        goatsAblak.toast(tr('err_picture_save', 'A képet nem sikerült menteni.'), 'hiba');
+        return;
+    }
+    const nev = `atg-${kep.path.split('/').pop()}`;
+    const fajl = new File([blob], nev, { type: blob.type });
+    const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (ios && navigator.canShare?.({ files: [fajl] })) {
+        await navigator.share({ files: [fajl] }).catch(() => { /* a megosztást visszavonta */ });
+        return;
+    }
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = nev;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+
 // ---------- Törlés ----------
 
 async function torolKep(kep) {
-    if (!await goatsAblak.megerosites(tr('confirm_delete_picture', 'Biztosan törölni szeretnéd ezt a képet?'), { gomb: tr('delete', 'Törlés'), veszely: true })) return;
+    const szoveg = tr('picture_ask_delete', 'A kép végleg eltűnik a csoportból. Nem vonható vissza.');
+    if (!await goatsAblak.megerosites(szoveg, { cim: tr('picture_ask_delete_title', 'Törlöd a képet?'), gomb: tr('delete', 'Törlés'), veszely: true })) return;
 
     const hiba = await kepTorlese(kep.path);
     if (hiba) {
@@ -70,8 +109,9 @@ async function torolKep(kep) {
 
 // ---------- Jelentés ----------
 
-function jelentesMegnyitas(utvonal) {
-    if (jelentesAblakNyitasa()) jelentendoUtvonal = utvonal;
+function jelentesMegnyitas(kep) {
+    jelentendoUtvonal = kep.path;
+    jelentesLapNyitasa();
 }
 
 async function jelentesKuldes(e) {
@@ -96,7 +136,7 @@ async function jelentesKuldes(e) {
         return;
     }
 
-    jelentesAblakZarasa();
+    jelentesLapZarasa();
     jelentendoUtvonal = null;
     allapotMutat(tr('report_thanks', 'Köszönjük, a jelentést megkaptuk.'), 'ok', null);
     allapotRejtesKesobb(4000);
@@ -212,24 +252,22 @@ async function feltoltKepek(event) {
 
 // ---------- Indítás ----------
 
-const $ = (id) => document.getElementById(id);
-
 await ready;
 funkcioGombTiltas($('kepFeltoltesGomb'), 'funkcio_kepfeltoltes');
 funkcioGombTiltas($('kepFeltoltesGombRovid'), 'funkcio_kepfeltoltes');
-funkcioGombTiltas($('kepFeltoltesGombUres'), 'funkcio_kepfeltoltes');
 betoltKepek(true);
 
 $('kepFeltoltesGomb').addEventListener('click', () => $('kepFeltoltesInput').click());
 $('kepFeltoltesGombRovid').addEventListener('click', () => $('kepFeltoltesInput').click());
-// az üres állapot gombja (ha még nincs kép) ugyanazt csinálja
-$('kepFeltoltesGombUres')?.addEventListener('click', () => $('kepFeltoltesInput').click());
 $('kepFeltoltesInput').addEventListener('change', feltoltKepek);
 $('jelentesUrlap').addEventListener('submit', jelentesKuldes);
-$('jelentesMegse').addEventListener('click', jelentesAblakZarasa);
-document.addEventListener('click', (e) => {
-    if (!e.target.closest('.kepek-menu')) menukBezarasa();
-});
-document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') menukBezarasa();
-});
+$('jelentesMegse').addEventListener('click', jelentesLapZarasa);
+
+$('kep-menu-bezar').addEventListener('click', () => goatsAblak.zar('kep-menu'));
+$('kep-menu-nagy').addEventListener('click', menubol(kepNagybanNyitasa));
+$('kep-menu-ment').addEventListener('click', menubol(mentesKeszulekre));
+$('kep-menu-jelent').addEventListener('click', menubol(jelentesMegnyitas));
+$('kep-menu-torles').addEventListener('click', menubol(torolKep));
+$('kep-nagy').addEventListener('click', () => goatsAblak.zar('kep-nagy'));
+lapHuzas($('kep-menu'), () => goatsAblak.zar('kep-menu'));
+lapHuzas($('jelentes-lap'), jelentesLapZarasa);

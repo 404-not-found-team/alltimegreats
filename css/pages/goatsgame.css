@@ -1,174 +1,19 @@
+/* ==========================================================================
+   TABELLA (goatsgame/index.html): Állás és Meccsek kártya, gépen egymás mellett; a lapok tartalma
+   ========================================================================== */
+
 .goatsgame-container {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 14px;
     width: 100%;
-    max-width: 1100px;
-    margin: 20px auto;
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-    box-sizing: border-box;
-    padding: 0 10px;
-    grid-column: 1;
-}
-
-.torles-gomb {
-    background: none;
-    border: none;
-    padding: 0;
-    font: inherit;
-    cursor: pointer;
-    font-size: var(--fs-sm);
-    color: var(--text-secondary);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 32px;
-    min-height: 32px;
-    transition: color 0.15s ease;
-}
-
-.torles-gomb:hover {
-    color: var(--hiba-color);
-}
-
-.jatekok {
-    margin: 0 auto;
-    width: 100%;
-    max-height: 600px;
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
-    background-color: var(--card-bg);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-    border-radius: 16px;
-    border: 1px solid var(--border-color);
-    padding: 20px;
+    padding-bottom: 40px;
     box-sizing: border-box;
 }
 
-.jatek-fejlec {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    width: 100%;
-    border-bottom: 1px solid var(--border-color);
-    padding-bottom: 10px;
-}
-
-.jatek-fejlec h2 {
-    margin: 0;
-    color: var(--text-primary);
-    font-size: var(--fs-xl);
-}
-
-.jatek-lista {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    overflow-y: auto;
-}
-
-.jatek-lista::-webkit-scrollbar {
-    width: 6px;
-}
-
-.jatek-lista::-webkit-scrollbar-thumb {
-    background: var(--border-color);
-    border-radius: 4px;
-}
-
-/* egy játék a listában: sima sor, a következőtől vékony vonal választja el (nincs doboz a dobozban) */
-.jatek-elem {
-    display: flex;
-    width: 100%;
-    min-height: 52px;
-    padding: 8px 0;
-    justify-content: space-between;
-    align-items: center;
-    box-sizing: border-box;
-    color: var(--text-primary);
-}
-
-.jatek-elem + .jatek-elem {
-    border-top: 1px solid var(--border-color);
-}
-
-.jatek-elem span {
-    font-weight: 600;
-    letter-spacing: 0.5px;
-}
-
-.teljesit-gomb {
-    margin-right: 10px;
-    cursor: pointer;
-    padding: 8px 16px;
-    border-radius: 10px;
-    border: none;
-    background-color: var(--accent-color);
-    color: var(--on-accent);
-    font-weight: bold;
-    font-size: var(--fs-sm);
-    transition: opacity 0.2s ease, transform 0.1s ease, background-color 0.2s ease;
-}
-
-.teljesit-gomb:hover:not(:disabled) {
-    opacity: 0.9;
-    transform: scale(1.03);
-}
-
-.teljesit-gomb:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-    background-color: var(--border-color);
-    color: var(--text-secondary);
-}
-
-.gomb-uj-jatek {
-    background-color: var(--accent-color);
-    color: var(--on-accent);
-    border: none;
-    padding: 10px 18px;
-    border-radius: 8px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background-color 0.2s ease, transform 0.1s ease;
-}
-
-.gomb-uj-jatek:hover {
-    background-color: var(--accent-hover);
-    transform: scale(1.02);
-}
-
-.gomb-uj-jatek:active {
-    transform: scale(0.98);
-}
-
-.jatekok {
-    padding: 15px;
-}
-
-.jatek-nev {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    min-width: 0;
-}
-
-.jatek-potty {
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    flex-shrink: 0;
-    background: var(--szin-elenk);
-}
-
-.ures-uzenet {
-    margin: 4px 0;
-    color: var(--text-secondary);
-    font-size: var(--fs-sm);
-}
-
-/* --- Színek: a --szin változót a szinOsztaly() osztálya adja (nincs inline stílus). A --szin-elenk a tag
-   vagy a játék színe, de legalább ilyen világos (oklch), hogy a sötétre választott szín is jól látsszon. --- */
+/* Színek: a --szin változót a szinOsztaly() osztálya adja (nincs inline stílus). A --szin-elenk a tag
+   vagy a játék színe, de legalább ilyen világos (oklch), hogy a sötétre választott szín is jól látsszon. */
 .szines {
     --szin-elenk: var(--szin, var(--ok-color));
 }
@@ -179,43 +24,55 @@
     }
 }
 
-/* --- Közös kártya (Állás, Meccsek) --- */
 .gg-kartya {
-    background-color: var(--card-bg);
-    border: 1px solid var(--border-color);
-    border-radius: 18px;
-    padding: 16px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
     min-width: 0;
+    padding: 16px;
+    border: 1px solid var(--uveg-keret);
+    border-radius: 26px;
+    background: var(--card-bg);
+}
+
+.gg-kartya[hidden] {
+    display: none;
 }
 
 .gg-kartya-fej {
     display: flex;
-    justify-content: space-between;
     align-items: baseline;
+    justify-content: space-between;
     gap: 10px;
-    margin-bottom: 12px;
 }
 
 .gg-kartya-fej h2 {
     margin: 0;
-    font-size: var(--fs-xl);
     color: var(--text-primary);
+    font-size: 1.35rem;
 }
 
 .gg-halvany {
+    margin: 0;
     color: var(--text-secondary);
     font-size: var(--fs-sm);
+}
+
+.jatek-potty {
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--szin-elenk);
 }
 
 /* sáv: a kitöltés hossza osztály (sav-0 … sav-20 = 0–100%, 5%-onként), a színe a sor --szin-elenk-je */
 .sav {
     display: block;
-    height: 6px;
-    border-radius: 3px;
-    background: color-mix(in srgb, var(--szin-elenk) 20%, transparent);
+    height: 7px;
     overflow: hidden;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--szin-elenk) 25%, transparent);
 }
 
 .sav-tolt {
@@ -247,23 +104,12 @@
 .sav-19 { width: 95%; }
 .sav-20 { width: 100%; }
 
-.monogram {
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-    flex-shrink: 0;
+/* ---------- Állás ---------- */
+.allas-lista,
+.meccs-lista {
     display: grid;
-    place-items: center;
-    font-weight: 700;
-    background: var(--szin-elenk);
-    color: var(--szines-felirat);
-}
-
-/* --- Állás --- */
-.allas-lista {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
 }
 
 .allas-sor {
@@ -271,111 +117,99 @@
     align-items: center;
     gap: 12px;
     width: 100%;
-    padding: 12px;
-    border-radius: 14px;
-    border: 1px solid color-mix(in srgb, var(--szin-elenk) 55%, transparent);
-    background: linear-gradient(90deg,
-        color-mix(in srgb, var(--szin-elenk) 34%, var(--card-bg)),
-        color-mix(in srgb, var(--szin-elenk) 12%, var(--card-bg)));
+    padding: 10px 14px;
+    border: 1px solid color-mix(in srgb, var(--szin, var(--ok-color)) 55%, transparent);
+    border-radius: 20px;
+    background: color-mix(in srgb, var(--szin-elenk) 16%, transparent);
     color: var(--text-primary);
     font: inherit;
     text-align: left;
     cursor: pointer;
-    transition: transform 0.1s ease;
-}
-
-.allas-sor:active {
-    transform: scale(0.99);
-}
-
-.allas-sor:focus-visible {
-    outline: 2px solid var(--accent-color);
-    outline-offset: 2px;
 }
 
 .allas-hely {
-    width: 18px;
-    flex-shrink: 0;
-    text-align: center;
-    font-weight: 700;
+    flex: none;
+    min-width: 12px;
     color: var(--text-secondary);
 }
 
 .allas-nev {
+    display: grid;
     flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
     gap: 6px;
+    min-width: 0;
 }
 
-.allas-nev-szoveg {
-    font-weight: 600;
-    font-size: var(--fs-lg);
+.allas-nev-szoveg,
+.meccs-nev,
+.meccs-cim {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
+.allas-nev-szoveg {
+    font-weight: 700;
+}
+
 .allas-pont {
-    font-size: var(--fs-xxl);
-    font-weight: 800;
+    font-size: 1.6rem;
+    font-weight: 700;
     font-variant-numeric: tabular-nums;
+    line-height: 1;
 }
 
 .allas-bontas {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
-    padding: 0 0 4px 42px;
+    padding: 0 4px 4px;
 }
 
 .allas-bontas[hidden] {
     display: none;
 }
 
-.bontas-chip {
+.bontas-csip {
     display: inline-flex;
     align-items: center;
     gap: 6px;
     padding: 4px 10px;
     border-radius: 999px;
     background: var(--inner-bg);
-    border: 1px solid var(--border-color);
-    font-size: var(--fs-xs);
     color: var(--text-primary);
-}
-
-.bontas-potty {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--szin-elenk);
+    font-size: var(--fs-xs);
+    overflow-wrap: anywhere;
 }
 
 .allas-tipp {
-    margin: 10px 0 0;
     text-align: center;
 }
 
-/* --- Meccsek --- */
-.meccs-szuro {
+/* ---------- Meccsek ---------- */
+.meccs-csipek {
     display: flex;
-    gap: 6px;
+    gap: 8px;
     overflow-x: auto;
-    margin-bottom: 12px;
+    /* a fókuszkeretnek hely, hogy a görgetés ne vágja le */
+    margin: -3px;
+    padding: 3px;
     scrollbar-width: none;
 }
 
-.meccs-szuro[hidden] {
+.meccs-csipek[hidden] {
     display: none;
 }
 
-.szuro-chip {
-    flex-shrink: 0;
-    padding: 7px 14px;
+.meccs-csip {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 7px;
+    min-height: 40px;
+    padding: 0 14px;
+    border: 0;
     border-radius: 999px;
-    border: 1px solid var(--border-color);
     background: var(--inner-bg);
     color: var(--text-primary);
     font: inherit;
@@ -383,140 +217,286 @@
     cursor: pointer;
 }
 
-.szuro-chip[aria-pressed="true"] {
+.meccs-csip[aria-pressed="true"] {
     background: var(--accent-color);
-    border-color: transparent;
     color: var(--on-accent);
-    font-weight: 600;
-}
-
-.meccs-lista {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    max-height: 640px;
-    overflow-y: auto;
+    font-weight: 700;
 }
 
 .meccs-kartya {
-    padding: 10px 12px 12px 14px;
-    border-radius: 14px;
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    padding: 6px 14px 12px 19px;
+    overflow: hidden;
+    border-radius: 18px;
     background: var(--inner-bg);
-    border-left: 5px solid var(--szin-elenk);
+}
+
+.meccs-kartya::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 5px;
+    background: var(--szin-elenk);
 }
 
 .meccs-fej {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    gap: 8px;
-    margin-bottom: 6px;
+    gap: 4px;
 }
 
 .meccs-cim {
+    flex: 1;
     margin: 0;
-    font-size: var(--fs-base);
     color: var(--text-primary);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    font-size: var(--fs-base);
 }
 
-.meccs-fej-jobb {
-    display: inline-flex;
-    align-items: center;
-    gap: 2px;
-    flex-shrink: 0;
-}
-
-.meccs-datum {
+.meccs-menu-gomb {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    margin-right: -12px;
+    padding: 0;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
     color: var(--text-secondary);
-    font-size: var(--fs-sm);
+    cursor: pointer;
+}
+
+.meccs-menu-gomb:hover {
+    color: var(--text-primary);
 }
 
 .meccs-sor {
     display: grid;
-    grid-template-columns: minmax(56px, 30%) 1fr 28px;
+    grid-template-columns: minmax(56px, 30%) minmax(0, 1fr) auto;
     align-items: center;
     gap: 10px;
-    margin: 6px 0;
-    font-size: var(--fs-sm);
     color: var(--text-primary);
-}
-
-.meccs-sor .sav {
-    height: 10px;
-    border-radius: 5px;
-}
-
-.meccs-nev {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    font-size: var(--fs-sm);
 }
 
 .meccs-pont {
-    text-align: right;
+    min-width: 20px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
+    text-align: right;
 }
 
-/* --- Meccs módosítása helyben (C terv): a ceruzára a kártya −/+ mezőkre vált --- */
-.szerkeszt-gomb:hover {
+.meccs-tobb {
+    min-height: 44px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
     color: var(--accent-text);
-}
-
-.meccs-kartya.halvany {
-    opacity: 0.45;
-}
-
-.meccs-szerkeszto {
-    outline: 2px solid var(--accent-color);
-    outline-offset: -2px;
-}
-
-.meccs-szerkeszto .app-pont-lista {
-    gap: 6px;
-    margin-top: 4px;
-}
-
-.meccs-szerkeszto .app-pont-sor {
-    padding: 4px 0;
-    border: 0;
-    background: none;
-}
-
-.meccs-szerkeszto .app-pont-nev {
-    font-size: var(--fs-sm);
-}
-
-.meccs-szerkeszto-gombok {
-    display: flex;
-    justify-content: flex-end;
-    gap: 8px;
-    margin-top: 10px;
-}
-
-.meccs-szerkeszto-gombok button {
-    min-height: 40px;
-    padding: 0 16px;
-    border-radius: 10px;
-    border: 0;
     font: inherit;
-    font-weight: 600;
+    font-weight: 700;
     cursor: pointer;
 }
 
-.meccs-szerkeszto-gombok .app-gomb-masodlagos {
-    border: 1px solid var(--border-color);
+.meccs-tobb:hover {
+    background: var(--inner-bg);
 }
 
-.meccs-szerkeszto-gombok button:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
+/* ---------- Lapok ---------- */
+.felvetel-sorok,
+.jatekok-lista,
+.meccs-menu-gombok,
+.pont-lista {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
 }
 
-.meccs-szerkeszto-gombok button:focus-visible {
-    outline: 2px solid var(--accent-text);
-    outline-offset: 2px;
+.felvetel-sor,
+.jatekok-sor {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px;
+    border: 0;
+    border-radius: 16px;
+    background: var(--inner-bg);
+    color: var(--text-primary);
+    font: inherit;
+    text-align: left;
+}
+
+.felvetel-sor {
+    cursor: pointer;
+}
+
+.felvetel-sor:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--accent-color) 12%, var(--inner-bg));
+}
+
+.felvetel-sor:disabled {
+    opacity: 0.55;
+    cursor: default;
+}
+
+.felvetel-ikon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--accent-color) 20%, transparent);
+    color: var(--accent-text);
+}
+
+.felvetel-ikon.zold {
+    background: color-mix(in srgb, var(--ok-color) 18%, transparent);
+    color: var(--ok-color);
+}
+
+.felvetel-ikon.piros {
+    background: color-mix(in srgb, var(--hiba-color) 18%, transparent);
+    color: var(--hiba-color);
+}
+
+.felvetel-sor strong,
+.felvetel-sor small,
+.jatekok-nev strong,
+.jatekok-nev small {
+    display: block;
+}
+
+.felvetel-sor small,
+.jatekok-nev small {
+    color: var(--text-secondary);
+    font-size: var(--fs-sm);
+}
+
+.jatekok-nev {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.jatekok-sor {
+    padding-right: 6px;
+}
+
+.lap-torles {
+    min-height: 44px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--hiba-color);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.lap-torles:hover {
+    background: color-mix(in srgb, var(--hiba-color) 12%, transparent);
+}
+
+#meccs-menu-cim {
+    overflow-wrap: anywhere;
+    outline: none;
+}
+
+.pont-lista {
+    margin-top: 16px;
+}
+
+.pont-sor {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.pont-nev {
+    flex: 1;
+    min-width: 0;
+    margin-left: 4px;
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+}
+
+.pont-gomb {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--accent-color) 20%, transparent);
+    color: var(--accent-text);
+    font: inherit;
+    font-size: 1.25rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.pont-mezo {
+    width: 60px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 1.1rem;
+    font-weight: 700;
+    text-align: center;
+    appearance: textfield;
+}
+
+.pont-mezo::-webkit-inner-spin-button,
+.pont-mezo::-webkit-outer-spin-button {
+    margin: 0;
+    appearance: none;
+}
+
+.allas-sor:focus-visible,
+.meccs-csip:focus-visible,
+.meccs-menu-gomb:focus-visible,
+.meccs-tobb:focus-visible,
+.felvetel-sor:focus-visible,
+.lap-torles:focus-visible,
+.pont-gomb:focus-visible,
+.pont-mezo:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 1px;
+}
+
+/* ---------- Telefon: nincs oldalcím (a sávban látszik), a + gomb a sáv mellett van ---------- */
+@media (max-width: 959.98px) {
+    .fejlec-gombok-tarolo {
+        padding: 0;
+    }
+
+    .fejlec-gombok-tarolo h1 {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+}
+
+/* ---------- Gép: balra az állás, jobbra a meccsek ---------- */
+@media (min-width: 960px) {
+    .jobb-sav:has(.goatsgame-container) {
+        max-width: 1040px;
+    }
+
+    .goatsgame-container:has(#allas:not([hidden])) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 28px;
+    }
 }

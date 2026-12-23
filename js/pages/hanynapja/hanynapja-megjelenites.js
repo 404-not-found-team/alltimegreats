@@ -1,10 +1,10 @@
 // Hány napja – megjelenítés, a natív app mintájára: számlálónként egy lenyitható sor (nagy szám, név, rekord és
 // helyezés; nyitva a csoport rangsora és a gombok). Az adatbázist nem ismeri; ha a felhasználó csinál valamit,
 // a vezérlőtől kapott callbacket hívja meg:
-//   muveletek = { ma(h), masikNap(h, datum), torles(h) }
+//   muveletek = { ma(h), masikNap(h, datum), torles(h), indul(sablon, gomb) }
 // Amit a csoport számol, de te nem: külön szakaszban (telefonon alul, gépen jobbra), gombok nélkül.
-import { szamlaloNev, maiDatum, napokOta, kulcs } from './hanynapja-seged.js';
-import { uresAllapot } from '../../segedek/ures-allapot.js';
+import { szamlaloNev, maiDatum, napokOta, kulcs, sablonNev } from './hanynapja-seged.js';
+import { uresKartya } from '../../segedek/ures-kartya.js';
 import { elem, sajatAzonosito, teVagyNev } from '../tartozasok/tartozasok-tagok.js';
 
 // Statikus (megbízható) ikonok
@@ -160,6 +160,20 @@ function szamlaloSor({ k, enyem, sorok }, sorszam, sablonok, muveletek) {
 
 // ---------- Az oldal ----------
 
+// Még nincs saját számláló: hat népszerű közül egy bökéssel indítható (mai kezdéssel), vagy jöhet saját
+function uresOldal(sablonok, muveletek) {
+    const otletek = sablonok.filter(x => x.jovahagyva).slice(0, 6);
+    return uresKartya({
+        cim: tr('hn_empty_title', 'Még nincs számlálód'),
+        leiras: tr('hn_empty_text', 'Válassz egyet, és már indul is a számolás. Később a többiekkel is összevetheted.'),
+        otletCim: tr('hn_popular', 'Népszerű számlálók'),
+        otletek: otletek.map(sablonNev),
+        onOtlet: (i, gomb) => muveletek.indul(otletek[i], gomb),
+        gomb: tr('hn_own_counter', 'Saját számláló'),
+        katt: () => document.getElementById('hn-uj-nyito').click(),
+    });
+}
+
 export function kirajzolas(osszes, sablonok, muveletek) {
     const en = sajatAzonosito();
     // számlálónként: sablonos a sablon_id, a régi (sablon nélküli) a neve szerint
@@ -176,13 +190,7 @@ export function kirajzolas(osszes, sablonok, muveletek) {
 
     document.getElementById('sajat-szamlalok').replaceChildren(...(sajat.length
         ? sajat.map((c, i) => szamlaloSor(c, i, sablonok, muveletek))
-        : [uresAllapot({
-            ikon: 'ora',
-            cim: tr('hn_empty_title', 'Még nincs számlálód'),
-            szoveg: tr('hn_empty_text', 'Számold, mióta nem volt valami: sörözés, energiaital, edzés. Később a többiekkel is összevetheted.'),
-            gomb: tr('hn_add_counter', 'Számláló hozzáadása'),
-            katt: () => document.getElementById('hn-uj-nyito').click(),
-        })]));
+        : [uresOldal(sablonok, muveletek)]));
     document.getElementById('csoport-szamlalok').hidden = !tobbi.length;
     document.getElementById('csoport-sorok').replaceChildren(...tobbi.map((c, i) => szamlaloSor(c, i, sablonok, muveletek)));
 }

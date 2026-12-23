@@ -1,0 +1,102 @@
+/* ==========================================================================
+   ÜRES OLDAL KÁRTYÁJA (js/segedek/ures-kartya.js): lila kártya, ötletek, fő gomb, halkabb második gomb
+   ========================================================================== */
+
+.ures-kartya {
+    display: grid;
+    width: 100%;
+}
+
+.ures-kartya-fej {
+    padding: 16px;
+    border: 1px solid var(--uveg-keret);
+    border-radius: 22px;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--accent-color) 45%, transparent), transparent), var(--card-bg);
+}
+
+.ures-kartya-cim {
+    margin: 0;
+    color: var(--text-primary);
+    font-size: 1.25rem;
+    font-weight: 800;
+}
+
+.ures-kartya-leiras {
+    margin: 4px 0 0;
+    color: var(--text-secondary);
+    font-size: var(--fs-sm);
+    line-height: 1.45;
+}
+
+.ures-kartya-otlet-cim {
+    margin: 18px 4px 0;
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.ures-kartya-otletek {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.ures-kartya-otlet {
+    min-height: 40px;
+    padding: 0 14px;
+    border: 1px solid color-mix(in srgb, var(--accent-color) 50%, transparent);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--accent-text);
+    font: inherit;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.ures-kartya-otlet::before {
+    content: "+ ";
+}
+
+.ures-kartya-otlet:hover,
+.ures-kartya-masodlagos:hover {
+    background: color-mix(in srgb, var(--accent-color) 14%, transparent);
+}
+
+.ures-kartya-otlet:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.ures-kartya .ablak-lab-gomb {
+    margin-top: 16px;
+}
+
+.ures-kartya-masodlagos {
+    min-height: 44px;
+    margin-top: 6px;
+    border: 0;
+    border-radius: 14px;
+    background: transparent;
+    color: var(--accent-text);
+    font: inherit;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.ures-kartya-otlet:focus-visible,
+.ures-kartya-masodlagos:focus-visible {
+    outline: 3px solid var(--accent-color);
+    outline-offset: 1px;
+}
+
+@media (min-width: 960px) {
+    .ures-kartya .ablak-lab-gomb,
+    .ures-kartya-masodlagos {
+        max-width: 360px;
+    }
+}

@@ -18,6 +18,7 @@
 
     /* Témától független, szándékosan rögzített színek */
     --fenykep-szoveg: #ffffff;      /* fénykép / sötét áttetsző sáv fölötti felirat */
+    --fenykep-hatter: #000000;      /* egy kép nagy nézete mögött */
     --kapcsolo-gomb: #ffffff;       /* a kapcsolók (toggle) kerek fogantyúja */
     --monogram-szoveg: #ffffff;     /* a tag saját színű körén a monogram */
     --szines-felirat: #15121f;
