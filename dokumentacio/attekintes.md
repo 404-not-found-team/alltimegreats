@@ -158,7 +158,6 @@ A fontosabb táblák:
 | `italok`, `ital_kategoriak`, `ital_osszetevok`, `ital_szavazatok`, `ital_csoport_szintek`, `ital_ranglista_naplo` | Italkatalógus, kategóriák, receptek, a tagok szavazatai, a csoportok eredménye (a szavazatokból számolva), a csoport-szintek változásainak naplója. |
 | `kepek`, `jelentesek` | Galériaképek adatai; jelentések. A fájlok a `kepek` és a privát `jelentett` bucketben vannak. |
 | `goatgame_*` | Goats Game: játékok, meccsek, pontok, színek. |
-| `jatek_szabalyok`, `jatek_lepesek`, `jatek_javaslatok` | Játékszabályok. |
 | `app_kapcsolok`, `app_beallitasok` | Globális kapcsolók (oldalak/funkciók ki-be), számértékű beállítások. |
 | `push_feliratkozasok` | Eszközönkénti push-feliratkozások (csak RPC-n írható). |
 | `naptar_szinkron`, `naptar_megosztasok` | Ki kapcsolta be a Google Naptár szinkront (saját sor), és kivel van megosztva melyik csoportnaptár (csak a szerver). |
