@@ -327,3 +327,17 @@ body.csoport-nelkul :is(.container-tartozasok, .tervek-oldal-tartalom, .hn-oldal
     outline-offset: 2px;
 }
 
+/* Kerek monogram a tag színével (js/pages/tartozasok/tartozasok-tagok.js: tagAvatar) */
+.tag-avatar {
+    display: inline-grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--szin, var(--text-secondary));
+    color: var(--monogram-szoveg);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}

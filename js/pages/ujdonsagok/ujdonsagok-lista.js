@@ -15,6 +15,9 @@ export const UJDONSAGOK = [
             'Tartozások: új kinézet nagy egyenleggel; ha valakivel egymásnak is tartoztok, egy gombbal egyenlíthettek',
             'Tartozások: egy tételt balra húzva (gépen fölé állva) jelölheted kifizetettnek vagy törölheted, rábökve a részleteit látod',
             'Új tartozás: a nevek mellett rögtön látszik, kire mennyi jut, és bárkié átírható, a többi magától igazodik',
+            'Ranglista: új kinézet, a szintek saját színű kártyákon; a darabszámra bökve a szint összes itala látszik',
+            'Ranglista: az italra bökve alulról felcsúszó lapon látod a csoport szintjét, és a szavazatod után azt is, ki mire szavazott',
+            'Gyors értékelés: kártyapakli, S–D gombokkal szavazol, balra húzva „Nem ittam”; a kihagyottakat később is elérheted',
         ],
         en: [
             'New menu: a floating bar, at the bottom on phones and at the top on computers with every page name; a number on Debts shows how many open items you have',
@@ -26,6 +29,9 @@ export const UJDONSAGOK = [
             'Debts: a new look with your balance up front; if you and someone owe each other, one button settles it',
             'Debts: swipe an item left (or hover over it on a computer) to mark it paid or delete it, tap it for details',
             'New debt: each person’s share shows next to their name and can be changed, the rest adjusts by itself',
+            'Tier list: a new look with a card in its own colour for each tier; tap the count to see every drink in it',
+            'Tier list: tap a drink to see the group’s tier on a sheet, and once you have voted, who voted what',
+            'Quick rating: a deck of cards, vote with the S–D buttons or swipe left for “Haven’t tried”; skipped drinks stay available',
         ],
         de: [
             'Neues Menü: eine schwebende Leiste, auf dem Handy unten, am Computer oben mit allen Seitennamen; bei den Schulden zeigt eine Zahl deine offenen Posten',
@@ -37,6 +43,9 @@ export const UJDONSAGOK = [
             'Schulden: neues Aussehen mit großem Kontostand; wenn ihr euch gegenseitig etwas schuldet, gleicht ein Knopf es aus',
             'Schulden: einen Posten nach links wischen (am Computer mit der Maus darüber) zum Bezahlen oder Löschen, antippen für Details',
             'Neue Schuld: neben jedem Namen steht der Anteil, er lässt sich ändern, der Rest passt sich an',
+            'Rangliste: neues Aussehen mit einer eigenen Farbkarte je Stufe; ein Tipp auf die Anzahl zeigt alle Getränke darin',
+            'Rangliste: ein Tipp auf ein Getränk zeigt die Stufe der Gruppe und nach deiner Stimme auch, wer wie gestimmt hat',
+            'Schnellbewertung: ein Kartenstapel, abstimmen mit S–D oder nach links wischen für „Nicht probiert“; Übersprungenes bleibt erreichbar',
         ],
     },
     {

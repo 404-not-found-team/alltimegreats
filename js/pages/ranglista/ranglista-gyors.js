@@ -1,17 +1,19 @@
 // Ranglista: „Rád vár” és a gyors értékelés.
 // Rád vár = olyan ital, amit a csoport már besorolt, de te még nem szavaztál rá. A ranglista tetején egy sáv
-// mutatja, hány ilyen van; az „Értékelem” ablakban egyesével jönnek, és egy bökéssel szavazol (adatlap nélkül).
+// mutatja, hány ilyen van; rábökve kártyapakliként jönnek, és egy bökéssel szavazol.
 // A csoport helyezése csak a szavazatod után látszik, hogy ne befolyásoljon.
-// A „Nem ittam” csak ebből a sorból veszi ki az italt (a böngészőben, csoportonként megjegyezve); az adatlapon
-// később ugyanúgy szavazhatsz rá. A kategóriaszűrő itt is érvényes (ranglista-szuro.js).
+// A „Nem ittam” (vagy a kártya balra húzása) csak ebből a sorból veszi ki az italt (a böngészőben, csoportonként
+// megjegyezve). Ha már csak ilyenek maradtak, a sáv halványabban megmarad, és azokat hozza elő. A kategóriaszűrő itt is érvényes (ranglista-szuro.js).
 
 import { allapot } from './ranglista-allapot.js';
-import { italAdat, italFajtaNev, italKepElem } from './ranglista-kartyak.js';
+import { adatDobozok, italAdat, italSzinOsztaly, nagyKep, osszetetel, receptje } from './ital-adatok.js';
+import { ujElem } from './ranglista-seged.js';
 import { kartyaLathato } from './ranglista-szuro.js';
 import { nemIttamHozzaad, nemIttamLista, rejtettMentese } from './ranglista-nem-ittam.js';
 
 const TIER_SORREND = ['S', 'A', 'B', 'C', 'D'];
 const EREDMENY_IDO = 900; // ennyi ideig látszik a "Te: A · Csoport: B", mielőtt jön a következő
+const REPULES_IDO = 200; // a balra elhúzott kártya ennyi idő alatt tűnik el
 
 let szavazFn = null; // (elemId, italId, tier) => csoport szintje | null | false (hiba); a ranglista.js adja
 let sor = [];        // a még hátralévő kártyák id-ja ('ital-12')
@@ -23,7 +25,7 @@ const vanCsoport = () => !!window.goatsAuth?.getState()?.group?.id;
 
 // ---------- Melyik ital vár rád ----------
 
-// kihagyottakkal: a "Nem ittam"-mal kivett italok is bekerülnek, a sor végére (a fejléc gombja így nyitja)
+// kihagyottakkal: a "Nem ittam"-mal kivett italok is bekerülnek, a sor végére
 function radVarItalok(kihagyottakkal = false) {
     const en = sajatId();
     if (!vanCsoport() || !en) return [];
@@ -51,31 +53,20 @@ function radVarItalok(kihagyottakkal = false) {
     return [...lista, ...(kihagyottakkal ? kihagyottLista : [])].map(e => e.id);
 }
 
-// A sáv a ranglista tetején: csak akkor látszik, ha van mire szavazni
+// A sáv a ranglista tetején: hány ital vár rád; ha csak "Nem ittam"-mal kihagyottak maradtak, halványabban azok
 export function frissitsRadVar() {
     const sav = document.getElementById('rl-rad-var');
     if (!sav) return;
-    const n = radVarItalok().length;
+    const uj = radVarItalok().length;
+    const n = uj || radVarItalok(true).length;
     sav.hidden = n === 0;
-    document.getElementById('rl-rad-var-cim').textContent = tr('waiting_for_you', '{n} ital vár rád', { n });
-    frissitsRadVarGombot(n);
-}
-
-// A fejléc gombja a szűrő mellett: csoporttagnak mindig látszik (0-nál a "Mindent értékeltél" nyílik),
-// a kis szám a még értékeletlen italokat mutatja
-function frissitsRadVarGombot(n) {
-    const csoportban = vanCsoport() && !!sajatId();
-    ['rad-var-gomb', 'rad-var-gomb-rovid'].forEach(id => {
-        const gomb = document.getElementById(id);
-        if (!gomb) return;
-        gomb.hidden = !csoportban;
-        gomb.title = tr('waiting_for_you', '{n} ital vár rád', { n });
-    });
-    const szam = document.getElementById('rad-var-szam');
-    if (szam) {
-        szam.hidden = n === 0;
-        szam.textContent = n > 99 ? '99+' : String(n);
-    }
+    sav.classList.toggle('halvany', uj === 0);
+    document.getElementById('rl-rad-var-cim').textContent = uj
+        ? tr('waiting_for_you', '{n} ital vár rád', { n })
+        : tr('skipped_drinks', '{n} italt még nem ittál', { n });
+    document.getElementById('rl-rad-var-alcim').textContent = uj
+        ? tr('rate_quickly', 'Értékeld őket gyorsan')
+        : tr('skipped_drinks_sub', 'Ha közben megkóstoltad, értékeld');
 }
 
 // ---------- Az ablak ----------
@@ -85,19 +76,20 @@ export function gyorsErtekelesBekotese(szavaz) {
     document.querySelectorAll('#gyors-ertekeles .gyors-tier').forEach(gomb => {
         gomb.addEventListener('click', () => szavazas(gomb.dataset.tier));
     });
-    document.getElementById('gyors-nem-ittam')?.addEventListener('click', nemIttam);
+    document.getElementById('gyors-nem-ittam').addEventListener('click', nemIttam);
+    kartyaHuzas(document.getElementById('gyors-pakli'));
 }
 
-// A fejléc gombja: a még értékeletlenek, utánuk a korábban "Nem ittam"-mal kihagyottak is
-export function nyisdRadVarLista() {
-    nyisdGyorsErtekeles(true);
-}
-
-export function nyisdGyorsErtekeles(kihagyottakkal = false) {
-    sor = radVarItalok(kihagyottakkal === true);
+export function nyisdGyorsErtekeles() {
+    if (!vanCsoport()) return;
+    sor = radVarItalok();
+    if (!sor.length) sor = radVarItalok(true);
     osszesen = sor.length;
-    if (!osszesen && !vanCsoport()) return;
-    kirajzol(); // ha nincs mit értékelni, a "Mindent értékeltél" jelenik meg
+    if (!osszesen) {
+        goatsAblak.toast(tr('all_rated', 'Mindent értékeltél'), 'siker');
+        return;
+    }
+    kirajzol();
     goatsAblak.nyit('gyors-ertekeles', { bezaras: zardGyorsErtekeles });
 }
 
@@ -110,32 +102,42 @@ function gombokTiltasa(tiltva) {
     document.querySelectorAll('#gyors-ertekeles .gyors-tier, #gyors-nem-ittam').forEach(g => { g.disabled = tiltva; });
 }
 
-// Az aktuális ital (vagy ha elfogyott, a "Mindent értékeltél")
+// Egy kártya a pakliban: nagy kép, név, adatdobozok, koktélnál az összetétel is
+function pakliKartya(elemId, hanyadik) {
+    const ital = italAdat(elemId);
+    const kartya = ujElem('div', `gyors-kartya ital-szinu ${italSzinOsztaly(ital)}`);
+    kartya.dataset.hely = hanyadik;
+    kartya.dataset.theme = 'graphite'; // minden témában sötét, mint az ital lapja
+    const kepHely = ujElem('div', 'gyors-kartya-kep');
+    kepHely.append(nagyKep(ital));
+    kartya.append(kepHely, ujElem('h3', 'gyors-kartya-nev', ital.nev || ''), adatDobozok(ital));
+    if (receptje(ital).length) kartya.append(osszetetel(ital, 5));
+    if (hanyadik > 0) {
+        kartya.setAttribute('aria-hidden', 'true');
+        return kartya;
+    }
+    // ha korábban "Nem ittam"-mal kihagytad, ezt egy sor jelzi; szavazás után itt az eredmény
+    const eredmeny = ujElem('p', 'gyors-eredmeny', nemIttamLista().includes(ital.id) ? tr('skipped_earlier', 'Korábban: nem ittam') : '');
+    eredmeny.id = 'gyors-eredmeny';
+    eredmeny.setAttribute('aria-live', 'polite');
+    kartya.append(eredmeny);
+    return kartya;
+}
+
+// A pakli teteje (mögötte a következő kettő); ha elfogyott, magától bezárul
 function kirajzol() {
-    const elemId = sor[0];
-    const ital = elemId ? italAdat(elemId) : null;
-    const kesz = !ital;
-    document.getElementById('gyors-ital').hidden = kesz;
-    document.getElementById('gyors-tierek').hidden = kesz;
-    document.getElementById('gyors-nem-ittam').hidden = kesz;
-    document.getElementById('gyors-kesz').hidden = !kesz;
-
+    if (!sor.length) {
+        zardGyorsErtekeles();
+        if (!radVarItalok(true).length) goatsAblak.toast(tr('all_rated', 'Mindent értékeltél'), 'siker');
+        return;
+    }
+    const kesz = osszesen - sor.length;
     const haladas = document.getElementById('gyors-haladas');
-    haladas.max = Math.max(osszesen, 1);
-    haladas.value = osszesen - sor.length;
-    document.getElementById('gyors-szamlalo').textContent = kesz ? ''
-        : tr('n_of_m', '{n} / {m}', { n: osszesen - sor.length + 1, m: osszesen });
-    if (kesz) return;
-
-    const kep = italKepElem(ital);
-    kep.id = 'gyors-kep';
-    document.getElementById('gyors-kep-hely').replaceChildren(kep);
-    window.italKep.kitoltes(ital.kep_forma);
-    document.getElementById('gyors-nev').textContent = ital.nev || '';
-    document.getElementById('gyors-fajta').textContent = italFajtaNev(ital);
-    // ha korábban "Nem ittam"-mal kihagytad, ezt egy sor jelzi
-    document.getElementById('gyors-eredmeny').textContent = nemIttamLista().includes(ital.id)
-        ? tr('skipped_earlier', 'Korábban: nem ittam') : '';
+    haladas.max = osszesen;
+    haladas.value = kesz;
+    document.getElementById('gyors-szamlalo').textContent = tr('n_of_m', '{n} / {m}', { n: kesz + 1, m: osszesen });
+    // hátulról előre, így a legfelső kártya kerül felülre
+    document.getElementById('gyors-pakli').replaceChildren(...sor.slice(0, 3).map(pakliKartya).reverse());
     gombokTiltasa(false);
 }
 
@@ -151,19 +153,63 @@ async function szavazas(tier) {
         gombokTiltasa(false);
         return;
     }
-    document.getElementById('gyors-eredmeny').textContent = csoportSzint
-        ? tr('quick_result', 'Te: {mine} · Csoport: {group}', { mine: tier, group: csoportSzint })
-        : tr('your_vote_tier', 'a te szavazatod: {tier}', { tier });
-    await new Promise(r => setTimeout(r, EREDMENY_IDO));
-    sor.shift();
+    const eredmeny = document.getElementById('gyors-eredmeny');
+    if (eredmeny) {
+        eredmeny.textContent = csoportSzint
+            ? tr('quick_result', 'Te: {mine} · Csoport: {group}', { mine: tier, group: csoportSzint })
+            : tr('your_vote_tier', 'a te szavazatod: {tier}', { tier });
+    }
+    await varj(EREDMENY_IDO);
     foglalt = false;
-    kirajzol();
+    if (sor[0] !== elemId) return; // közben bezárták, és új sor indult
+    sor.shift();
+    if (!document.getElementById('gyors-ertekeles').hidden) kirajzol();
 }
 
-function nemIttam() {
+const varj = (ms) => new Promise(r => setTimeout(r, ms));
+
+async function nemIttam() {
     if (foglalt || !sor.length) return;
+    foglalt = true;
     nemIttamHozzaad(italAdat(sor[0]).id);
+    document.querySelector('.gyors-kartya[data-hely="0"]')?.classList.add('elrepul');
+    await varj(REPULES_IDO);
+    foglalt = false;
     sor.shift();
-    kirajzol();
+    if (!document.getElementById('gyors-ertekeles').hidden) kirajzol();
     frissitsRadVar();
+}
+
+// ---------- A legfelső kártya balra húzása = "Nem ittam" ----------
+// A húzás állása egy saját (adoptált) stíluslapon van, így nincs inline stílus.
+
+function kartyaHuzas(pakli) {
+    const lap = new CSSStyleSheet();
+    document.adoptedStyleSheets = [...document.adoptedStyleSheets, lap];
+    let kezdet = null;
+    let dx = 0;
+    const allit = () => lap.replaceSync(`:root { --kartya-huzas: ${dx}px; --kartya-fordulas: ${(dx / 40).toFixed(2)}deg; }`);
+
+    pakli.addEventListener('pointerdown', (e) => {
+        if (foglalt || !e.isPrimary || !e.target.closest('.gyors-kartya[data-hely="0"]')) return;
+        kezdet = e.clientX;
+        pakli.setPointerCapture(e.pointerId);
+        pakli.classList.add('huz');
+    });
+    pakli.addEventListener('pointermove', (e) => {
+        if (kezdet === null) return;
+        dx = Math.min(0, Math.round(e.clientX - kezdet)); // csak balra húzható
+        allit();
+    });
+    const vege = (e) => {
+        if (kezdet === null) return;
+        const eleg = e.type === 'pointerup' && -dx > pakli.querySelector('[data-hely="0"]').offsetWidth * 0.35;
+        kezdet = null;
+        pakli.classList.remove('huz');
+        if (eleg) nemIttam();
+        dx = 0;
+        allit();
+    };
+    pakli.addEventListener('pointerup', vege);
+    pakli.addEventListener('pointercancel', vege);
 }

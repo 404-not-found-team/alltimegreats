@@ -2,7 +2,9 @@
 
 import { italModositasa, receptMentese, ujItalMentese } from './ranglista-adat.js';
 import { K, ujElem } from './ranglista-seged.js';
-import { addItalKartyaToUI, effektivSzinek, frissitsItalKartyaDOM, megjelenitettMarka, megjelenitettNev, zardItalErtekelesModal } from './ranglista-kartyak.js';
+import { addItalKartyaToUI, frissitsItalKartyaDOM, megjelenitettMarka, megjelenitettNev } from './ranglista-kartyak.js';
+import { effektivSzinek } from './ital-adatok.js';
+import { zardItalErtekelesModal } from './ital-lap.js';
 import { allapot, osszetevokItalonkent } from './ranglista-allapot.js';
 import { alkalmazSzurot } from './ranglista-szuro.js';
 
