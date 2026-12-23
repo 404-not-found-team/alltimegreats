@@ -1,10 +1,9 @@
 // Az alkalmazás oldalai egy helyen (FELADAT15): a nav-bar és az admin oldal is ezt használja.
 // - kulcs: az oldal azonosítója (a globális kapcsolók és a nav-bar használja)
 // - kapcsolo: a globális kapcsoló kulcsa a public.app_kapcsolok táblában (null = nem kapcsolható)
-// - fo: mobilon az alsó sávban mindig látszik (a többi a "Több ☰" fiókba kerül)
+// - fo: a sávban mindig látszik (a többi telefonon a "Több" kártyán, gépen a sávban)
+// - leiras: egy rövid sor a név alatt a "Több" kártyán
 // - publikus: csoport nélkül (kijelentkezve) is látszik
-// - navban: false esetén az oldal létezik és kapcsolható (admin be/ki állíthatja), de a nav-bar
-//   nem listázza külön fülként - a Képeknél a főoldali galéria "Összes kép" linkje már odavisz
 // - menu: az azonos menu-kulcsú oldalak a nav-barban egyetlen menüpontként jelennek meg (MENUK),
 //   az oldalak fejlécében pedig fülként lehet váltani közöttük (#oldal-fulek, lásd nav-bar.js)
 // - fajl: az app gyökeréhez viszonyított útvonal (a nav-bar a js/segedek/utvonal.js ut()-jával teszi teljes címmé)
@@ -12,9 +11,9 @@ export const OLDALAK = [
     { kulcs: 'index', nev: tr('page_home', 'Kezdőlap'), emoji: '🏠', fajl: 'app/', kapcsolo: null, fo: true, publikus: true },
     { kulcs: 'tartozasok', nev: tr('page_debts', 'Tartozások'), emoji: '💸', fajl: 'tartozasok/', kapcsolo: 'oldal_tartozasok', fo: true },
     { kulcs: 'ranglista', nev: tr('page_tierlist', 'Ranglista'), emoji: '🍹', fajl: 'ranglista/', kapcsolo: 'oldal_ranglista', fo: true, publikus: true },
-    { kulcs: 'kepek', nev: tr('page_pictures', 'Képek'), emoji: '🖼️', fajl: 'kepek/', kapcsolo: 'oldal_kepek', navban: false },
-    { kulcs: 'tervek', nev: tr('page_plans', 'Tervek'), emoji: '📋', fajl: 'tervek/', kapcsolo: 'oldal_tervek' },
-    // kulcs: 'hanynapja', nev: tr('page_hanynapja', 'Hány napja'), emoji: '⏳', fajl: 'hanynapja/', kapcsolo: null },
+    { kulcs: 'hanynapja', nev: tr('page_hanynapja', 'Hány napja'), leiras: tr('more_hn_desc', 'Mióta nem volt buli'), emoji: '⏳', fajl: 'hanynapja/', kapcsolo: null },
+    { kulcs: 'tervek', nev: tr('page_plans', 'Tervek'), leiras: tr('more_plans_desc', 'Közös programok'), emoji: '📋', fajl: 'tervek/', kapcsolo: 'oldal_tervek' },
+    { kulcs: 'kepek', nev: tr('page_pictures', 'Képek'), leiras: tr('more_pictures_desc', 'A csoport képei'), emoji: '🖼️', fajl: 'kepek/', kapcsolo: 'oldal_kepek' },
     { kulcs: 'goatsgame', nev: tr('page_goatsgame', 'Tabella'), emoji: '🎮', fajl: 'goatsgame/', kapcsolo: 'oldal_goatsgame', menu: 'jatekok' },
     { kulcs: 'jatekszabalyok', nev: tr('page_rules', 'Szabályok'), emoji: '📜', fajl: 'jatekszabalyok/', kapcsolo: 'oldal_jatekszabalyok', menu: 'jatekok' },
     //{ kulcs: 'teszt', nev: tr('', 'teszt'), emoji: '🅰️', fajl: 'teszt.html', kapcsolo: 'oldal_teszt'},
@@ -22,11 +21,11 @@ export const OLDALAK = [
 
 // Összevont menüpontok: a tagjaik közül az első látható oldalra visznek
 export const MENUK = {
-    jatekok: { kulcs: 'jatekok', nev: tr('page_games', 'Játékok'), emoji: '🎲' },
+    jatekok: { kulcs: 'jatekok', nev: tr('page_goatsgame', 'Tabella'), leiras: tr('more_games_desc', 'Játék a csoporttal'), emoji: '🎲' },
 };
 
 // Csak developernek, a csoporttól és a kapcsolóktól függetlenül
-export const DEVELOPER_OLDAL = { kulcs: 'developer', nev: 'Developer', emoji: '⚙️', fajl: 'developer/' };
+export const DEVELOPER_OLDAL = { kulcs: 'developer', nev: 'Developer', leiras: tr('more_dev_desc', 'Kapcsolók és jóváhagyások'), emoji: '⚙️', fajl: 'developer/' };
 
 // Globálisan kapcsolható funkciók (a szerver a public.funkcio_engedelyezve()-vel kényszeríti ki)
 export const FUNKCIOK = [

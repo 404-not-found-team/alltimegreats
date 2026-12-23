@@ -178,8 +178,8 @@
     background: var(--inner-bg);
 }
 
-/* telefonon a menüsáv fölött */
-@media (max-width: 600px) {
+/* ahol a menüsáv alul van, fölötte */
+@media (max-width: 959.98px) {
     .toast-sav {
         bottom: calc(96px + env(safe-area-inset-bottom));
     }

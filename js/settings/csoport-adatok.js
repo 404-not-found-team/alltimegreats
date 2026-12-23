@@ -35,9 +35,7 @@ export function initGroupDetails() {
   const SZIN_KULCS = 'goats_sajat_szin';
   let szinLekeres = null;
   const avatarSzinezes = (szin) => {
-    ['group-avatar-badge', 'header-user-avatar'].forEach(id => {
-      const el = get(id);
-      if (!el) return;
+    document.querySelectorAll('#group-avatar-badge, .sajat-avatar').forEach(el => {
       if (szin) szinezes(el, szin);
       el.classList.toggle('sajat-szin', !!szin);
     });
@@ -61,10 +59,9 @@ export function initGroupDetails() {
 
   const updateAvatars = () => {
     const { group, user, displayName } = getState();
-    // a profil-avatar (fejléc és a profil menü) a felhasználó nevének első betűje, nem a csoporté
+    // a profil-avatar (a menüsávban a nav-bar.js írja ki) a felhasználó nevének első betűje, nem a csoporté
     const sign = (displayName || '?').charAt(0).toUpperCase();
     if (get('group-avatar-badge')) get('group-avatar-badge').textContent = sign;
-    if (get('header-user-avatar')) get('header-user-avatar').textContent = sign;
     if (group && user) sajatSzin(group, user);
     else avatarSzinezes(null);
     if (get('header-group-name')) get('header-group-name').textContent = group?.group_name || '';

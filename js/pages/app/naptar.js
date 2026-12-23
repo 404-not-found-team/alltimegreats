@@ -1,35 +1,60 @@
-// Főoldal: a csoport közös eseményei (Supabase "esemenyek" tábla). A "Közelgő események" kártya tetején
-// egy háromhetes sáv (ez a hét és a következő kettő, hétfőtől), pöttyel azokon a napokon, ahol van esemény; alatta
-// a mai naptól a sáv végéig tartó események időrendben. Egy napra bökve csak annak a napnak az eseményei
-// látszanak (újra bökve vissza az összesre); üres, nem múltbeli napra bökve új esemény nyílik azzal a
-// dátummal. A "+ Új" gombbal lehet újat felvenni, egy eseményre koppintva szerkeszteni vagy törölni.
+// Kezdőlap: a csoport közös naptára (Supabase "esemenyek" tábla). Telefonon az aktuális hét látszik, a hónap
+// nevére bökve az egész hónap nyílik ki (lapozható); gépen a hónap alapból nyitva van. Az események pöttyök
+// a napokon a saját színükkel. Egy napra bökve alatta annak a napnak az eseményei (alapból a mai); egy
+// eseményre bökve szerkeszthető vagy törölhető, a "+ Esemény" a kiválasztott napra vesz fel újat.
 // Egy esemény alapból egész napos (csak datum). Lehet időpontja (kezdo_ido, opcionálisan veg_ido),
 // és lehet több napos (veg_datum = az utolsó nap); a több napos esemény minden érintett napnál látszik.
+import { client } from '../../supabase-client.js';
+import { ready, getState } from '../../hitelesites.js';
+import { hibaVan } from '../../supabase_hibakezeles.js';
+import { betolt, ir } from '../../segedek/adat-gyorsitotar.js';
+import { kezdoLepesKesz } from '../../segedek/kezdo-lepesek.js';
+import { szinOsztaly } from '../../segedek/szin-pottyok.js';
+
+// az események választható színei (a natív appéval azonosak), az első az alap
+const ESEMENY_SZINEK = ['#6366f1', '#ec4899', '#f59e0b', '#22c55e', '#ef4444', '#14b8a6'];
+const POTTYOK = 3; // egy napon legfeljebb ennyi pötty látszik
+
 let esemenyekListaja = [];
 let aktivEsemeny = null;
-let kivalasztottNap = null; // 'ÉÉÉÉ-HH-NN' vagy null (= a három hét összes eseménye)
-const SAV_NAPOK = 21;
+let kivalasztottNap = datumKulcs(new Date()); // 'ÉÉÉÉ-HH-NN'
+let nyitva = window.matchMedia('(min-width: 960px)').matches; // az egész hónap látszik-e
+let honap = honapElseje(new Date());                          // nyitva ez a hónap látszik
 
-document.addEventListener('DOMContentLoaded', () => {
-    initNaptar();
-});
+const get = (id) => document.getElementById(id);
 
-// aktualisGroupId(): lásd js/segedek/csoport-kod.js (közös, minden klasszikus oldalscript használja)
-
-async function initNaptar() {
-    setupGombok();
-    if (window.goatsAuth) await window.goatsAuth.ready;
-    await betoltEsemenyek();
+async function indit() {
+    if (!get('naptar-napok')) return;
+    gombokBekotese();
+    kirajzol();
+    await ready;
+    const { group } = getState();
+    if (!group) return;
+    // előbb az utoljára látott események (azonnal), majd a friss lista a háttérben
+    await betolt('esemenyek', async () => {
+        const { data, error } = await client.from('esemenyek').select('*').eq('group_id', group.id);
+        return hibaVan(error, 'az események betöltésekor') ? undefined : data || [];
+    }, (adat) => {
+        esemenyekListaja = adat;
+        kirajzol();
+    });
 }
 
-function setupGombok() {
+function gombokBekotese() {
     // Az esemény-ablakok × gombja (a háttérre kattintás és az Esc a közös goatsAblak.nyit-ból jön)
-    document.getElementById('close-esemeny-modal')?.addEventListener('click', () => goatsAblak.zar('esemeny-modal'));
-    document.getElementById('ment-esemeny-btn')?.addEventListener('click', mentUjEsemeny);
-    document.getElementById('close-esemeny-reszletek-modal')?.addEventListener('click', () => goatsAblak.zar('esemeny-reszletek-modal'));
+    get('close-esemeny-modal')?.addEventListener('click', () => goatsAblak.zar('esemeny-modal'));
+    get('ment-esemeny-btn')?.addEventListener('click', mentUjEsemeny);
+    get('close-esemeny-reszletek-modal')?.addEventListener('click', () => goatsAblak.zar('esemeny-reszletek-modal'));
 
-    // "Közelgő események" kártya: új esemény a mai dátummal
-    document.getElementById('kozelgo-uj-gomb')?.addEventListener('click', () => ujEsemenyModal(datumKulcs(new Date())));
+    get('naptar-uj-gomb')?.addEventListener('click', () => ujEsemenyModal(kivalasztottNap));
+    get('naptar-honap')?.addEventListener('click', () => {
+        nyitva = !nyitva;
+        // becsukva mindig az aktuális hét látszik, ezért a kiválasztás is a mai napra áll vissza
+        if (!nyitva) napraAll(datumKulcs(new Date()));
+        kirajzol();
+    });
+    get('naptar-elozo')?.addEventListener('click', () => honapLepes(-1));
+    get('naptar-kovetkezo')?.addEventListener('click', () => honapLepes(1));
 
     // "Egész nap" / "Több napos" kapcsolók: a hozzájuk tartozó sorok ki-be
     for (const elotag of ['esemeny', 'szerkeszt-esemeny']) {
@@ -38,8 +63,8 @@ function setupGombok() {
         }
     }
 
-    document.getElementById('modosit-esemeny-btn')?.addEventListener('click', modositEsemeny);
-    document.getElementById('torol-esemeny-btn')?.addEventListener('click', async () => {
+    get('modosit-esemeny-btn')?.addEventListener('click', modositEsemeny);
+    get('torol-esemeny-btn')?.addEventListener('click', async () => {
         if (aktivEsemeny && await goatsAblak.megerosites(tr('confirm_delete_event', 'Biztosan törlöd ezt az eseményt: "{title}"?', { title: aktivEsemeny.cim }), { gomb: tr('delete', 'Törlés'), veszely: true })) {
             torolEsemeny(aktivEsemeny.id);
             goatsAblak.zar('esemeny-reszletek-modal');
@@ -47,45 +72,36 @@ function setupGombok() {
     });
 }
 
-// Előbb az utoljára látott események (azonnal), majd a friss lista a háttérben (js/segedek/adat-gyorsitotar.js)
-async function betoltEsemenyek() {
-    const groupId = aktualisGroupId();
-    if (!groupId) return;
-
-    const lekero = async () => {
-        const client = typeof _supabase !== 'undefined' ? _supabase : supabase;
-        const { data, error } = await client
-            .from('esemenyek')
-            .select('*')
-            .eq('group_id', groupId);
-        if (window.goatsHiba.hibaVan(error, 'az események betöltésekor')) {
-            return undefined;
-        }
-        return data || [];
-    };
-    const megjelenito = (adat) => {
-        esemenyekListaja = adat;
-        kirajzolKozelgoket();
-    };
-
-    if (window.goatsAdatTar) await window.goatsAdatTar.betolt('esemenyek', lekero, megjelenito);
-    else {
-        const adat = await lekero();
-        if (adat !== undefined) megjelenito(adat);
-    }
-}
-
 // Helyi módosítás után a tárolt példány is frissül (a következő betöltés is a mostani állapotot mutatja)
 function esemenyekTarolasa() {
-    window.goatsAdatTar?.ir('esemenyek', esemenyekListaja);
+    ir('esemenyek', esemenyekListaja);
 }
 
 function ujEsemenyModal(datum) {
-    const datumInput = document.getElementById('esemeny-datum-input');
-    if (datumInput) datumInput.value = datum;
+    get('esemeny-datum-input').value = datum;
     idoBeallitasa('esemeny', {});
+    szinekKirajzolasa('esemeny', ESEMENY_SZINEK[0]);
     goatsAblak.nyit('esemeny-modal', { fokusz: '#esemeny-cim-input' });
 }
+
+// ---------- Szín a két ablakban: rádiógombok színes körként ----------
+// Ha az eseménynek más színe van (régi adat), az is a választék végére kerül, hogy mentéskor megmaradjon.
+function szinekKirajzolasa(elotag, szin) {
+    const mostani = String(szin || ESEMENY_SZINEK[0]).toLowerCase();
+    const szinek = ESEMENY_SZINEK.includes(mostani) ? ESEMENY_SZINEK : [...ESEMENY_SZINEK, mostani];
+    mezo(elotag, 'szin').replaceChildren(...szinek.map((sz, i) => {
+        const radio = document.createElement('input');
+        radio.type = 'radio';
+        radio.name = `${elotag}-szin`;
+        radio.value = sz;
+        radio.checked = sz === mostani;
+        radio.className = `esemeny-szin ${szinOsztaly(sz)}`;
+        radio.setAttribute('aria-label', tr('color_n', '{n}. szín', { n: i + 1 }));
+        return radio;
+    }));
+}
+
+const valasztottSzin = (elotag) => mezo(elotag, 'szin').querySelector(':checked')?.value || ESEMENY_SZINEK[0];
 
 // ---------- Időtartam (egész nap / időpont / több nap) a két ablakban ----------
 // elotag: 'esemeny' (új) vagy 'szerkeszt-esemeny' (szerkesztés); a mezők id-je "<elotag>-<nev>"
@@ -136,9 +152,8 @@ function idoOlvasasa(elotag, datum) {
 // Az esemény utolsó napja (egynaposnál maga a datum)
 const utolsoNap = (es) => es.veg_datum || es.datum;
 
-// Érinti-e az esemény ezt a napot / ezt az időszakot
+// Érinti-e az esemény ezt a napot
 const napotErint = (es, kulcs) => es.datum <= kulcs && utolsoNap(es) >= kulcs;
-const szakasztErint = (es, tol, ig) => es.datum <= ig && utolsoNap(es) >= tol;
 
 const ora = (ido) => (ido ? ido.slice(0, 5) : '');
 
@@ -160,123 +175,134 @@ function datumbol(dString) {
     return new Date(ev, honap - 1, nap);
 }
 
-// "Ma" / "Holnap" / "4 nap múlva" / "2 napja"
-function mikorSzoveg(dString) {
-    const ma = new Date();
-    ma.setHours(0, 0, 0, 0);
-    const hanyNap = Math.round((datumbol(dString) - ma) / 86400000);
-    if (hanyNap === 0) return tr('today', 'Ma');
-    if (hanyNap === 1) return tr('tomorrow', 'Holnap');
-    if (hanyNap > 1) return tr('in_days', '{n} nap múlva', { n: hanyNap });
-    return tr('days_ago', '{n} napja', { n: -hanyNap });
-}
-
-// "ÉÉÉÉ-HH-NN" a helyi dátumból (az esemenyek.datum is ilyen formájú)
+// ÉÉÉÉ-HH-NN a helyi dátumból (az esemenyek.datum is ilyen formájú)
 function datumKulcs(d) {
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-// A sáv napjai: ennek a hétnek a hétfőjétől 21 nap
-function savNapjai() {
-    const hetfo = new Date();
-    hetfo.setHours(0, 0, 0, 0);
-    hetfo.setDate(hetfo.getDate() - ((hetfo.getDay() + 6) % 7));
-    return Array.from({ length: SAV_NAPOK }, (_, i) => {
-        const d = new Date(hetfo);
-        d.setDate(hetfo.getDate() + i);
-        return d;
-    });
+function honapElseje(d) {
+    return new Date(d.getFullYear(), d.getMonth(), 1);
 }
 
-// A háromhetes sáv: fölötte a napok rövid neve, minden nap egy gomb (ma kiemelve, a múlt halványan,
-// pötty ha van esemény, a kiválasztott nap keretezve)
-function kirajzolSavot(napok, ma) {
-    const sav = document.getElementById('kozelgo-naptar');
-    if (!sav) return;
-    const fejlec = napok.slice(0, 7).map(d => {
+// ---------- Naptár ----------
+
+function napraAll(kulcs) {
+    kivalasztottNap = kulcs;
+    honap = honapElseje(datumbol(kulcs));
+}
+
+function honapLepes(irany) {
+    honap = new Date(honap.getFullYear(), honap.getMonth() + irany, 1);
+    // a másik hónapban az első napja lesz kiválasztva, a mostaniban a mai
+    const ma = new Date();
+    kivalasztottNap = datumKulcs(honap.getTime() === honapElseje(ma).getTime() ? ma : honap);
+    kirajzol();
+}
+
+// a nap hetének hétfője
+function hetfo(d) {
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7));
+}
+
+const napEsemenyei = (kulcs) => esemenyekListaja.filter(e => napotErint(e, kulcs))
+    .sort((a, b) => ora(a.kezdo_ido).localeCompare(ora(b.kezdo_ido)) || a.cim.localeCompare(b.cim));
+
+function kirajzol() {
+    const locale = goatsNyelv.locale();
+    const ma = new Date();
+    // becsukva a kiválasztott nap hete (alapból az aktuális), nyitva a hónap teljes hetei
+    const elso = hetfo(nyitva ? honap : datumbol(kivalasztottNap));
+    const napokSzama = nyitva
+        ? Math.ceil((((honap.getDay() + 6) % 7) + new Date(honap.getFullYear(), honap.getMonth() + 1, 0).getDate()) / 7) * 7
+        : 7;
+    const napok = Array.from({ length: napokSzama }, (_, i) => new Date(elso.getFullYear(), elso.getMonth(), elso.getDate() + i));
+
+    const fejHonap = nyitva ? honap : datumbol(kivalasztottNap);
+    const honapNev = fejHonap.toLocaleDateString(locale, fejHonap.getFullYear() === ma.getFullYear()
+        ? { month: 'long' } : { year: 'numeric', month: 'long' });
+    get('naptar-honap-nev').textContent = honapNev.charAt(0).toUpperCase() + honapNev.slice(1);
+    get('naptar-honap').setAttribute('aria-expanded', String(nyitva));
+    get('naptar-lepes').hidden = !nyitva;
+
+    const doboz = get('naptar-napok');
+    doboz.classList.toggle('honap', nyitva);
+    const hetnap = (d) => d.toLocaleDateString(locale, { weekday: 'short' }).replace('.', '');
+    const fejlec = !nyitva ? [] : napok.slice(0, 7).map(d => {
         const n = document.createElement('span');
-        n.className = 'kn-hetnap';
+        n.className = 'naptar-hetnap';
         n.setAttribute('aria-hidden', 'true');
-        n.textContent = d.toLocaleDateString(goatsNyelv.locale(), { weekday: 'short' }).replace('.', '');
+        n.textContent = hetnap(d);
         return n;
     });
-    const gombok = napok.map(d => {
-        const kulcs = datumKulcs(d);
-        const db = esemenyekListaja.filter(e => napotErint(e, kulcs)).length;
-        const gomb = document.createElement('button');
-        gomb.type = 'button';
-        gomb.className = 'kn-nap';
-        gomb.textContent = d.getDate();
-        gomb.classList.toggle('ma', kulcs === ma);
-        gomb.classList.toggle('mult', kulcs < ma);
-        gomb.classList.toggle('van', db > 0);
-        gomb.setAttribute('aria-pressed', String(kulcs === kivalasztottNap));
-        const datumSzoveg = d.toLocaleDateString(goatsNyelv.locale(), { month: 'long', day: 'numeric', weekday: 'long' });
-        gomb.setAttribute('aria-label', db ? tr('day_events', '{date}: {n} esemény', { date: datumSzoveg, n: db }) : datumSzoveg);
-        gomb.addEventListener('click', () => napraBokes(kulcs, db, ma));
-        return gomb;
-    });
-    sav.replaceChildren(...fejlec, ...gombok);
+    doboz.replaceChildren(...fejlec, ...napok.map(d => (
+        nyitva && d.getMonth() !== honap.getMonth() ? document.createElement('span') : napGomb(d, datumKulcs(ma), nyitva ? '' : hetnap(d))
+    )));
+    esemenyekKirajzolasa();
 }
 
-function napraBokes(kulcs, db, ma) {
-    if (!db) {
-        if (kulcs >= ma) ujEsemenyModal(kulcs); // üres nap: új esemény erre a napra
+function napGomb(d, ma, hetnap) {
+    const kulcs = datumKulcs(d);
+    const esemenyek = napEsemenyei(kulcs);
+    const gomb = document.createElement('button');
+    gomb.type = 'button';
+    gomb.className = 'naptar-nap';
+    gomb.classList.toggle('ma', kulcs === ma);
+    gomb.classList.toggle('mult', kulcs < ma);
+    // nyitott hónapnál az aktuális hét halványan kiemelve
+    gomb.classList.toggle('ez-a-het', !hetnap && datumKulcs(hetfo(d)) === datumKulcs(hetfo(new Date())));
+    gomb.setAttribute('aria-pressed', String(kulcs === kivalasztottNap));
+    const datumSzoveg = d.toLocaleDateString(goatsNyelv.locale(), { month: 'long', day: 'numeric', weekday: 'long' });
+    gomb.setAttribute('aria-label', esemenyek.length
+        ? tr('day_events', '{date}: {n} esemény', { date: datumSzoveg, n: esemenyek.length }) : datumSzoveg);
+    if (kulcs === ma) gomb.setAttribute('aria-current', 'date');
+
+    if (hetnap) {
+        const nev = document.createElement('span');
+        nev.className = 'naptar-hetnap';
+        nev.textContent = hetnap;
+        gomb.append(nev);
+    }
+    const szam = document.createElement('b');
+    szam.textContent = d.getDate();
+    const pottyok = document.createElement('span');
+    pottyok.className = 'naptar-pottyok';
+    pottyok.append(...esemenyek.slice(0, POTTYOK).map(e => {
+        const p = document.createElement('i');
+        p.className = szinOsztaly(e.szin || ESEMENY_SZINEK[0]);
+        return p;
+    }));
+    gomb.append(szam, pottyok);
+    gomb.addEventListener('click', () => {
+        kivalasztottNap = kulcs;
+        kirajzol();
+        // az újrarajzolás után a fókusz a kiválasztott napon maradjon
+        get('naptar-napok').querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
+    });
+    return gomb;
+}
+
+// A kiválasztott nap eseményei a naptár alatt, a saját színükkel
+function esemenyekKirajzolasa() {
+    const esemenyek = napEsemenyei(kivalasztottNap);
+    if (!esemenyek.length) {
+        const ures = document.createElement('p');
+        ures.className = 'naptar-ures';
+        ures.textContent = tr('no_events_that_day', 'Nincs esemény ezen a napon.');
+        get('naptar-esemenyek').replaceChildren(ures);
         return;
     }
-    kivalasztottNap = kivalasztottNap === kulcs ? null : kulcs;
-    kirajzolKozelgoket();
-}
-
-// Az alatta lévő lista: a kiválasztott nap eseményei, különben a mai naptól a sáv végéig
-function kirajzolKozelgoket() {
-    const lista = document.getElementById('kozelgo-lista');
-    if (!lista) return;
-    const napok = savNapjai();
-    const ma = datumKulcs(new Date());
-    const vege = datumKulcs(napok[napok.length - 1]);
-    if (kivalasztottNap && !esemenyekListaja.some(e => napotErint(e, kivalasztottNap))) kivalasztottNap = null;
-    kirajzolSavot(napok, ma);
-
-    const kozelgok = esemenyekListaja
-        .filter(e => (kivalasztottNap ? napotErint(e, kivalasztottNap) : szakasztErint(e, ma, vege)))
-        .sort((a, b) => a.datum.localeCompare(b.datum) || ora(a.kezdo_ido).localeCompare(ora(b.kezdo_ido))
-            || a.cim.localeCompare(b.cim));
-    lista.replaceChildren(...kozelgok.map(kozelgoElem));
-    const ures = document.getElementById('kozelgo-ures');
-    if (ures) ures.hidden = kozelgok.length > 0;
-}
-
-function kozelgoElem(es) {
-    const datum = datumbol(es.datum);
-    const nap = datum.getDate();
-
-    const elem = document.createElement('button');
-    elem.type = 'button';
-    elem.className = 'kozelgo-elem';
-
-    const jelveny = document.createElement('span');
-    jelveny.className = 'kozelgo-datum';
-    const napSzam = document.createElement('b');
-    napSzam.textContent = nap;
-    const honapNev = document.createElement('span');
-    honapNev.textContent = datum.toLocaleDateString(goatsNyelv.locale(), { month: 'short' }).replace('.', '');
-    jelveny.append(napSzam, honapNev);
-
-    const szoveg = document.createElement('span');
-    szoveg.className = 'kozelgo-szoveg';
-    const cim = document.createElement('b');
-    cim.textContent = es.cim;
-    const mikor = document.createElement('span');
-    // ha már elkezdődött (több napos), "Most zajlik"; mögötte az időpont vagy a napok
-    const ma = datumKulcs(new Date());
-    const mikorResz = es.datum < ma && utolsoNap(es) >= ma ? tr('ongoing', 'Most zajlik') : mikorSzoveg(es.datum);
-    mikor.textContent = [mikorResz, idotartamSzoveg(es)].filter(Boolean).join(' · ');
-    szoveg.append(cim, mikor);
-
-    elem.append(jelveny, szoveg);
-    elem.addEventListener('click', () => nyisdEsemenySzerkesztest(es));
-    return elem;
+    get('naptar-esemenyek').replaceChildren(...esemenyek.map(es => {
+        const elem = document.createElement('button');
+        elem.type = 'button';
+        elem.className = `naptar-esemeny ${szinOsztaly(es.szin || ESEMENY_SZINEK[0])}`;
+        const mikor = document.createElement('span');
+        mikor.textContent = idotartamSzoveg(es) || tr('all_day', 'Egész nap');
+        const cim = document.createElement('b');
+        cim.textContent = es.cim;
+        elem.append(mikor, cim);
+        elem.addEventListener('click', () => nyisdEsemenySzerkesztest(es));
+        return elem;
+    }));
 }
 
 // Szerkesztő modal megnyitása
@@ -288,6 +314,7 @@ function nyisdEsemenySzerkesztest(esemeny) {
     cimInput.value = esemeny.cim;
     datumInput.value = esemeny.datum;
     idoBeallitasa('szerkeszt-esemeny', esemeny);
+    szinekKirajzolasa('szerkeszt-esemeny', esemeny.szin);
     goatsAblak.nyit('esemeny-reszletek-modal');
 }
 
@@ -307,28 +334,24 @@ async function modositEsemeny() {
     if (ido.hiba) return goatsAblak.toast(ido.hiba, 'hiba');
 
     try {
-        const client = typeof _supabase !== 'undefined' ? _supabase : supabase;
-
         const { error } = await client
             .from('esemenyek')
-            .update({ cim: ujCim, datum: ujDatum, ...ido })
+            .update({ cim: ujCim, datum: ujDatum, szin: valasztottSzin('szerkeszt-esemeny'), ...ido })
             .eq('id', aktivEsemeny.id);
 
-        if (window.goatsHiba.hibaVan(error, 'az esemény módosításakor')) {
+        if (hibaVan(error, 'az esemény módosításakor')) {
             goatsAblak.toast(tr('err_modify', 'Hiba a módosításkor: {msg}', { msg: error.message }), 'hiba');
             return;
         }
 
         const index = esemenyekListaja.findIndex(e => e.id === aktivEsemeny.id);
         if (index !== -1) {
-            esemenyekListaja[index].cim = ujCim;
-            esemenyekListaja[index].datum = ujDatum;
-            Object.assign(esemenyekListaja[index], ido);
+            Object.assign(esemenyekListaja[index], { cim: ujCim, datum: ujDatum, szin: valasztottSzin('szerkeszt-esemeny'), ...ido });
         }
 
         goatsAblak.zar('esemeny-reszletek-modal');
         esemenyekTarolasa();
-        kirajzolKozelgoket();
+        kirajzol();
     } catch (err) {
         console.error('Kivétel történt:', err);
         goatsAblak.toast(tr('err_modify_unexpected', 'Nem sikerült menteni a módosítást. Próbáld újra.'), 'hiba');
@@ -336,7 +359,7 @@ async function modositEsemeny() {
 }
 
 async function mentUjEsemeny() {
-    const groupId = aktualisGroupId();
+    const groupId = getState().group?.id;
     const cimInput = document.getElementById('esemeny-cim-input');
     const datumInput = document.getElementById('esemeny-datum-input');
 
@@ -351,38 +374,40 @@ async function mentUjEsemeny() {
         group_id: groupId,
         cim: cimInput.value.trim(),
         datum: datumInput.value,
+        szin: valasztottSzin('esemeny'),
         ...ido
     };
 
-    const client = typeof _supabase !== 'undefined' ? _supabase : supabase;
     const { data, error } = await client
         .from('esemenyek')
         .insert([ujEsemeny])
         .select();
 
-    if (window.goatsHiba.hibaVan(error, 'az esemény mentésekor', tr('err_saving', 'Nem sikerült menteni. Próbáld újra.'))) return;
+    if (hibaVan(error, 'az esemény mentésekor', tr('err_saving', 'Nem sikerült menteni. Próbáld újra.'))) return;
 
     if (data) esemenyekListaja.push(data[0]);
-    window.goatsKezdoLepesKesz?.('program');
+    napraAll(ujEsemeny.datum); // a naptár az új esemény napját mutassa
+    kezdoLepesKesz('program');
 
     cimInput.value = '';
     datumInput.value = '';
     goatsAblak.zar('esemeny-modal');
 
     esemenyekTarolasa();
-    kirajzolKozelgoket();
+    kirajzol();
 }
 
 async function torolEsemeny(id) {
-    const client = typeof _supabase !== 'undefined' ? _supabase : supabase;
     const { error } = await client
         .from('esemenyek')
         .delete()
         .eq('id', id);
 
-    if (window.goatsHiba.hibaVan(error, 'az esemény törlésekor', tr('err_deleting', 'Nem sikerült törölni. Próbáld újra.'))) return;
+    if (hibaVan(error, 'az esemény törlésekor', tr('err_deleting', 'Nem sikerült törölni. Próbáld újra.'))) return;
 
     esemenyekListaja = esemenyekListaja.filter(e => e.id !== id);
     esemenyekTarolasa();
-    kirajzolKozelgoket();
+    kirajzol();
 }
+
+indit();

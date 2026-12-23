@@ -1,6 +1,6 @@
 // Cache verzió: minden éles kiadás után EMELD (pl. 'goats-v8'), hogy a felhasználók
 // eszközén a régi, lecserélt fájlok biztosan frissüljenek.
-const CACHE_NEV = 'goats-v247';
+const CACHE_NEV = 'goats-v248';
 
 // Az italok rétegképei (a ?v= verzióval együtt) külön, tartós tárba kerülnek: onnan azonnal jönnek,
 // nem kérjük le őket újra minden megnyitáskor, és a CACHE_NEV emelésekor sem törlődnek (az activate a
@@ -38,8 +38,6 @@ const ALAP = [
     'img/nav/testers_filled.webp',
     'img/nav/developer.webp',
     'img/nav/developer_filled.webp',
-    'img/nav/hamburger.webp',
-    'img/nav/hamburger_filled.webp',
     'img/nav/bin.webp',
     'img/nav/bell.webp',
     'img/nav/bell_filled.webp',
@@ -115,6 +113,7 @@ const KOZOS_JS = [
     'js/segedek/szinvalaszto.js',
     'js/segedek/meghivo.js',
     'js/segedek/kezdo-lepesek.js',
+    'js/segedek/tartozas-jelveny.js',
     'js/pages/app/kezdo-lepesek-kartya.js',
     'js/pages/app/fooldal-kartyak.js',
     'js/pages/app/ios-telepito-sav.js',

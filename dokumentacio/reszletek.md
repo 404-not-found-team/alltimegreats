@@ -24,7 +24,7 @@ A galéria képei a privát `kepek` Supabase Storage bucketben vannak, csoporton
 
 **Oldalak**
 - `kepek/` + `js/pages/kepek/kepek.js`: a teljes rács, feltöltés, törlés, jelentés; a csempék képe csak akkor töltődik be, amikor a görgetésben láthatóvá válik (IntersectionObserver, kötegelt aláírással).
-- `app/` + `js/pages/app/galeria.js`: csak lapozás. Az „Összes kép →” link akkor látszik, ha a csoportnál a `kepek` oldal engedélyezett.
+- `app/` + `js/pages/app/galeria.js`: a legfrissebb képek; telefonon magától úszó sor, gépen rács. Az „Összes ›” link akkor látszik, ha a csoportnál a `kepek` oldal engedélyezett.
 - A Képek oldal ki-be kapcsolása a `groups.enabled_pages` tömbben (`kepek` kulcs); új csoportnál alapból be van kapcsolva.
 
 **Jelentés és a jelentett képek másolata**

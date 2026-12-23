@@ -56,10 +56,10 @@ export async function szamlaloTorlese(id) {
     return !hibaVan(error, 'a számláló törlésekor');
 }
 
-// A főoldali csempékhez: csak a saját számlálóid (legfeljebb 12), a sablon nevével együtt
+// A Kezdőlap számlálóihoz: csak a saját számlálóid (legfeljebb 12), a sablon nevével együtt
 export async function sajatSzamlalokLekerese(groupId, userId) {
     const { data, error } = await client.from('hanynapja')
-        .select('id, mit, utoljara, sablon:hanynapja_sablonok(nev, nev_en, nev_de)')
+        .select('id, mit, utoljara, rekord, sablon:hanynapja_sablonok(nev, nev_en, nev_de)')
         .eq('group_id', groupId)
         .eq('user_id', userId)
         .eq('soha', false)

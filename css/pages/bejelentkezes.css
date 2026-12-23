@@ -1,560 +1,600 @@
 /* ==========================================================================
-   BEJELENTKEZETT NÉZET (DASHBOARD)
-   Egy oszlop: felül a képek, alatta a Hány napja és a Közelgő események.
+   KEZDŐLAP (app/index.html), a natív app kezdőlapjának mintájára: áttekintő kártya (egyenleg, számlálók),
+   friss képek, naptár. Telefonon egymás alatt, gépen (960px fölött) két oszlop.
    ========================================================================== */
 
 .hatter {
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 20px;
     width: 100%;
-    max-width: 100%;
-    margin: 0 auto;
-    /* a fejléc és a kártyák széle egy vonalban; alul az alsó menüsáv helyét a body tartja szabadon */
-    padding: 0 0 16px;
-    grid-column: 1;
-    box-sizing: border-box;
 }
 
-/* --------------------------------------------------------------------------
-   1. KÉP GALÉRIA KOMPONENS
-   -------------------------------------------------------------------------- */
-.kepek {
-    border: 1px solid var(--border-color);
-    position: relative;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    background-color: var(--card-bg);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
-    border-radius: 15px;
-    padding: 20px;
-    gap: 15px;
-    height: fit-content;
-    width: 100%;
-    overflow: hidden;
+.fo-oszlopok,
+.fo-oszlop {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 28px;
 }
 
-.kepek img {
-    border-radius: 15px;
-    box-shadow: black 1px 2px 3px;
-    width: 180px;
-    height: 180px;
-    object-fit: cover;
-    flex-shrink: 1;
+/* áttetsző kártya: a lap tetején lévő fény átlátszik rajta */
+.uveg-kartya {
+    border: 1px solid var(--uveg-keret);
+    border-radius: 22px;
+    background: var(--uveg-hatter);
 }
 
-.kepek img.hatrebb {
-    filter: blur(2.5px);
-    width: 120px;
-    height: 120px;
+/* Szakaszcím a kártya fölött: kis nagybetűs név, jobbra a művelet */
+.fo-szakasz,
+.fo-oszlop.fo-szakasz {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
 }
 
-/* Amíg a kép (blob URL) nincs meg, ne a helyettesítő szöveg és a törött kép kerete látsszon,
-   hanem egy halvány, helytartó felület (a méret és az elrendezés már a végleges) */
-.kepek img:not([src]) {
-    color: transparent;
-    background-color: var(--inner-bg);
-    box-shadow: none;
-}
-
-/* "Összes kép" link a Képek oldalra (a feltöltés, törlés és jelentés ott van) */
-.galeria-osszes-link {
-    position: absolute;
-    top: 10px;
-    right: 12px;
-    z-index: 100;
-    color: var(--fenykep-szoveg);
-    font-size: var(--fs-sm);
-    font-weight: 500;
-    text-decoration: none;
-    padding: 6px 12px;
-    border-radius: 999px;
-    background: rgba(0, 0, 0, 0.55);
-}
-
-.galeria-osszes-link:hover,
-.galeria-osszes-link:focus-visible {
-    background: var(--accent-color);
-    color: var(--on-accent);
-}
-
-/* Nyilak: kerek, áttetsző gombok a képsáv két szélén, a képek fölött */
-.nyil {
-    position: absolute;
-    top: 50%;
-    z-index: 5;
-    width: 34px;
-    height: 34px;
-    margin-top: -17px;
-    padding: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: 0;
-    border-radius: 50%;
-    background: rgba(0, 0, 0, 0.5);
-    color: var(--fenykep-szoveg);
-    cursor: pointer;
-    transition: background-color 0.2s ease;
-}
-
-.nyil-bal {
-    left: 8px;
-}
-
-.nyil-jobb {
-    right: 8px;
-}
-
-/* kép nélkül a galeria.js elrejti (hidden) */
-.nyil[hidden] {
-    display: none;
-}
-
-.nyil svg {
-    width: 18px;
-    height: 18px;
-}
-
-/* Telefonon a :hover koppintás után "beragad", ezért csak egeres eszközön színezünk;
-   érintésnél csak a lenyomás pillanatában sötétedik */
-@media (hover: hover) {
-    .nyil:hover {
-        background: var(--accent-color);
-        color: var(--on-accent);
-    }
-}
-
-.nyil:active {
-    background: rgba(0, 0, 0, 0.75);
-}
-
-.nyil:focus-visible {
-    background: var(--accent-color);
-    color: var(--on-accent);
-}
-
-.nyil:focus-visible {
-    outline: 3px solid var(--accent-text);
-    outline-offset: 2px;
-}
-
-/* Képek: nagy középső kép, két kisebb elmosott a szélén */
-.kepek {
-    padding: 35px 10px 15px 10px;
-    justify-content: space-between;
-    gap: 6px;
-}
-
-.kepek img {
-    width: calc(45% - 10px);
-    height: auto;
-    aspect-ratio: 1 / 1;
-    max-width: 140px;
-}
-
-.kepek img.hatrebb {
-    width: calc(25% - 10px);
-    height: auto;
-    aspect-ratio: 1 / 1;
-    max-width: 70px;
-}
-
-/* Gépen öt kép, három méretben (középső > mellette lévők > szélsők); a szélsők elmosottabbak,
-   a képek középre zárva, tágasan (nem a kártya szélén) */
-.kepek img.messze {
-    max-width: 56px;
-    filter: blur(3.5px);
-    opacity: 0.75;
-}
-
-@media (min-width: 601px) {
-    .kepek {
-        justify-content: center;
-        /* a képek (kb. 450px) és a két nyíl mellett maradó hely, 12 és 40px között */
-        gap: clamp(12px, calc((100% - 580px) / 4), 40px);
-    }
-
-    .kepek img.hatrebb {
-        max-width: 96px;
-    }
-
-    .kepek img.messze {
-        max-width: 60px;
-    }
-}
-
-/* Telefonon marad a három kép */
-@media (max-width: 600px) {
-    .kepek img.messze {
-        display: none;
-    }
-}
-
-/* --------------------------------------------------------------------------
-   2. KÖZELGŐ ESEMÉNYEK
-   -------------------------------------------------------------------------- */
-/* Közelgő események kártya: fejléc a "+ Új" gombbal, alatta sima
-   sorok vonallal elválasztva (nincs doboz a dobozban); balra a dátum kis színes jelvényben */
-.kozelgo {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    background: var(--card-bg);
-    border: 1px solid var(--border-color);
-    border-radius: 16px;
-    padding: 8px 16px 8px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-    box-sizing: border-box;
-}
-
-.kozelgo-fejlec {
+.fo-szakasz-fej {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
 }
 
-.kozelgo h2 {
+.fo-szakasz-fej h2 {
     margin: 0;
-    font-size: var(--fs-lg);
-    color: var(--text-primary);
-}
-
-.kozelgo-gomb {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    height: 44px;
-    margin-right: -8px;
-    padding: 0 8px;
-    border: 0;
-    border-radius: 10px;
-    background: transparent;
-    color: var(--accent-text);
-    font: inherit;
-    font-size: var(--fs-sm);
-    font-weight: 600;
-    cursor: pointer;
-    transition: background-color 0.2s ease;
-}
-
-.kozelgo-gomb:hover,
-.kozelgo-gomb:focus-visible {
-    background: color-mix(in srgb, var(--accent-color) 14%, transparent);
-}
-
-/* Kéthetes sáv: 7 oszlop, felül a napok neve, alatta két sor nap */
-.kozelgo-naptar {
-    display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: 4px;
-    padding: 4px 0 10px;
-    border-bottom: 1px solid var(--border-color);
-    text-align: center;
-}
-
-.kn-hetnap {
-    font-size: var(--fs-xs);
     color: var(--text-secondary);
-    text-transform: capitalize;
-}
-
-.kn-nap {
-    position: relative;
-    height: 40px;
-    border: 1px solid transparent;
-    border-radius: 10px;
-    background: transparent;
-    color: var(--text-primary);
-    font: inherit;
-    font-size: var(--fs-sm);
-    cursor: pointer;
-}
-
-.kn-nap:hover {
-    background: color-mix(in srgb, var(--accent-color) 10%, transparent);
-}
-
-.kn-nap:focus-visible {
-    outline: 3px solid var(--accent-color);
-    outline-offset: 1px;
-}
-
-.kn-nap.mult {
-    color: var(--text-secondary);
-    opacity: 0.6;
-}
-
-.kn-nap.ma {
-    background: color-mix(in srgb, var(--accent-color) 22%, transparent);
-    color: var(--accent-text);
-    font-weight: 700;
-}
-
-.kn-nap[aria-pressed="true"] {
-    border-color: var(--accent-color);
-}
-
-/* pötty: van esemény aznap */
-.kn-nap.van::after {
-    content: "";
-    position: absolute;
-    bottom: 5px;
-    left: 50%;
-    width: 5px;
-    height: 5px;
-    margin-left: -2.5px;
-    border-radius: 50%;
-    background: var(--accent-text);
-}
-
-.kozelgo-lista {
-    display: flex;
-    flex-direction: column;
-}
-
-.kozelgo-elem {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    width: 100%;
-    padding: 10px 0;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    color: inherit;
-    font: inherit;
-    text-align: left;
-    cursor: pointer;
-}
-
-.kozelgo-elem + .kozelgo-elem {
-    border-top: 1px solid var(--border-color);
-}
-
-.kozelgo-elem:hover .kozelgo-szoveg b,
-.kozelgo-elem:focus-visible .kozelgo-szoveg b {
-    color: var(--accent-text);
-}
-
-.kozelgo-elem:focus-visible {
-    outline: 3px solid var(--accent-color);
-    outline-offset: 2px;
-    border-radius: 8px;
-}
-
-.kozelgo-datum {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    width: 48px;
-    height: 48px;
-    border-radius: 12px;
-    background: color-mix(in srgb, var(--accent-color) 18%, transparent);
-    color: var(--accent-text);
-    line-height: 1.05;
-}
-
-.kozelgo-datum b {
-    font-size: var(--fs-lg);
-}
-
-.kozelgo-datum span {
-    font-size: var(--fs-xs);
-    font-weight: 700;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 1px;
     text-transform: uppercase;
 }
 
-.kozelgo-szoveg {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    min-width: 0;
+.fo-szakasz-link {
+    /* 44px magas érintési felület, de a sor magasságát nem növeli */
+    margin: -12px -8px;
+    padding: 12px 8px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--accent-text);
+    font: inherit;
+    font-size: 14px;
+    text-decoration: none;
+    cursor: pointer;
 }
 
-.kozelgo-szoveg b {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-weight: 600;
-    color: var(--text-primary);
-    transition: color 0.15s ease;
+.fo-szakasz-link.vastag {
+    font-weight: 700;
 }
 
-.kozelgo-szoveg span {
-    font-size: var(--fs-sm);
-    color: var(--text-secondary);
-}
-
-.kozelgo-ures {
-    margin: 0;
-    padding: 12px 0 16px;
-    text-align: center;
-    color: var(--text-secondary);
-    font-size: var(--fs-sm);
-    line-height: 1.5;
-}
-
-/* A galéria hátterében (minden nézetben) az aktuális kép kinagyítva és elmosva.
-   A .kepek saját rétegrendje miatt (isolation) a háttérkép (z-index: -1) a kártya hátterén, de a képek alatt van. */
-.kepek {
-    isolation: isolate;
-}
-
-.kepek img.kepek-hatterkep {
-    display: none;
-}
-
-.kepek img.kepek-hatterkep[src]:not([hidden]) {
-    display: block;
-    position: absolute;
-    inset: -40px;
-    width: calc(100% + 80px);
-    height: calc(100% + 80px);
-    max-width: none;
-    aspect-ratio: auto;
-    object-fit: cover;
-    border-radius: 0;
-    box-shadow: none;
-    filter: blur(34px) brightness(0.42) saturate(1.3);
-    z-index: -1;
-    pointer-events: none;
+.fo-szakasz-link:hover {
+    text-decoration: underline;
 }
 
 /* --------------------------------------------------------------------------
-   HÁNY NAPJA a képek alatt (js/pages/hanynapja/hanynapja-fooldal.js)
-   Egy kártya: a számlálók egymás mellett, vékony függőleges vonallal elválasztva (nincs doboz a dobozban);
-   ha több van, mint ami kifér, vízszintesen görgethető.
+   Áttekintő kártya: egyenleg és számlálók
    -------------------------------------------------------------------------- */
-.fo-hn {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    min-width: 0;
-    padding: 14px 16px 16px;
-    border-radius: 16px;
-    border: 1px solid var(--border-color);
-    background: var(--card-bg);
+.fo-attekintes {
+    overflow: hidden;
 }
 
-.fo-hn[hidden] {
+/* ha mindkét sora rejtett (csoport nélkül, kikapcsolt oldalak), a kártya sem látszik */
+.fo-attekintes:not(:has(> :not([hidden]))) {
     display: none;
 }
 
-.fo-hn-fejlec {
+.fo-egyenleg,
+.fo-hn-lap {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-}
-
-.fo-hn-fejlec h2 {
-    margin: 0;
-    font-size: var(--fs-lg);
+    padding: 14px 16px;
+    box-sizing: border-box;
     color: var(--text-primary);
-}
-
-.fo-hn-link {
-    color: var(--accent-text);
-    font-size: var(--fs-sm);
-    font-weight: 600;
     text-decoration: none;
 }
 
-.fo-hn-link:hover {
-    text-decoration: underline;
+.fo-egyenleg:not([hidden]) + .fo-hn::before {
+    content: "";
+    display: block;
+    height: 1px;
+    margin: 0 16px;
+    background: color-mix(in srgb, var(--text-primary) 8%, transparent);
 }
 
-.fo-hn-lista {
+.fo-szoveg {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    color: var(--text-primary);
+    text-decoration: none;
+}
+
+.fo-cimke {
+    color: var(--text-secondary);
+    font-size: 13px;
+}
+
+.fo-nagy {
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.fo-ertek {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 6px;
+}
+
+.fo-hn-nev {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.fo-plusz {
+    color: var(--ok-color);
+}
+
+.fo-minusz {
+    color: var(--hiba-color);
+}
+
+/* akikkel nyitott tartozásod van: egymásra csúszó körök a saját színükkel */
+.fo-tagok {
+    display: flex;
+    flex: none;
+    align-items: center;
+}
+
+.fo-tag {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--szp, var(--accent-hover));
+    box-shadow: 0 0 0 2px var(--card-bg);
+    color: var(--monogram-szoveg);
+    font-size: 12px;
+    font-weight: 700;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+.fo-tag + .fo-tag {
+    margin-left: -8px;
+}
+
+.fo-tag-tobb {
+    margin-left: 6px;
+    color: var(--text-secondary);
+    font-size: 13px;
+}
+
+/* a számlálók egymás mellett, egyszerre egy látszik */
+.fo-hn-lapok {
     display: flex;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
 }
 
-.fo-hn-lista::-webkit-scrollbar {
+.fo-hn-lapok::-webkit-scrollbar {
     display: none;
 }
 
-.fo-hn-csempe {
-    flex: 1 0 120px;
+.fo-hn-lap {
+    flex: 0 0 100%;
     scroll-snap-align: start;
+    scroll-snap-stop: always;
+}
+
+.fo-hn-gomb {
+    flex: none;
+    min-height: 40px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--accent-color);
+    color: var(--on-accent);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.fo-hn-gomb:hover {
+    background: var(--accent-hover);
+}
+
+.fo-hn-gomb:disabled {
+    opacity: 0.6;
+}
+
+.fo-hn-pottyok {
     display: flex;
-    flex-direction: column;
-    gap: 4px;
-    padding: 2px 16px;
-    border-left: 1px solid var(--border-color);
-    color: inherit;
-    text-decoration: none;
-    box-sizing: border-box;
+    justify-content: center;
+    margin-top: -10px;
 }
 
-.fo-hn-csempe:first-child {
-    padding-left: 0;
-    border-left: 0;
+.fo-hn-pottyok:empty {
+    display: none;
 }
 
-.fo-hn-csempe:hover .fo-hn-szam {
-    color: var(--accent-text);
+/* 24px-es érintési felület, benne a kis pötty */
+.fo-hn-pottyok button {
+    display: grid;
+    place-items: center;
+    min-width: 12px;
+    height: 24px;
+    padding: 0 3px;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
 }
 
-.fo-hn-csempe:focus-visible,
-.fo-hn-link:focus-visible,
-.fo-hn-ures:focus-visible {
-    outline: 3px solid var(--accent-color);
-    outline-offset: 2px;
-    border-radius: 6px;
+.fo-hn-pottyok button::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--text-primary) 30%, transparent);
+    transition: width 0.2s ease, background-color 0.2s ease;
 }
 
-.fo-hn-nev {
-    font-size: var(--fs-sm);
-    color: var(--text-secondary);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-/* a szám és mellette kisebben a "nap" egy sorban, alapvonalra igazítva */
-.fo-hn-ertek {
-    display: flex;
-    align-items: baseline;
-    gap: 6px;
-}
-
-.fo-hn-szam {
-    font-size: 2.4rem;
-    font-weight: 800;
-    line-height: 1;
-    color: var(--text-primary);
-    font-variant-numeric: tabular-nums;
-    transition: color 0.15s ease;
-}
-
-.fo-hn-egyseg {
-    font-size: var(--fs-base);
-    color: var(--text-secondary);
+.fo-hn-pottyok button[aria-current="true"]::before {
+    width: 16px;
+    background: var(--accent-color);
 }
 
 .fo-hn-ures {
     flex: 1;
-    padding: 16px;
-    border-radius: 12px;
-    border: 1px dashed var(--border-color);
-    color: var(--text-secondary);
-    text-align: center;
+    padding: 20px 16px;
+    color: var(--accent-text);
+    font-size: var(--fs-sm);
     text-decoration: none;
+}
+
+.fo-egyenleg:focus-visible,
+.fo-hn-ures:focus-visible {
+    outline: 3px solid var(--accent-color);
+    outline-offset: -4px;
+    border-radius: 22px;
+}
+
+.fo-hn-lap .fo-szoveg:focus-visible {
+    outline: 3px solid var(--accent-color);
+    outline-offset: 2px;
+    border-radius: 8px;
+}
+
+/* --------------------------------------------------------------------------
+   Friss képek
+   -------------------------------------------------------------------------- */
+.fo-kepsav {
+    display: flex;
+    gap: 10px;
+    /* a lap széléig ér, a két széle elhalványul */
+    margin: 0 -20px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-mask: linear-gradient(90deg, transparent, black 10%, black 90%, transparent);
+    mask: linear-gradient(90deg, transparent, black 10%, black 90%, transparent);
+}
+
+.fo-kepsav::-webkit-scrollbar {
+    display: none;
+}
+
+.fo-kep {
+    flex: none;
+    width: 150px;
+    height: 150px;
+    border-radius: 14px;
+    object-fit: cover;
+}
+
+/* --------------------------------------------------------------------------
+   Naptár
+   -------------------------------------------------------------------------- */
+.naptar {
+    padding: 12px;
+}
+
+.naptar-fej {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 36px;
+    margin-bottom: 8px;
+}
+
+.naptar-honap,
+.naptar-lepes button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 0 4px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--text-primary);
+    font: inherit;
+    font-size: var(--fs-lg);
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.naptar-honap svg {
+    color: var(--accent-text);
+    transform: rotate(90deg);
+    transition: transform 0.2s ease;
+}
+
+.naptar-honap[aria-expanded="true"] svg {
+    transform: rotate(-90deg);
+}
+
+.naptar-lepes {
+    display: flex;
+    gap: 4px;
+}
+
+.naptar-lepes button {
+    justify-content: center;
+    width: 40px;
+    color: var(--accent-text);
+}
+
+.naptar-honap:hover,
+.naptar-lepes button:hover {
+    background: color-mix(in srgb, var(--text-primary) 6%, transparent);
+}
+
+.naptar-napok {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 6px;
+    text-align: center;
+}
+
+.naptar-napok.honap {
+    gap: 4px;
+}
+
+.naptar-hetnap {
+    color: var(--text-secondary);
+    font-size: 12px;
+    text-transform: capitalize;
+}
+
+.naptar-nap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-width: 0;
+    min-height: 64px;
+    padding: 6px 0 4px;
+    border: 0;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--text-primary) 5%, transparent);
+    color: var(--text-primary);
+    font: inherit;
+    cursor: pointer;
+}
+
+.naptar-nap b {
+    font-size: 17px;
+    line-height: 1.2;
+}
+
+.honap .naptar-nap {
+    min-height: 42px;
+    border-radius: 12px;
+    background: transparent;
+}
+
+.honap .naptar-nap b {
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.honap .naptar-nap.mult b {
+    color: var(--text-secondary);
+}
+
+.honap .naptar-nap.ez-a-het {
+    background: color-mix(in srgb, var(--accent-color) 14%, transparent);
+}
+
+.naptar-nap:hover,
+.honap .naptar-nap:hover,
+.naptar-nap[aria-pressed="true"],
+.honap .naptar-nap[aria-pressed="true"] {
+    background: color-mix(in srgb, var(--text-primary) 16%, transparent);
+}
+
+.naptar-nap.ma,
+.honap .naptar-nap.ma {
+    background: var(--accent-color);
+    color: var(--on-accent);
+}
+
+.naptar-nap.ma .naptar-hetnap,
+.honap .naptar-nap.ma b {
+    color: var(--on-accent);
+    font-weight: 700;
+}
+
+.naptar-nap:focus-visible,
+.naptar-honap:focus-visible,
+.naptar-lepes button:focus-visible,
+.naptar-esemeny:focus-visible,
+.fo-szakasz-link:focus-visible {
+    outline: 3px solid var(--accent-color);
+    outline-offset: 2px;
+}
+
+.naptar-pottyok {
+    display: flex;
+    gap: 3px;
+    height: 5px;
+}
+
+.naptar-pottyok i {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--szp);
+}
+
+/* a mai nap kiemelőszínű csempéjén a színes pötty nem látszana */
+.naptar-nap.ma .naptar-pottyok i {
+    background: var(--on-accent);
+}
+
+.naptar-esemenyek {
+    display: grid;
+    gap: 6px;
+    margin-top: 10px;
+}
+
+.naptar-esemeny {
+    display: grid;
+    gap: 2px;
+    width: 100%;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 14px;
+    background: linear-gradient(120deg, color-mix(in srgb, var(--szp) 38%, transparent), color-mix(in srgb, var(--szp) 12%, transparent));
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 15px;
+    text-align: left;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+
+.naptar-esemeny span {
+    font-size: 12px;
+}
+
+.naptar-ures {
+    margin: 0;
+    padding: 10px 4px 6px;
+    color: var(--text-secondary);
+    font-size: var(--fs-sm);
+}
+
+/* az esemény ablakában a szín: hat kör */
+.esemeny-szinek {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 4px;
+}
+
+.esemeny-szin {
+    width: 36px;
+    height: 36px;
+    margin: 0;
+    border-radius: 50%;
+    background: var(--szp);
+    appearance: none;
+    cursor: pointer;
+}
+
+.esemeny-szin:checked {
+    box-shadow: 0 0 0 3px var(--card-bg), 0 0 0 5px var(--text-primary);
+}
+
+.esemeny-szin:focus-visible {
+    outline: 3px solid var(--accent-color);
+    outline-offset: 6px;
+}
+
+/* --------------------------------------------------------------------------
+   Helytartó, amíg az első adat megjön (utána a tárolt adat rögtön látszik)
+   -------------------------------------------------------------------------- */
+.csontvaz {
+    display: block;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--text-primary) 10%, transparent);
+}
+
+.csontvaz-szam {
+    width: 120px;
+    height: 26px;
+    margin: 3px 0;
+    border-radius: 8px;
+}
+
+.csontvaz-cimke {
+    width: 70px;
+    height: 13px;
+    border-radius: 6px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .csontvaz {
+        animation: csontvaz-lukteto 0.9s ease-in-out infinite alternate;
+    }
+}
+
+@keyframes csontvaz-lukteto {
+    from { opacity: 0.6; }
+    to { opacity: 1; }
+}
+
+/* --------------------------------------------------------------------------
+   Gép: két oszlop, a képek rácsban
+   -------------------------------------------------------------------------- */
+@media (min-width: 960px) {
+    .jobb-sav:has(.fo-oszlopok) {
+        max-width: 1040px;
+    }
+
+    .fo-oszlopok {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+    }
+
+    .fo-kepsav:not([hidden]) {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        margin: 0;
+        overflow: visible;
+        -webkit-mask: none;
+        mask: none;
+    }
+
+    .fo-kepsav .fo-kep {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 1;
+    }
+
+    .fo-kepsav .fo-kep:nth-child(n + 7) {
+        display: none;
+    }
 }
 
 /* Kezdő lépések (új csoporttagnak, js/pages/app/kezdo-lepesek-kartya.js) */
 .kezdo-lepesek {
     padding: 14px 16px 6px;
-    border: 1px solid var(--border-color);
-    border-radius: 16px;
-    background: var(--card-bg);
+    border: 1px solid var(--uveg-keret);
+    border-radius: 22px;
+    background: var(--uveg-hatter);
 }
 
 .kezdo-fejlec {
@@ -588,6 +628,32 @@
 
 .kezdo-bezar:hover {
     background: var(--inner-bg);
+}
+
+.kezdo-sav {
+    display: block;
+    width: 100%;
+    height: 6px;
+    margin-top: 10px;
+    overflow: hidden;
+    border: 0;
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--text-primary) 12%, transparent);
+    appearance: none;
+}
+
+.kezdo-sav::-webkit-progress-bar {
+    background: transparent;
+}
+
+.kezdo-sav::-webkit-progress-value {
+    border-radius: 3px;
+    background: var(--accent-color);
+}
+
+.kezdo-sav::-moz-progress-bar {
+    border-radius: 3px;
+    background: var(--accent-color);
 }
 
 .kezdo-lista {
@@ -648,135 +714,4 @@
 .kesz .kezdo-szoveg {
     color: var(--text-secondary);
     text-decoration: line-through;
-}
-
-/* ==========================================================================
-   FŐOLDAL KÁRTYÁK: Rád vár és Egyenleg (js/pages/app/fooldal-kartyak.js)
-   Az egész kártya egy link; a Közelgő események kártyájával egyforma keret.
-   ========================================================================== */
-
-.fo-kartya {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 14px 16px;
-    border: 1px solid var(--border-color);
-    border-radius: 16px;
-    background: var(--card-bg);
-    color: var(--text-primary);
-    text-decoration: none;
-    box-sizing: border-box;
-}
-
-.fo-kartya[hidden] {
-    display: none;
-}
-
-.fo-kartya:hover {
-    border-color: var(--text-secondary);
-}
-
-.fo-kartya:focus-visible {
-    outline: 3px solid var(--accent-color);
-    outline-offset: 2px;
-}
-
-/* Rád vár: lila árnyalat, mint a ranglista tetején lévő sáv */
-.fo-rad-var {
-    border-color: color-mix(in srgb, var(--accent-color) 40%, transparent);
-    background: color-mix(in srgb, var(--accent-color) 14%, var(--card-bg));
-}
-
-.fo-rad-var:hover {
-    border-color: var(--accent-color);
-}
-
-.fo-rad-var .rajz-ikon {
-    flex-shrink: 0;
-    width: 24px;
-    height: 24px;
-    color: var(--accent-text);
-}
-
-.fo-rad-var-szoveg {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    min-width: 0;
-    font-size: var(--fs-sm);
-    color: var(--text-secondary);
-}
-
-.fo-rad-var-szoveg b {
-    font-size: var(--fs-base);
-    color: var(--text-primary);
-}
-
-.fo-rad-var-gomb {
-    flex-shrink: 0;
-    padding: 7px 14px;
-    border-radius: 999px;
-    background: var(--accent-color);
-    color: var(--on-accent);
-    font-size: var(--fs-sm);
-    font-weight: 700;
-}
-
-/* Egyenleg: fejléc (cím · Tartozások), alatta a nettó összeg és mellette a párok */
-.fo-egyenleg {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 8px;
-}
-
-.fo-egyenleg-fejlec {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-}
-
-.fo-egyenleg-cim {
-    font-size: var(--fs-lg);
-    font-weight: 700;
-}
-
-.fo-egyenleg-link {
-    color: var(--accent-text);
-    font-size: var(--fs-sm);
-    font-weight: 600;
-}
-
-.fo-egyenleg-test {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-}
-
-.fo-egyenleg-netto {
-    flex-shrink: 0;
-    font-size: 1.6rem;
-}
-
-.fo-egyenleg-sorok {
-    /* folyó szöveg: a nevek között "és" / vessző (fooldal-kartyak.js) */
-    display: block;
-    color: var(--text-secondary);
-    min-width: 0;
-    font-size: var(--fs-sm);
-}
-
-.fo-egyenleg-sor {
-    font-weight: 600;
-}
-
-.fo-egyenleg-ures {
-    color: var(--text-secondary);
-}
-
-.fo-plusz {
-    color: var(--ok-color);
-}
-
-.fo-minusz {
-    color: var(--hiba-color);
 }

@@ -36,6 +36,16 @@
     --google-szoveg: #333333;
 }
 
+/* A natív appal közös felületek: áttetsző kártya, fény a lap tetején, a lebegő sáv árnyéka.
+   A szín a témából jön (color-mix), ezért csak az erősségük tér el a világos témában. */
+:root {
+    --uveg-hatter: color-mix(in srgb, var(--text-primary) 8%, transparent);
+    --uveg-keret: color-mix(in srgb, var(--text-primary) 15%, transparent);
+    --fejfeny-kozep: 55%;
+    --fejfeny-szel: 25%;
+    --sav-arnyek: rgba(0, 0, 0, 0.5);
+}
+
 /* Sötét: a Grafit majdnem fekete változata, ugyanazzal a lila márkaszínnel (a lila az app fő színe:
    logó, Grafit, Világos). Tömör kártyák, a kiemelőszín csak gombokon, aktív elemeken és linkeken.
    Kontraszt a kártyán (#161618): fő szöveg ~15:1, halvány ~7:1, kiemelő ~10:1, gombfelirat ~7:1. */
@@ -206,6 +216,9 @@
     --on-hiba: #ffffff;
     --on-ok: #ffffff;
     --figyel-color: #a16207;
+    --fejfeny-kozep: 28%;
+    --fejfeny-szel: 13%;
+    --sav-arnyek: rgba(24, 24, 27, 0.18);
     color-scheme: light;
 
     --install-card-bg: linear-gradient(135deg, rgba(124, 58, 237, 0.07) 0%, rgba(255, 255, 255, 0.95) 100%);

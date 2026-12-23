@@ -272,52 +272,18 @@ const MODALOK = [
   BEALLITASOK_MODAL,
 ];
 
-// A profil a lap fejlécének sorába kerül (telefonon és gépen is): balra a cím, jobbra a gombok, a sor
-// végén a profil – így a gombokkal egy sorban és egy magasságban van. Ha az oldalnak nincs fejléce,
-// a .jobb-kontenet-ben marad.
-function profilFejlecbe(profil) {
-  const fejlec = document.querySelector('.fejlec-gombok-tarolo');
-  if (!fejlec) return;
-  fejlec.appendChild(profil);
-  profil.classList.add('fejlec-profil');
-}
-
+// Bejelentkezve a profil a menüsávban van (js/nav-bar.js). Kijelentkezve a Belépés gomb a lap fejlécének
+// sorába kerül; ahol nincs fejléc (pl. a belépési oldal), ott a jobb felső sarokba.
 export function injectUserNavHTML(state) {
-  const isLogged = !!state?.user;
-
-  const headerContainer = document.createElement('div');
-  headerContainer.className = 'top-user-nav';
-
-  if (!isLogged) {
-    headerContainer.innerHTML = `
+  if (!state?.user) {
+    const belepes = document.createElement('div');
+    belepes.className = 'top-user-nav';
+    belepes.innerHTML = `
       <button id="open-auth-modal-btn" class="nav-auth-btn">${tr('login', 'Belépés')}</button>
     `;
-  } else {
-    headerContainer.innerHTML = `
-      <button id="open-profile-modal-btn" class="nav-profile-btn" title="${tr('profile', 'Profil')}">
-        <div id="header-user-avatar" class="google-avatar-circle"></div>
-        <span class="profil-szoveg">
-          <span id="header-user-name" class="profil-nev"></span>
-          <span id="header-group-name" class="profil-csoport"></span>
-        </span>
-      </button>
-    `;
-    // a felhasználó nevének első betűje (a csoport jele a Csoport adatoknál van)
-    headerContainer.querySelector('#header-user-avatar').textContent = (state.displayName || '?').charAt(0).toUpperCase();
-    // a nevek felhasználói adatok: textContent-tel, nem HTML-ként
-    headerContainer.querySelector('#header-user-name').textContent = state.displayName || '';
-    headerContainer.querySelector('#header-group-name').textContent = state.group?.group_name || '';
-  }
-
-  // Ahol van menü (.jobb-kontenet), ott a profil a fejléc sorába kerül; ahol nincs (pl. a belépési oldal),
-  // ott a régi helyén marad, a jobb felső sarokban
-  const oldalsav = document.querySelector('.jobb-kontenet');
-  if (oldalsav) {
-    headerContainer.classList.add('sav-profil');
-    oldalsav.prepend(headerContainer);
-    profilFejlecbe(headerContainer);
-  } else {
-    document.body.appendChild(headerContainer);
+    const fejlec = document.querySelector('.fejlec-gombok-tarolo');
+    if (fejlec) belepes.classList.add('fejlec-profil');
+    (fejlec || document.body).appendChild(belepes);
   }
 
   document.body.insertAdjacentHTML('beforeend', MODALOK.join('\n'));

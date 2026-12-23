@@ -47,9 +47,8 @@
     <script type="module" src="../js/pages/app/fooldal-kartyak.js"></script>
     <script type="module" src="../js/pages/app/ios-telepito-sav.js"></script>
 
-    <script src="../js/segedek/csoport-kod.js"></script>
-    <script defer src="../js/pages/app/galeria.js"></script>
-    <script defer src="../js/pages/app/naptar.js"></script>
+    <script type="module" src="../js/pages/app/galeria.js"></script>
+    <script type="module" src="../js/pages/app/naptar.js"></script>
     <script src="../js/segedek/html-esemenyek.js" defer></script>
 </head>
 
@@ -58,9 +57,8 @@
         <div class="jobb-kontenet">
             <ul id="navBar"></ul>
         </div>
-    <div class="fejlec-gombok-tarolo">
-        <h1 data-i18n="app_title">Főoldal</h1>
-    </div>
+    <!-- a Kezdőlapon nincs látható cím (mint a natív appban), a képernyőolvasónak megvan -->
+    <h1 class="csak-olvaso" data-i18n="page_home">Kezdőlap</h1>
     <div class="hatter">
         <!-- iPhone, Safariból megnyitva: emlékeztető a főképernyőre tételhez (js/pages/app/ios-telepito-sav.js) -->
         <div id="ios-telepito-sav" class="ios-telepito-sav" hidden>
@@ -76,6 +74,7 @@
                 <span id="kezdo-allas" class="kezdo-allas"></span>
                 <button type="button" id="kezdo-bezar" class="kezdo-bezar" aria-label="Bezárás" data-i18n-attr="aria-label:close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
             </div>
+            <progress id="kezdo-sav" class="kezdo-sav" value="0" max="4" aria-labelledby="kezdo-cim"></progress>
             <ol class="kezdo-lista">
                 <li data-lepes="meghivo">
                     <button type="button" id="kezdo-meghivo" class="kezdo-elem"><span class="kezdo-jel" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L19 7"></path></svg></span><span class="kezdo-szoveg" data-i18n="gs_invite">Hívd meg a többieket</span><svg class="kezdo-nyil" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></button>
@@ -93,74 +92,64 @@
         </section>
 
 
-        <div class="kepek">
-            <!-- Feltöltés, törlés, jelentés: a Képek oldalon (csak ha a csoportnál engedélyezett) -->
-            <a href="../kepek/" id="osszesKepLink" class="galeria-osszes-link" hidden data-i18n="all_picture">Összes kép</a>
-            <!-- asztali nézetben az aktuális kép elmosott, kinagyított változata a képsáv háttere (a galeria.js tölti) -->
-            <img id="kepek-hatterkep" class="kepek-hatterkep" alt="" aria-hidden="true" decoding="async">
-            <button type="button" class="nyil nyil-bal" data-katt="elozoKep" aria-label="Előző kép" data-i18n-attr="aria-label:prev_picture"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button>
+        <!-- Telefonon egymás alatt, gépen két oszlop: balra az áttekintés és a képek, jobbra a naptár -->
+        <div class="fo-oszlopok">
+            <div class="fo-oszlop">
+                <!-- Egyenleg (js/pages/app/fooldal-kartyak.js) és a saját számlálók
+                     (js/pages/hanynapja/hanynapja-fooldal.js) egy kártyán -->
+                <section id="fo-attekintes" class="fo-attekintes uveg-kartya" aria-label="Áttekintés" data-i18n-attr="aria-label:home_overview">
+                    <a id="fo-egyenleg" class="fo-egyenleg" href="../tartozasok/">
+                        <span class="fo-szoveg">
+                            <span class="fo-cimke" data-i18n="home_balance">Egyenleged</span>
+                            <b id="fo-egyenleg-netto" class="fo-nagy"><span class="csontvaz csontvaz-szam"></span></b>
+                        </span>
+                        <span id="fo-egyenleg-tagok" class="fo-tagok"></span>
+                    </a>
+                    <div id="fo-hn" class="fo-hn">
+                        <div id="fo-hn-lapok" class="fo-hn-lapok">
+                            <div class="fo-hn-lap"><span class="fo-szoveg"><span class="csontvaz csontvaz-cimke"></span><span class="csontvaz csontvaz-szam"></span></span></div>
+                        </div>
+                        <div id="fo-hn-pottyok" class="fo-hn-pottyok"></div>
+                    </div>
+                </section>
 
-            <!-- gépen öt kép látszik (a két szélső csak díszítés), telefonon három -->
-            <img id="kepBal2" class="galeria-kep hatrebb messze" alt="" aria-hidden="true" width="96" height="96" loading="lazy"
-                decoding="async">
-            <img id="kepBal" class="galeria-kep hatrebb" alt="Előző kép" width="120" height="120" loading="lazy"
-                decoding="async">
-            <img id="kepKozep" class="galeria-kep" alt="Aktuális kép" width="180" height="180" loading="lazy"
-                decoding="async">
-            <img id="kepJobb" class="galeria-kep hatrebb" alt="Következő kép" width="120" height="120" loading="lazy"
-                decoding="async">
-            <img id="kepJobb2" class="galeria-kep hatrebb messze" alt="" aria-hidden="true" width="96" height="96" loading="lazy"
-                decoding="async">
+                <!-- Friss képek: telefonon lassan úszó sor, gépen rács (js/pages/app/galeria.js).
+                     Feltöltés, törlés, jelentés a Képek oldalon. -->
+                <section id="fo-kepek" class="fo-szakasz" aria-labelledby="fo-kepek-cim">
+                    <div class="fo-szakasz-fej">
+                        <h2 id="fo-kepek-cim" data-i18n="home_pictures">Friss képek</h2>
+                        <a id="osszesKepLink" class="fo-szakasz-link" href="../kepek/" hidden><span data-i18n="hn_all">Összes</span> <span aria-hidden="true">›</span></a>
+                    </div>
+                    <div id="fo-kepsav" class="fo-kepsav">
+                        <span class="fo-kep csontvaz"></span><span class="fo-kep csontvaz"></span><span class="fo-kep csontvaz"></span>
+                        <span class="fo-kep csontvaz"></span><span class="fo-kep csontvaz"></span><span class="fo-kep csontvaz"></span>
+                    </div>
+                    <div id="galeria-placeholder" class="ures-allapot" hidden></div>
+                </section>
+            </div>
 
-            <button type="button" class="nyil nyil-jobb" data-katt="kovetkezoKep" aria-label="Következő kép" data-i18n-attr="aria-label:next_picture"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></button>
-
-            <div id="galeria-placeholder" class="galeria-ures ures-allapot beagyazott" hidden></div>
+            <!-- Naptár: telefonon az aktuális hét, a hónap nevére bökve az egész hónap; gépen a hónap nyitva
+                 (js/pages/app/naptar.js) -->
+            <section class="fo-oszlop fo-szakasz" aria-labelledby="fo-naptar-cim">
+                <div class="fo-szakasz-fej">
+                    <h2 id="fo-naptar-cim" data-i18n="calendar">Naptár</h2>
+                    <button type="button" id="naptar-uj-gomb" class="fo-szakasz-link vastag"><span aria-hidden="true">+</span> <span data-i18n="event_short">Esemény</span></button>
+                </div>
+                <div class="naptar uveg-kartya">
+                    <div class="naptar-fej">
+                        <button type="button" id="naptar-honap" class="naptar-honap" aria-expanded="false" aria-controls="naptar-napok"><span id="naptar-honap-nev"></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+                        <div id="naptar-lepes" class="naptar-lepes" hidden>
+                            <button type="button" id="naptar-elozo" aria-label="Előző hónap" data-i18n-attr="aria-label:prev_month"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
+                            <button type="button" id="naptar-kovetkezo" aria-label="Következő hónap" data-i18n-attr="aria-label:next_month"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+                        </div>
+                    </div>
+                    <div id="naptar-napok" class="naptar-napok"></div>
+                    <div id="naptar-esemenyek" class="naptar-esemenyek" aria-live="polite"></div>
+                </div>
+            </section>
         </div>
 
-        <!-- Rád vár: amit a csoport már besorolt, de te még nem szavaztál rá; a ranglista gyors értékelésére visz
-             (js/pages/app/fooldal-kartyak.js) -->
-        <a id="fo-rad-var" class="fo-kartya fo-rad-var" href="../ranglista/" hidden>
-            <span class="rajz-ikon rajz-csengo" aria-hidden="true"></span>
-            <span class="fo-rad-var-szoveg">
-                <b id="fo-rad-var-cim"></b>
-                <span data-i18n="waiting_for_you_sub">A csoport már rangsorolta őket</span>
-            </span>
-            <span class="fo-rad-var-gomb" data-i18n="rate_them">Értékelem</span>
-        </a>
-
-        <section id="fo-hn" class="fo-hn" aria-labelledby="fo-hn-cim" hidden>
-            <div class="fo-hn-fejlec">
-                <h2 id="fo-hn-cim" data-i18n="hanynapja_title">Hány napja</h2>
-                <a href="../hanynapja/" class="fo-hn-link" data-i18n="hn_all">Összes</a>
-            </div>
-            <div id="fo-hn-lista" class="fo-hn-lista"></div>
-        </section>
-
-        <!-- Közelgő események: háromhetes sáv és alatta a következő három hét eseményei (a js/pages/app/naptar.js tölti) -->
-        <section class="kozelgo" aria-labelledby="kozelgo-cim">
-            <div class="kozelgo-fejlec">
-                <h2 id="kozelgo-cim" data-i18n="upcoming_events">Közelgő események</h2>
-                <button type="button" id="kozelgo-uj-gomb" class="kozelgo-gomb" aria-label="Új esemény" data-i18n-attr="aria-label:new_event"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg><span data-i18n="new_short">Új</span></button>
-            </div>
-            <!-- ez a hét és a jövő hét; a napokat a naptar.js rajzolja -->
-            <div id="kozelgo-naptar" class="kozelgo-naptar" role="group" aria-label="Ez a hét és a következő kettő" data-i18n-attr="aria-label:three_weeks"></div>
-            <div id="kozelgo-lista" class="kozelgo-lista"></div>
-            <p id="kozelgo-ures" class="kozelgo-ures" data-i18n="no_events_three_weeks">A következő három hétben nincs program. Bökj egy napra, és vegyetek fel egyet.</p>
-        </section>
-
-        <!-- Egyenleg: a saját tartozásaid röviden (js/pages/app/fooldal-kartyak.js) -->
-        <a id="fo-egyenleg" class="fo-kartya fo-egyenleg" href="../tartozasok/" hidden>
-            <span class="fo-egyenleg-fejlec">
-                <span class="fo-egyenleg-cim" data-i18n="home_balance">Egyenleg</span>
-                <span class="fo-egyenleg-link" data-i18n="page_debts">Tartozások</span>
-            </span>
-            <span class="fo-egyenleg-test">
-                <b id="fo-egyenleg-netto" class="fo-egyenleg-netto">0 Ft</b>
-                <span id="fo-egyenleg-sorok" class="fo-egyenleg-sorok"></span>
-            </span>
-        </a>
-
-        <!-- Új esemény (a Közelgő események "+ Új" gombjára nyílik).
+        <!-- Új esemény (a Naptár "+ Esemény" gombjára nyílik).
              A közös ablak (css/elemek/ablak.css): telefonon teljes képernyő, gépen középső kártya. -->
         <div id="esemeny-modal" class="ablak-hatter" hidden>
             <div class="ablak" role="dialog" aria-modal="true" aria-labelledby="esemeny-modal-cim">
@@ -185,6 +174,8 @@
                         <label class="ablak-sor"><span class="ablak-sor-szoveg" data-i18n="all_day">Egész nap</span><span class="kapcsolo"><input type="checkbox" id="esemeny-egesz" checked /><span class="kapcsolo-csuszka" aria-hidden="true"></span></span></label>
                         <label class="ablak-sor"><span class="ablak-sor-szoveg" data-i18n="multi_day">Több napos</span><span class="kapcsolo"><input type="checkbox" id="esemeny-tobb" /><span class="kapcsolo-csuszka" aria-hidden="true"></span></span></label>
                     </div>
+                    <p id="esemeny-szin-cimke" class="ablak-szakasz" data-i18n="color">Szín</p>
+                    <div id="esemeny-szin" class="esemeny-szinek" role="radiogroup" aria-labelledby="esemeny-szin-cimke"></div>
                 </div>
             </div>
         </div>
@@ -213,6 +204,8 @@
                         <label class="ablak-sor"><span class="ablak-sor-szoveg" data-i18n="all_day">Egész nap</span><span class="kapcsolo"><input type="checkbox" id="szerkeszt-esemeny-egesz" checked /><span class="kapcsolo-csuszka" aria-hidden="true"></span></span></label>
                         <label class="ablak-sor"><span class="ablak-sor-szoveg" data-i18n="multi_day">Több napos</span><span class="kapcsolo"><input type="checkbox" id="szerkeszt-esemeny-tobb" /><span class="kapcsolo-csuszka" aria-hidden="true"></span></span></label>
                     </div>
+                    <p id="szerkeszt-esemeny-szin-cimke" class="ablak-szakasz" data-i18n="color">Szín</p>
+                    <div id="szerkeszt-esemeny-szin" class="esemeny-szinek" role="radiogroup" aria-labelledby="szerkeszt-esemeny-szin-cimke"></div>
                     <button type="button" id="torol-esemeny-btn" class="ablak-veszely-gomb" data-i18n="delete">Törlés</button>
                 </div>
             </div>
