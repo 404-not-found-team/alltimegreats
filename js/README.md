@@ -43,8 +43,10 @@ Néhány külön fájl:
 | `ranglista/ranglista.js` | Vezérlő: betöltés, tier-ek kirajzolása, drag & drop mentés, eseménykezelők, `window`-ra tett függvények |
 | `ranglista/ranglista-allapot.js` | Közös, változó állapot egy `allapot` objektumban (modulok között így osztható meg) |
 | `ranglista/ranglista-seged.js` | Apró segédek: `K()`, `alKulcs`, `ujElem`, `billentyuvelKattinthato` |
-| `ranglista/ranglista-kartyak.js` | Tier-sorok, forrásdobozok, italkártyák, kinagyított ital ablaka |
-| (pontozás) | A szavazatok: `ranglista-adat.js` (szavazatMentese / szavazatTorlese), az adatlapon `ranglista-kartyak.js` |
+| `ranglista/ranglista-kartyak.js` | Szintek kártyái, forrásdobozok, italkártyák, a szint összes itala panelben |
+| `ranglista/ital-lap.js` | Az ital lapja: a csoport eredménye, összetétel, ki mire szavazott, saját szavazat |
+| `ranglista/ital-adatok.js` | Az italok adatai és a közös darabok: nagy kép, alkoholfok (koktélnál becslés), adatdobozok, összetétel-csík |
+| (pontozás) | A szavazatok: `ranglista-adat.js` (szavazatMentese / szavazatTorlese), az ital lapján `ital-lap.js` |
 | `ranglista/ranglista-szuro.js` | Saját szűrő (böngészőben tárolva): ablak, alkalmazás, számlálók |
 | `ranglista/ranglista-urlap.js` | Új ital / szerkesztés ablak: kategória, kinézet, hozzávalók, mentés |
 | `ranglista/ranglista-adat.js` | Adatréteg: minden Supabase-hívás |

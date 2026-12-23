@@ -11,18 +11,35 @@
     --elmegy: hsl(80 52% 70%);
     --soha: hsl(150 52% 70%);
     --megjobbansoha: hsl(212 52% 70%);
+    /* a betű és a vízjel: világos témában a halvány pasztell nem látszana, ott sötétebb */
+    --tier-sotetites: 0%;
+    --tier-vizjel: 18%;
 }
 
+[data-theme="light"] {
+    --tier-sotetites: 45%;
+    --tier-vizjel: 30%;
+}
+
+[data-theme="graphite"] {
+    --tier-sotetites: 0%;
+}
+
+[data-tier="S"] { --tier: var(--legeslegjobb); }
+[data-tier="A"] { --tier: var(--legjobb); }
+[data-tier="B"] { --tier: var(--elmegy); }
+[data-tier="C"] { --tier: var(--soha); }
+[data-tier="D"] { --tier: var(--megjobbansoha); }
+
 .ranglista-fo-tarolo {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    align-content: start;
     width: 100%;
-    max-width: 900px;
     margin: 0 auto;
     padding-bottom: 40px;
     box-sizing: border-box;
-    grid-column: 1;
 }
 
 .rl-ures-tipp {
@@ -41,65 +58,21 @@
 
 #kategoriak-kontener,
 #forras-dobozok-kontener {
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
-    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
 }
 
-.kategoria-kontener,
 .forras-doboz {
-    background-color: var(--card-bg);
-    border-radius: var(--border-radius, 12px);
-    box-shadow: var(--box-shadow);
     overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    box-sizing: border-box;
-    border: 1px solid var(--border-color, transparent);
+    border: 1px solid var(--border-color);
+    border-radius: 18px;
+    background: var(--card-bg);
 }
 
 /* ==========================================================================
-   2. CÍMKÉK ÉS FEJLÉCEK
+   2. FORRÁSDOBOZOK FEJLÉCE
    ========================================================================== */
-
-.cimke {
-    padding: 10px 15px;
-    font-size: var(--fs-lg);
-    font-weight: bold;
-    color: var(--tier-szoveg);
-}
-
-.cimke.legeslegjobb,
-#legeslegjobb {
-    background-color: var(--legeslegjobb);
-}
-
-.cimke.legjobb,
-#legjobb {
-    background-color: var(--legjobb);
-}
-
-.cimke.elmegy,
-#elmegy {
-    background-color: var(--elmegy);
-}
-
-.cimke.soha,
-#soha {
-    background-color: var(--soha);
-}
-
-.cimke.megjobbansoha,
-#megjobbansoha {
-    background-color: var(--megjobbansoha);
-}
-
-/* A tier-sorok háttere semleges (a kártya színe); csak a bal oldali betű-oszlop színes */
-.ranglista-dropzone {
-    background-color: var(--card-bg);
-}
 
 .forras-fejlec {
     display: grid;
@@ -180,7 +153,7 @@
 
 /* "Még nincs a listán": a rangsorolatlan kategóriák fölötti cím */
 .rl-szakasz {
-    margin: 10px 4px -4px;
+    margin: 10px 4px 12px;
     color: var(--text-secondary);
     font-size: var(--fs-xs);
     font-weight: 600;
@@ -381,21 +354,6 @@
 .gomb-uj-ital:hover {
     background-color: var(--accent-hover);
     transform: scale(1.02);
-}
-
-.gomb-szuro {
-    background: var(--inner-bg);
-    border: 1px solid var(--border-color);
-    color: var(--text-primary);
-    padding: 10px 18px;
-    border-radius: var(--border-radius, 8px);
-    font-weight: 600;
-    cursor: pointer;
-    transition: background-color 0.2s ease;
-}
-
-.gomb-szuro:hover {
-    background: var(--card-bg);
 }
 
 /* A 0,33 l-es doboz képe valamivel kisebb, mint az alap 0,5 l-esé (a kártyán és a nagy nézetben).
@@ -618,7 +576,6 @@
    7. RESZPONZIVITÁS
    ========================================================================== */
 
-.gomb-szuro,
 .gomb-uj-ital {
     flex: 1;
     font-size: var(--fs-sm);
@@ -627,18 +584,6 @@
     justify-content: center;
 }
 
-@media (max-width: 360px) {
-    .ranglista-fo-tarolo {
-        padding: 0 5px 40px 5px;
-    }
-
-    .ranglista-dropzone,
-    .ital-lista {
-        gap: 6px;
-        padding: 8px;
-    }
-
-}
 /* Új ital / szerkesztés űrlap: Kinézet (élő előnézet, forma, színek, minta) a közös ablak stílusában */
 .kinezet-elonezet {
     display: flex;
@@ -798,86 +743,107 @@
 }
 
 /* ==========================================================================
-   8. SZINTEK SÁVOKBAN (S–D)
-   Szintenként egy sor: balra a színes betű, jobbra fölül a darabszám és a "Mind" gomb, alatta az italok
-   oldalra görgethető sorban. A "Mind" (.kinyitva) több sorba tördeli. Lásd ranglista-kartyak.js epitTierek.
+   8. SZINTEK (S–D): egy kártya szintenként a szint színével, mint a natív appban. Lásd ranglista-kartyak.js.
    ========================================================================== */
-#kategoriak-kontener {
-    gap: 10px;
-}
-
 .rl-sav {
-    flex-direction: row;
-    align-items: stretch;
-    gap: 10px;
-    padding: 10px;
-    border-radius: 16px;
+    position: relative;
+    overflow: hidden;
+    padding: 8px 0 10px 14px;
+    border: 1px solid color-mix(in srgb, var(--tier) 35%, transparent);
+    border-radius: 18px;
+    background:
+        linear-gradient(135deg, color-mix(in srgb, var(--tier) 35%, transparent), color-mix(in srgb, var(--tier) 6%, transparent) 55%, transparent),
+        var(--card-bg);
 }
 
-.rl-sav .cimke {
-    display: grid;
-    place-items: center;
-    flex: 0 0 44px;
-    margin: 0;
-    padding: 0;
-    border-radius: 12px;
-    font-size: var(--fs-xl);
+/* nagy, halvány betű a jobb felső sarokban */
+.rl-sav-vizjel {
+    position: absolute;
+    top: -26px;
+    right: -2px;
+    color: color-mix(in srgb, var(--tier) var(--tier-vizjel), transparent);
+    font-size: 120px;
     font-weight: 900;
-}
-
-.rl-sav-test {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    gap: 6px;
-    min-width: 0;
+    line-height: 1;
+    pointer-events: none;
 }
 
 .rl-sav-fej {
+    position: relative;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    min-height: 20px;
-    color: var(--text-secondary);
-    font-size: var(--fs-xs);
+    gap: 8px;
+    padding-right: 10px;
 }
 
-.rl-sav-mind {
-    display: inline-flex;
-    align-items: center;
-    padding: 2px 0 2px 8px;
+.rl-sav-betu {
+    color: color-mix(in srgb, var(--tier), black var(--tier-sotetites));
+    font-size: 26px;
+    font-weight: 900;
+    line-height: 1.2;
+}
+
+.rl-sav-nev {
+    margin: 0;
+    color: var(--text-primary);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+}
+
+/* a darabszám nyitja a szint összes italát; a láthatatlan kerete adja a kényelmes koppintási méretet */
+.rl-sav-db {
+    position: relative;
+    margin-left: auto;
+    padding: 5px 10px;
     border: 0;
-    background: none;
-    color: var(--text-secondary);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--tier) 22%, var(--card-bg));
+    color: color-mix(in srgb, var(--tier), black var(--tier-sotetites));
     font: inherit;
+    font-size: var(--fs-xs);
+    font-weight: 700;
     cursor: pointer;
 }
 
-.rl-sav-mind[hidden] {
-    display: none;
+.rl-sav-db::after {
+    content: "";
+    position: absolute;
+    inset: -9px -8px;
 }
 
-.rl-sav-mind svg {
-    transition: transform 0.2s ease;
+.rl-sav-db:disabled {
+    cursor: default;
 }
 
-/* ugyanúgy, mint a forrásdobozok nyila: csukva jobbra, kinyitva lefelé néz */
-.rl-sav-mind[aria-expanded="true"] svg {
-    transform: rotate(90deg);
+.rl-sav-db:not(:disabled):hover {
+    background: color-mix(in srgb, var(--tier) 34%, var(--card-bg));
 }
 
-.rl-sav-mind:focus-visible {
+.rl-sav-db:focus-visible {
     outline: 2px solid var(--accent-text);
     outline-offset: 2px;
-    border-radius: 6px;
 }
 
+.rl-sav-ures {
+    display: none;
+    position: relative;
+    margin: 6px 0 4px;
+    color: var(--text-secondary);
+    font-size: var(--fs-sm);
+}
+
+.rl-sav.ures .rl-sav-ures {
+    display: block;
+}
+
+/* a polc: oldalra görgethető sor, a jobb szélén kilóg a következő ital */
 .rl-sav .ranglista-dropzone {
+    position: relative;
     flex-wrap: nowrap;
     align-items: stretch;
     gap: 4px;
-    min-height: 86px;
-    padding: 0;
+    min-height: 0;
+    padding: 4px 10px 0 0;
     overflow-x: auto;
     border-radius: 0;
     background: none;
@@ -889,51 +855,118 @@
     display: none;
 }
 
-/* üres szintnél csak a fejléc ("Még üres") és egy kis hely */
 .rl-sav.ures .ranglista-dropzone {
-    min-height: 0;
+    display: none;
 }
 
-.rl-sav.kinyitva .ranglista-dropzone {
-    flex-wrap: wrap;
-    overflow: visible;
-}
-
-.rl-sav .ital-kartya {
-    /* keskenyebb, mint ami pontosan kiférne: a következő ital széle kilóg, így látszik, hogy oldalra görgethető */
-    flex: 0 0 60px;
+.rl-sav .ital-kartya,
+.szint-ablak-lista .ital-kartya {
+    flex: 0 0 68px;
     min-width: 0;
     max-width: none;
-    padding: 4px 2px;
+    padding: 0;
     border-radius: 10px;
-    background: var(--inner-bg);
     scroll-snap-align: start;
 }
 
-.rl-sav .ital-kartya img,
-.rl-sav .ital-szinezett,
-.rl-sav .ital-ikon {
-    height: 48px;
-    max-height: 48px;
+.rl-sav .ital-kartya:focus-visible {
+    outline-offset: -3px; /* a görgetősáv levágná */
 }
 
-/* a sávban a felirat két rövid sor: márka (halványan) és név, mindkettő egysoros, a végén "…" */
-.rl-sav .ital-felirat {
+:is(.rl-sav, .szint-ablak-lista) .ital-kartya :is(img, .ital-szinezett, .ital-ikon) {
+    height: 74px;
+    max-height: 74px;
+}
+
+/* a felirat felső szegélye maga a polc; csak a név látszik, márka nélkül (a teljes név a lapon) */
+:is(.rl-sav, .szint-ablak-lista) .ital-felirat {
     height: auto;
     margin-top: 2px;
-    font-size: 10px;
+    padding-top: 5px;
+    border-top: 3px solid color-mix(in srgb, var(--text-primary) 12%, transparent);
+    font-size: var(--fs-xs);
+    line-height: 14px;
 }
 
-.rl-sav .ital-marka {
-    font-size: 9px;
+:is(.rl-sav, .szint-ablak-lista) .ital-marka {
+    display: none;
 }
 
-.rl-sav .ital-nev,
-.rl-sav .ital-nev.ket-sor {
-    display: block;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+:is(.rl-sav, .szint-ablak-lista) .ital-nev {
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow-wrap: break-word;
+}
+
+/* a szint összes itala panelben: négy oszlop */
+.szint-ablak-lista {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+    gap: 12px 4px;
+}
+
+#szint-ablak .szint-ablak-fej {
+    justify-content: flex-start;
+    gap: 10px;
+    margin-bottom: 8px;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--tier) 35%, transparent), color-mix(in srgb, var(--tier) 5%, transparent));
+}
+
+.szint-ablak-db {
+    margin-right: auto;
+    color: var(--text-secondary);
+    font-size: var(--fs-sm);
+}
+
+/* ---------- Felső sor: Csoport | Saját, a Rád vár sáv és a szűrő ---------- */
+.rl-felso {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.rl-nezet {
+    flex: 0 1 220px;
+    border-radius: 999px;
+}
+
+.rl-nezet[hidden] {
+    display: none;
+}
+
+.rl-nezet span {
+    min-height: 34px;
+    border-radius: 999px;
+}
+
+.rl-nezet input:checked + span {
+    background: var(--accent-color);
+    color: var(--on-accent);
+}
+
+.rl-szuro-gomb {
+    display: grid;
+    flex: 0 0 44px;
+    place-items: center;
+    height: 44px;
+    margin-left: auto;
+    padding: 0;
+    border: 1px solid var(--uveg-keret);
+    border-radius: 50%;
+    background: var(--card-bg);
+    color: var(--accent-text);
+    cursor: pointer;
+}
+
+.rl-szuro-gomb:hover {
+    border-color: var(--accent-color);
+}
+
+.rl-szuro-gomb:focus-visible,
+.rl-rad-var:focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 2px;
 }
 
 /* A rangsorolatlan italok (forrásdobozok): soronként 4 kisebb kártya */
@@ -978,59 +1011,29 @@
     font-size: 10px;
 }
 
-/* Pontozás: Csoport | Saját nézet (a közös .ablak-szegmens kinézetével), és az adatlapon a szavazatok jele */
-.rl-nezet {
-    margin-bottom: -4px;
-}
-
-.adatlap-szavazat-jel {
-    display: grid;
-    flex-shrink: 0;
-    place-items: center;
-    width: 28px;
-    height: 28px;
-    border-radius: 8px;
-    color: var(--tier-szoveg);
-    font-weight: 900;
-}
-
-.adatlap-szavazat-jel.tier-S { background: var(--legeslegjobb); }
-.adatlap-szavazat-jel.tier-A { background: var(--legjobb); }
-.adatlap-szavazat-jel.tier-B { background: var(--elmegy); }
-.adatlap-szavazat-jel.tier-C { background: var(--soha); }
-.adatlap-szavazat-jel.tier-D { background: var(--megjobbansoha); }
-
-/* Rád vár: a ranglista tetején, ha a csoport már besorolt olyat, amire te még nem szavaztál (ranglista-gyors.js) */
+/* Rád vár: ha a csoport már besorolt olyat, amire te még nem szavaztál (ranglista-gyors.js); ha csak a
+   "Nem ittam"-mal kihagyottak maradtak (.halvany), sima kártyaként */
 .rl-rad-var {
     display: flex;
+    flex: 1 1 200px;
     align-items: center;
     gap: 12px;
-    width: 100%;
-    margin: 0 0 12px;
-    padding: 12px 14px;
-    border: 1px solid color-mix(in srgb, var(--accent-color) 40%, transparent);
-    border-radius: 14px;
-    background: color-mix(in srgb, var(--accent-color) 14%, var(--card-bg));
-    color: var(--text-primary);
+    padding: 12px 16px;
+    border: 1px solid transparent;
+    border-radius: 18px;
+    background: linear-gradient(90deg, var(--accent-color), color-mix(in srgb, var(--accent-color) 75%, var(--bg-color)));
+    color: var(--on-accent);
     font: inherit;
     text-align: left;
     cursor: pointer;
 }
 
+.rl-rad-var[hidden] {
+    display: none;
+}
+
 .rl-rad-var:hover {
-    border-color: var(--accent-color);
-}
-
-.rl-rad-var:focus-visible {
-    outline: 2px solid var(--accent-text);
-    outline-offset: 2px;
-}
-
-.rl-rad-var .rajz-ikon {
-    flex-shrink: 0;
-    width: 24px;
-    height: 24px;
-    color: var(--accent-text);
+    filter: brightness(1.06);
 }
 
 .rl-rad-var-szoveg {
@@ -1038,52 +1041,73 @@
     flex: 1;
     flex-direction: column;
     min-width: 0;
-    font-size: var(--fs-sm);
-    color: var(--text-secondary);
+    font-size: 0.8125rem;
 }
 
 .rl-rad-var-szoveg b {
     font-size: var(--fs-base);
+}
+
+.rl-rad-var svg {
+    flex-shrink: 0;
+}
+
+.rl-rad-var.halvany {
+    border-color: var(--border-color);
+    background: var(--card-bg);
+    color: var(--text-secondary);
+}
+
+.rl-rad-var.halvany b {
     color: var(--text-primary);
 }
 
-.rl-rad-var-gomb {
-    flex-shrink: 0;
-    padding: 7px 14px;
-    border-radius: 999px;
-    background: var(--accent-color);
-    color: var(--on-accent);
-    font-size: var(--fs-sm);
-    font-weight: 700;
+.rl-rad-var.halvany svg {
+    color: var(--accent-text);
 }
 
-/* Rád vár gomb a fejlécben, a szűrő mellett (ranglista-gyors.js). A fejlécgombok display-e erősebb a
-   sima [hidden]-nél, ezért itt külön elrejtjük; a csengő mellett kis szám mutatja, hány ital vár rád. */
-.fejlec-gombok .fejlec-gomb[hidden] {
-    display: none;
+/* a váltóval együtt a sáv külön sorba kerül, a váltó és a szűrő alá */
+.rl-nezet:not([hidden]) ~ .rl-rad-var {
+    order: 1;
+    flex-basis: 100%;
 }
 
-.fejlec-gombok .rad-var-gomb {
-    position: relative;
+/* ---------- Telefon: a cím nem látszik (mint a natív appban), a felolvasóknak megmarad ---------- */
+@media (max-width: 959px) {
+    .fejlec-gombok-tarolo {
+        padding: 0;
+    }
+
+    .fejlec-gombok-tarolo h1 {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
 }
 
-.rad-var-szam {
-    position: absolute;
-    top: 2px;
-    right: 0;
-    min-width: 16px;
-    height: 16px;
-    padding: 0 4px;
-    border-radius: 999px;
-    background: var(--accent-color);
-    color: var(--on-accent);
-    font-size: 10px;
-    font-weight: 700;
-    line-height: 16px;
-    text-align: center;
-    pointer-events: none;
-}
+/* ---------- Gép: balra a szintek, jobbra az értékelés, a szűrő és a listán még nem lévők ---------- */
+@media (min-width: 960px) {
+    .jobb-sav:has(.ranglista-fo-tarolo) {
+        max-width: 1040px;
+    }
 
-.rad-var-szam[hidden] {
-    display: none;
+    .ranglista-fo-tarolo {
+        grid-template: "szintek felso" auto "szintek forras" 1fr / minmax(0, 3fr) minmax(0, 2fr);
+        column-gap: 28px;
+    }
+
+    .rl-felso {
+        grid-area: felso;
+    }
+
+    .rl-szintek {
+        grid-area: szintek;
+    }
+
+    .rl-forras {
+        grid-area: forras;
+    }
 }

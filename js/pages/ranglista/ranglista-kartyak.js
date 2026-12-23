@@ -1,7 +1,10 @@
-// Ranglista: a tier-sorok, a forrásdobozok és az italkártyák felépítése, valamint a kinagyított ital ablaka.
+// Ranglista: a szintek kártyái (S–D), a forrásdobozok és az italkártyák felépítése, és a szint összes itala panelben.
 
 import { K, alKulcs, billentyuvelKattinthato, ujElem } from './ranglista-seged.js';
-import { allapot, osszetevokItalonkent } from './ranglista-allapot.js';
+import { allapot } from './ranglista-allapot.js';
+import { foKategoria, italBeallit, kepAdatok } from './ital-adatok.js';
+import { nyisdItalLapot } from './ital-lap.js';
+import { lapHuzas } from '../../segedek/lap-huzas.js';
 
 // A kártyán megjelenő név márka nélkül (pl. "Finlandia Mango" -> "Mango"); a márka külön, fölötte
 // kis sorban látszik (megjelenitettMarka), így a "Kozel Premium" sem csak "Premium"-ként jelenik meg.
@@ -68,82 +71,81 @@ export function forrasKontener(kartya) {
         || document.querySelector('.ital-lista[data-kategoria="egyeb"]');
 }
 
-// Bezáráskor a fókusz visszakerül arra az italra, amelyiket megnyitották (goatsAblak.zar)
-export function zardItalErtekelesModal() {
-    goatsAblak.zar('italErtekelesModal');
-    allapot.aktivElemId = null;
-    allapot.aktivItalAdat = null;
-}
-
 // ---------- Felépítés ----------
 
-// A tier-sorok betűje és a színét adó CSS-osztály
-const TIEREK = [
-    { kod: 'S', osztaly: 'legeslegjobb' },
-    { kod: 'A', osztaly: 'legjobb' },
-    { kod: 'B', osztaly: 'elmegy' },
-    { kod: 'C', osztaly: 'soha' },
-    { kod: 'D', osztaly: 'megjobbansoha' },
-];
+// A szintek jelentése a betű mellett
+const SZINT_NEVEK = {
+    S: tr('tier_name_s', 'Legjobb'),
+    A: tr('tier_name_a', 'Nagyon jó'),
+    B: tr('tier_name_b', 'Jó'),
+    C: tr('tier_name_c', 'Közepes'),
+    D: tr('tier_name_d', 'Gyenge'),
+};
 
-// Szintenként egy "sáv": balra a színes betű, jobbra fölül "5 ital" és a "Mind" nyíl, alatta az italok egy
-// oldalra görgethető sorban. A "Mind" kinyitja a sávot (minden ital látszik, több sorban); csak akkor
-// látszik, ha nem fér ki minden egy sorba (frissitsSavokat).
+// Szintenként egy kártya a szint színével: fent a betű, a jelentése és a darabszám, alatta az italok egy
+// oldalra görgethető polcon. A darabszámra bökve a szint összes itala egy panelben, rácsban látszik.
 export function epitTierek() {
     const kontener = document.getElementById('kategoriak-kontener');
     if (!kontener) return;
-    kontener.replaceChildren(...TIEREK.map(tier => {
-        const sor = ujElem('section', 'kategoria-kontener rl-sav');
-        sor.dataset.tier = tier.kod;
-        sor.setAttribute('aria-label', tr('tier_n', '{tier} szint', { tier: tier.kod }));
-        const cimke = ujElem('h3', `cimke ${tier.osztaly}`, tier.kod);
-        cimke.setAttribute('aria-hidden', 'true');
-
-        const kartyaHely = ujElem('div', 'ranglista-dropzone');
-        kartyaHely.dataset.tier = tier.kod;
-        kartyaHely.id = `rl-sav-${tier.kod}`;
+    kontener.replaceChildren(...Object.entries(SZINT_NEVEK).map(([kod, nev]) => {
+        const sor = ujElem('section', 'rl-sav');
+        sor.dataset.tier = kod;
+        sor.setAttribute('aria-label', tr('tier_n', '{tier} szint', { tier: kod }));
+        const vizjel = ujElem('span', 'rl-sav-vizjel', kod);
+        vizjel.setAttribute('aria-hidden', 'true');
 
         const fej = ujElem('div', 'rl-sav-fej');
-        const db = ujElem('span', 'rl-sav-db');
-        // szöveg helyett nyíl, mint a forrásdobozoknál: jobbra = csukva, lefelé (CSS forgatja) = kinyitva
-        const mind = ujElem('button', 'rl-sav-mind');
-        mind.type = 'button';
-        mind.hidden = true;
-        mind.setAttribute('aria-expanded', 'false');
-        mind.setAttribute('aria-controls', kartyaHely.id);
-        mind.setAttribute('aria-label', tr('show_all', 'Mind'));
-        mind.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>';
-        mind.addEventListener('click', () => {
-            const nyitva = sor.classList.toggle('kinyitva');
-            mind.setAttribute('aria-expanded', String(nyitva));
-            mind.setAttribute('aria-label', nyitva ? tr('show_less', 'Kevesebb') : tr('show_all', 'Mind'));
-        });
-        fej.append(db, mind);
+        const db = ujElem('button', 'rl-sav-db');
+        db.type = 'button';
+        db.setAttribute('aria-haspopup', 'dialog');
+        db.addEventListener('click', () => nyisdSzintAblakot(kod));
+        fej.append(ujElem('b', 'rl-sav-betu', kod), ujElem('h2', 'rl-sav-nev', nev), db);
 
-        const test = ujElem('div', 'rl-sav-test');
-        test.append(fej, kartyaHely);
-        sor.append(cimke, test);
+        const kartyaHely = ujElem('div', 'ranglista-dropzone');
+        kartyaHely.dataset.tier = kod;
+        sor.append(vizjel, fej, kartyaHely, ujElem('p', 'rl-sav-ures', tr('tier_empty', 'Még nincs itt ital')));
         return sor;
     }));
-    if (!atmeretezesFigyelve) {
-        atmeretezesFigyelve = true;
-        window.addEventListener('resize', () => frissitsSavokat());
-    }
+    lapHuzas(document.getElementById('szint-ablak'), zardSzintAblakot);
 }
-let atmeretezesFigyelve = false;
 
-// A sávok fejléce: hány (szűrő szerint látható) ital van benne, és kell-e a "Mind" gomb.
+// A szintek fejléce: hány (szűrő szerint látható) ital van benne.
 // A ranglista-szuro.js hívja minden szűrés / áthelyezés után.
 export function frissitsSavokat() {
     document.querySelectorAll('.rl-sav').forEach(sor => {
-        const hely = sor.querySelector('.ranglista-dropzone');
-        const n = hely.querySelectorAll('.ital-kartya:not([hidden])').length;
-        sor.querySelector('.rl-sav-db').textContent = n ? tr('drinks_count', '{n} ital', { n }) : tr('tier_empty', 'Még üres');
+        const n = sor.querySelectorAll('.ital-kartya:not([hidden])').length;
+        const db = sor.querySelector('.rl-sav-db');
+        db.textContent = tr('drinks_count', '{n} ital', { n });
+        db.disabled = n === 0;
         sor.classList.toggle('ures', n === 0);
-        const mind = sor.querySelector('.rl-sav-mind');
-        const nyitva = sor.classList.contains('kinyitva');
-        mind.hidden = !nyitva && hely.scrollWidth <= hely.clientWidth + 2;
     });
+}
+
+// ---------- A szint összes itala ----------
+
+function nyisdSzintAblakot(kod) {
+    const kartyak = [...tierKontener(kod).querySelectorAll('.ital-kartya:not([hidden])')];
+    const ablak = document.getElementById('szint-ablak');
+    ablak.dataset.tier = kod;
+    document.getElementById('szint-ablak-betu').textContent = kod;
+    document.getElementById('szint-ablak-nev').textContent = SZINT_NEVEK[kod];
+    document.getElementById('szint-ablak-db').textContent = tr('drinks_count', '{n} ital', { n: kartyak.length });
+    // másolatok: az eredeti kártyák a polcon maradnak
+    document.getElementById('szint-ablak-lista').replaceChildren(...kartyak.map(kartya => {
+        const masolat = kartya.cloneNode(true);
+        masolat.removeAttribute('id');
+        billentyuvelKattinthato(masolat, () => {
+            zardSzintAblakot();
+            nyisdItalLapot(kartya);
+        });
+        return masolat;
+    }));
+    goatsAblak.nyit('szint-ablak', { bezaras: zardSzintAblakot });
+}
+
+export function zardSzintAblakot() {
+    goatsAblak.zar('szint-ablak');
+    document.getElementById('szint-ablak-lista').replaceChildren(); // a szűrő számlálói ne lássák a másolatokat
 }
 
 // Egy alkategória-csoport a forrásdobozban: csík a nevével, alatta a kártyák helye
@@ -200,38 +202,13 @@ export function epitForrasDobozok() {
     }));
 }
 
-// Egy ital megjelenítendő színei (az italon tárolt három szín)
-export function effektivSzinek(ital) {
-    return { kep_szin_1: ital.kep_szin_1, kep_szin_2: ital.kep_szin_2, kep_szin_3: ital.kep_szin_3 };
-}
-
 // Kisebb kiszerelés (0,33 l-es doboz): a képe valamivel kisebb az alap 0,5 l-esnél
 const kisebbKiszereles = (ital) => ital.kiszereles === 'dobozos_330';
-
-// Az ital főkategóriája; ismeretlen kategóriánál az "Egyéb" (vagy végső esetben az első)
-function foKategoria(ital) {
-    return K().kategoria(ital.kategoria_id) || K().fo.find(f => f.kod === 'egyeb') || K().fo[0];
-}
-
-// Az ital-kep.js a kategória kódját és ikonját várja; a színek a paletta jelenlegi állása szerint
-function kepAdatok(ital) {
-    const fo = foKategoria(ital);
-    return { ...ital, ...effektivSzinek(ital), kategoria: fo.kod, ikon: fo.ikon };
-}
-
-// A gyors értékelésnek (ranglista-gyors.js): egy kártya itala, a nagy képe és a fajtája neve
-export const italAdat = (elemId) => kartyaItalok.get(elemId);
-export const italKepElem = (ital) => window.italKep.elemLetrehoz(kepAdatok(ital));
-export const italFajtaNev = (ital) => K().nevForditva(foKategoria(ital));
-
-// Minden kártya italának legfrissebb adatai (kártya id -> ital), hogy szerkesztés után a
-// kinagyított ablak már az új adatokat mutassa
-const kartyaItalok = new Map();
 
 // A kártya adatai (data-*), amiből a szűrő, a rendezés és a forrásdoboz dolgozik. Új kártyánál és
 // szerkesztés utáni frissítésnél is ez fut.
 function kartyaAdatokBeallit(kartya, ital) {
-    kartyaItalok.set(kartya.id, ital);
+    italBeallit(kartya.id, ital);
     const fo = foKategoria(ital);
     const al = K().alkategoria(ital);
     kartya.dataset.kategoria = fo.kod;
@@ -267,122 +244,12 @@ export function addItalKartyaToUI(ital, rendez = true) {
         kartya.appendChild(ujElem('span', 'jovahagyasra-var', tr('pending_approval', 'Jóváhagyásra vár')));
     }
 
-    billentyuvelKattinthato(kartya, () => italReszletek(kartya));
+    billentyuvelKattinthato(kartya, () => nyisdItalLapot(kartya));
 
     const cel = forrasKontener(kartya);
     if (!cel) return;
     cel.appendChild(kartya);
     if (rendez) rendezKartyakatContainerben(cel);
-}
-
-// Az alkoholfok-jelvény az adatlapon: kevert italnál "Változó", alkoholmentes kategóriánál
-// "Alkoholmentes", különben a megadott fok (pl. "52%"); ha nincs megadva, a jelvény rejtve
-function alkoholJelveny(ital, fo) {
-    const jelveny = document.getElementById('modal-alkohol-badge');
-    if (!jelveny) return;
-    jelveny.hidden = false;
-    jelveny.className = 'adatlap-jelveny';
-    if (fo.recept) {
-        jelveny.textContent = tr('variable', 'Változó');
-    } else if (!fo.alkoholos) {
-        jelveny.classList.add('zold');
-        jelveny.textContent = tr('alcohol_free', 'Alkoholmentes');
-    } else if (ital.alkohol_fok != null) {
-        jelveny.textContent = `${ital.alkohol_fok}%`;
-    } else {
-        jelveny.hidden = true;
-    }
-}
-
-// A recept sorai: balra a hozzávaló, jobbra a mennyiség (pl. "Fehér rum · 4 cl")
-function receptSorok(ital, recept) {
-    return recept.map(item => {
-        const egyseg = item.egyseg || (ital.recept_mod === 'arany' ? tr('part_unit', 'rész') : '');
-        const sor = ujElem('div', 'ablak-sor');
-        sor.append(
-            ujElem('span', 'ablak-sor-szoveg', item.nev),
-            ujElem('span', 'adatlap-ertek', `${item.mennyiseg ?? ''} ${egyseg}`.trim()),
-        );
-        return sor;
-    });
-}
-
-// Pontozás: a "Hova kerüljön?" sávban a SAJÁT szavazatod kiemelve. Csoport nélkül (kijelentkezve) a kártya
-// helye számít, mint eddig.
-const sajatId = () => window.goatsAuth?.getState()?.user?.id || null;
-const vanCsoport = () => !!window.goatsAuth?.getState()?.group?.id;
-
-function jelenlegiHely(kartya, ital) {
-    const tier = vanCsoport()
-        ? (allapot.szavazatok.find(sz => sz.ital_id === ital.id && sz.user_id === sajatId())?.tier || null)
-        : (kartya.closest('.ranglista-dropzone')?.dataset.tier || null);
-    document.querySelectorAll('.adatlap-tier').forEach(g => {
-        const ez = g.dataset.tier === tier;
-        g.classList.toggle('aktiv', ez);
-        g.setAttribute('aria-pressed', String(ez));
-    });
-    document.getElementById('forras').disabled = !tier; // amire nem szavaztál, azt nincs honnan kivenni
-    document.getElementById('adatlap-most').textContent = !tier ? ''
-        : (vanCsoport() ? tr('your_vote_tier', 'a te szavazatod: {tier}', { tier }) : tr('now_tier', 'most: {tier}', { tier }));
-}
-
-// Az adatlapon: a csoport szintje és ki mire szavazott (a csoport tagjai látják egymás szavazatait)
-const TIER_SORREND = ['S', 'A', 'B', 'C', 'D'];
-function szavazatokKirajzolasa(kartya, ital) {
-    const doboz = document.getElementById('modal-szavazatok-doboz');
-    const lista = document.getElementById('modal-szavazatok-lista');
-    if (!doboz || !lista) return;
-    const szavazatok = allapot.szavazatok.filter(sz => sz.ital_id === ital.id)
-        .sort((a, b) => TIER_SORREND.indexOf(a.tier) - TIER_SORREND.indexOf(b.tier));
-    const csoport = allapot.csoportHelyek.get(kartya.id);
-    doboz.hidden = !vanCsoport() || szavazatok.length === 0;
-    if (doboz.hidden) return;
-    const tagok = window.goatsAuth?.getState()?.members || [];
-    const nev = (id) => (id === sajatId() ? tr('you_cap', 'Te') : (tagok.find(m => m.user_id === id)?.display_name || tr('former_member', 'Korábbi tag')));
-    document.getElementById('modal-szavazatok-osszeg').textContent = csoport && csoport !== 'forras'
-        ? tr('group_tier_votes', 'Csoport: {tier} · {n} szavazat', { tier: csoport, n: szavazatok.length })
-        : tr('n_votes', '{n} szavazat', { n: szavazatok.length });
-    lista.replaceChildren(...szavazatok.map(sz => {
-        const sor = ujElem('div', 'ablak-sor');
-        const jel = ujElem('b', `adatlap-szavazat-jel tier-${sz.tier}`, sz.tier);
-        sor.append(ujElem('span', 'ablak-sor-szoveg', nev(sz.user_id)), jel);
-        return sor;
-    }));
-}
-
-// A kiválasztott ital adatlapja: kép, név, jelvények, recept, napló, besorolás
-function italReszletek(kartya) {
-    const ital = kartyaItalok.get(kartya.id);
-    const fo = foKategoria(ital);
-    allapot.aktivElemId = kartya.id;
-    allapot.aktivItalAdat = ital;
-
-    // Ugyanaz az elem, mint a kártyán: a színezett forma, vagy a kategória ikonja
-    const kep = window.italKep.elemLetrehoz(kepAdatok(ital));
-    kep.id = 'modal-kep';
-    const kepHely = document.getElementById('modal-kep-hely');
-    kepHely.replaceChildren(kep);
-    // a kis formák (pl. likőrös üveg) is töltsék ki a helyet (ital-kep.js, egyszer mér formánként)
-    window.italKep.kitoltes(ital.kep_forma);
-    kepHely.classList.toggle('kisebb-kiszereles', kisebbKiszereles(ital));
-
-    document.getElementById('modal-nev').textContent = ital.nev;
-    alkoholJelveny(ital, fo);
-
-    // Zero energiaital: "Cukormentes" jelvény az alkohol-jelvény mellett (italok.zero, üresen a névből)
-    document.getElementById('modal-cukor-badge').hidden = !(fo.zero_szuro && K().zero(ital));
-
-    const recept = fo.recept ? (osszetevokItalonkent.get(ital.id) || []) : [];
-    document.getElementById('modal-koktel-hozzavalok-lista').replaceChildren(...receptSorok(ital, recept));
-    document.getElementById('modal-koktel-hozzavalok-doboz').hidden = recept.length === 0;
-
-    jelenlegiHely(kartya, ital);
-    szavazatokKirajzolasa(kartya, ital);
-
-    document.getElementById('modal-szerkesztes-gomb').hidden = !window.goatsAuth?.isDeveloper?.();
-
-    // háttérre kattintás és Esc: a közös goatsAblak.nyit (js/segedek/ablakok.js)
-    goatsAblak.nyit('italErtekelesModal', { bezaras: zardItalErtekelesModal });
 }
 
 // A kártya adatainak frissítése a meglévő DOM-elemen, helyben - nem mozgatja ki a már rangsorolt

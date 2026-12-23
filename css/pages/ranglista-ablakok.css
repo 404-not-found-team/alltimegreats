@@ -1,289 +1,346 @@
-/* Ranglista: az ital adatlap és az új ital / szerkesztés ablak.
-   A ranglista.css UTÁN töltődik be (ranglista.html), a sorrend számít. */
+/* Ranglista: az ital lapja, a gyors értékelés, és az új ital / szerkesztés ablak.
+   A ranglista.css UTÁN töltődik be (ranglista/index.html), a sorrend számít. */
 
 /* ==========================================================================
-   ITAL ADATLAP (#italErtekelesModal): a közös ablak (css/elemek/ablak.css) alapján.
-   Gépen középső kártya, telefonon teljes képernyő alul rögzített "Hova kerüljön?" sávval.
-   Sima italnál és koktélnál ugyanaz a kinézet (koktélnál a hozzávalók a kép alatt).
+   KÖZÖS DARABOK (ital-adatok.js): az ital színéből kevert háttér, nagy kép, adatdobozok, összetétel, S–D gombok
    ========================================================================== */
 
-.adatlap {
-    max-width: 520px;
-}
-
-.adatlap-torzs {
-    gap: 14px;
-}
-
-/* kép + név + jelvények */
-.adatlap-hos {
-    display: flex;
-    align-items: center;
-    gap: 20px;
-}
-
-.adatlap-kep {
-    flex: 0 0 auto;
-    width: 112px;
-    height: 112px;
-    display: grid;
-    place-items: center;
-    overflow: hidden;
-    border-radius: 22px;
-    background: color-mix(in srgb, var(--accent-color) 22%, var(--inner-bg));
-}
-
-/* kép híján a kategória-ikon a kiemelés színében, mint a tervben */
-#modal-kep.ital-ikon,
-#gyors-kep.ital-ikon {
-    background-color: var(--accent-text);
+/* felül az ital színe sötétítve, lefelé beleolvad az alap háttérbe; mindig sötét (data-theme="graphite") */
+.ital-szinu {
+    background: linear-gradient(180deg,
+        color-mix(in srgb, var(--szin, var(--card-bg)) 55%, var(--card-bg)),
+        color-mix(in srgb, var(--szin, var(--card-bg)) 18%, var(--card-bg)) 65%,
+        var(--card-bg));
+    color: var(--text-primary);
+    /* a színes háttéren a téma halvány szürkéje nem lenne olvasható */
+    --text-secondary: color-mix(in srgb, var(--text-primary) 80%, transparent);
 }
 
 /* A forma kitölti a helyét: a nagyítást és az eltolást formánként az ital-kep.js méri ki (kitoltes) */
-#modal-kep,
-#gyors-kep {
-    display: block;
-    width: 80%;
-    height: 80%;
-    max-width: none;
-    max-height: none;
-    margin: 0;
-    object-fit: contain;
-}
-
-/* max-height: none, mert az új ranglista-kinézet (.rl-uj-kinezet) a kártyák képét 56px-re korlátozza */
-#modal-kep.ital-szinezett,
-#gyors-kep.ital-szinezett {
-    width: 100%;
-    height: 100%;
+.nagy-kep.ital-szinezett {
+    aspect-ratio: 1;
     max-height: none;
     transform: scale(var(--kep-nagyitas, 1)) translate(var(--kep-x, 0), var(--kep-y, 0));
     transform-origin: center; /* a .kisebb-kiszereles alulról nagyítana */
     cursor: default;
 }
 
-.adatlap-hos-szoveg {
+/* kép híján a kategória ikonja */
+.nagy-kep.ital-ikon {
+    background-color: var(--text-primary);
+}
+
+.adat-dobozok {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+}
+
+.adat-doboz {
+    display: grid;
+    flex: 1;
+    gap: 3px;
     min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+    padding: 10px 6px;
+    border-radius: 14px;
+    background: rgba(0, 0, 0, 0.28);
+    text-align: center;
 }
 
-.adatlap-nev {
-    margin: 0;
-    font-size: 1.6rem;
-    font-weight: 800;
-    line-height: 1.15;
-    color: var(--text-primary);
-    overflow-wrap: anywhere;
-}
-
-.adatlap-jelvenyek {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-}
-
-.adatlap-jelvenyek:not(:has(> :not([hidden]))) {
-    display: none;
-}
-
-.adatlap-jelveny {
-    padding: 4px 12px;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--accent-color) 25%, transparent);
-    color: var(--accent-text);
-    font-size: var(--fs-sm);
-    font-weight: 700;
-}
-
-.adatlap-jelveny.zold {
-    background: color-mix(in srgb, var(--ok-color) 18%, transparent);
-    color: var(--ok-color);
-}
-
-.adatlap-resz {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-/* jobbra igazított, halványabb érték egy soron belül (pl. a hozzávaló mennyisége) */
-.adatlap-ertek {
-    flex-shrink: 0;
+.adat-doboz small {
     color: var(--text-secondary);
-    font-size: var(--fs-sm);
-}
-
-/* ---------- Hova kerüljön? ---------- */
-.adatlap-lab {
-    flex-shrink: 0;
-    padding: 4px 16px 20px;
-}
-
-.adatlap-lab-fej {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    margin: 0 4px 10px;
     font-size: var(--fs-xs);
-    font-weight: 600;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.adat-doboz b {
+    overflow: hidden;
+    font-size: 0.9375rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.osszetetel {
+    width: 100%;
+    text-align: left;
+}
+
+.osszetetel-csik {
+    display: block;
+    width: 100%;
+    height: 18px;
+    margin-bottom: 8px;
+    border-radius: 9px;
+    overflow: hidden;
+}
+
+.osszetetel-sor {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 6px 0 0;
+    font-size: var(--fs-sm);
+}
+
+.osszetetel-sor i {
+    flex: 0 0 12px;
+    height: 12px;
+    border-radius: 3px;
+}
+
+.osszetetel-mennyi {
+    margin-left: auto;
     color: var(--text-secondary);
+    white-space: nowrap;
 }
 
-/* gépen nem kell a "most: A" (a kiemelt gomb mutatja) */
-.adatlap-most {
-    display: none;
-}
+.resz-1 { background: var(--italreszek-1); fill: var(--italreszek-1); }
+.resz-2 { background: var(--italreszek-2); fill: var(--italreszek-2); }
+.resz-3 { background: var(--italreszek-3); fill: var(--italreszek-3); }
+.resz-4 { background: var(--italreszek-4); fill: var(--italreszek-4); }
+.resz-5 { background: var(--italreszek-5); fill: var(--italreszek-5); }
+.resz-6 { background: var(--italreszek-6); fill: var(--italreszek-6); }
 
-.adatlap-tierek {
+.tier-gombok {
     display: flex;
     gap: 8px;
 }
 
-.adatlap-tier {
+/* teli szintszín, alul sötétebb "talp"; a választott fehér kerettel */
+.tier-gomb {
     flex: 1;
     min-width: 0;
     height: 56px;
+    padding: 0;
     border: 0;
-    border-radius: 14px;
+    border-radius: 16px;
+    background: var(--tier);
+    box-shadow: inset 0 -3px color-mix(in srgb, var(--tier), black 35%);
     color: var(--tier-szoveg);
     font: inherit;
-    font-size: 1.3rem;
-    font-weight: 800;
+    font-size: 1.375rem;
+    font-weight: 900;
     cursor: pointer;
     transition: filter 0.15s ease, transform 0.1s ease;
 }
 
-.adatlap-tier:hover {
+.tier-gomb:hover:not(:disabled) {
     filter: brightness(1.08);
 }
 
-.adatlap-tier:active {
+.tier-gomb:active:not(:disabled) {
     transform: scale(0.96);
 }
 
-/* a mostani helye: világos gyűrű körülötte */
-.adatlap-tier.aktiv {
-    box-shadow: 0 0 0 3px var(--card-bg), 0 0 0 5px var(--text-primary);
-    filter: brightness(1.12);
+.tier-gomb:disabled {
+    cursor: default;
+    opacity: 0.55;
 }
 
-.adatlap-tier:focus-visible,
-.adatlap-kivesz:focus-visible {
+.tier-gomb.aktiv {
+    box-shadow: inset 0 0 0 3px var(--text-primary);
+}
+
+.tier-gomb:focus-visible {
     outline: 2px solid var(--accent-text);
     outline-offset: 3px;
 }
 
-.adatlap-tier[data-tier="S"] { background: var(--legeslegjobb); }
-.adatlap-tier[data-tier="A"] { background: var(--legjobb); }
-.adatlap-tier[data-tier="B"] { background: var(--elmegy); }
-.adatlap-tier[data-tier="C"] { background: var(--soha); }
-.adatlap-tier[data-tier="D"] { background: var(--megjobbansoha); }
+/* ==========================================================================
+   AZ ITAL LAPJA (#italErtekelesModal, ital-lap.js): telefonon alulról csúszik fel, gépen középső ablak
+   ========================================================================== */
 
-/* Kivesz: gépen rövid felirat a sor végén, telefonon teljes szélességű sor (tömör nézetben ikon) */
-.adatlap-kivesz {
-    flex: 0 0 auto;
+.ital-lap {
+    max-width: 460px;
+}
+
+@media (min-width: 601px) {
+    .ital-lap .ablak-fej {
+        padding-top: 12px;
+    }
+}
+
+.ital-lap-cim {
+    flex: 1;
     min-width: 0;
-    height: 56px;
-    padding: 0 18px;
-    border: 1px solid var(--border-color);
-    border-radius: 14px;
+}
+
+.ital-lap-cim .ablak-cim {
+    overflow: visible;
+    font-size: var(--fs-xl);
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.ital-lap-cim p {
+    margin: 2px 0 0;
+}
+
+.ital-lap-halvany {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 0.8125rem;
+}
+
+.ital-lap-szerkesztes {
+    flex-shrink: 0;
+    padding: 6px 12px;
+    border: 1px solid color-mix(in srgb, var(--text-primary) 35%, transparent);
+    border-radius: 999px;
     background: transparent;
     color: var(--text-primary);
     font: inherit;
-    font-size: var(--fs-sm);
+    font-size: var(--fs-xs);
     font-weight: 700;
     cursor: pointer;
 }
 
-.adatlap-kivesz:hover:not(:disabled) {
-    border-color: var(--text-secondary);
-}
-
-.adatlap-kivesz:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
-}
-
-.adatlap-kivesz-hosszu {
+.ital-lap-szerkesztes[hidden],
+.ital-lap-csoport[hidden],
+.ital-lap-visszavon[hidden] {
     display: none;
 }
 
-/* ---------- Telefon ---------- */
-@media (max-width: 600px) {
-    .adatlap .ablak-fej {
-        border-bottom: 0;
-    }
+.ital-lap-szakasz {
+    margin: 0 0 8px;
+    color: var(--text-secondary);
+    font-size: var(--fs-xs);
+    font-weight: 400;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
 
-    .adatlap-fejcim-ital {
-        display: none;
-    }
+#modal-osszetetel:empty {
+    display: none;
+}
 
-    /* nagy, középre tett kép és név */
-    .adatlap-hos {
-        flex-direction: column;
-        text-align: center;
-        gap: 18px;
-        margin-bottom: 6px;
-    }
+#modal-osszetetel {
+    margin-bottom: 8px;
+}
 
-    .adatlap-hos-szoveg {
-        align-items: center;
-    }
+.ital-lap-hos {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
 
-    .adatlap-kep {
-        width: 200px;
-        height: 200px;
-        border-radius: 36px;
-    }
+.ital-lap-kep {
+    display: grid;
+    flex: 0 0 120px;
+    place-items: center;
+    height: 170px;
+}
 
-    .adatlap-nev {
-        font-size: 1.9rem;
-    }
+/* a kép négyzetes, szélesebb a helyénél: középen marad, a két átlátszó széle kilóg */
+.ital-lap-kep .nagy-kep {
+    width: 170px;
+    height: 170px;
+}
 
-    .adatlap-jelvenyek {
-        justify-content: center;
-    }
+.ital-lap-csoport {
+    flex: 1;
+    min-width: 0;
+}
 
-    /* a "Hova kerüljön?" sáv alul rögzítve, fölötte vonal */
-    .adatlap-lab {
-        padding: 14px 16px 16px;
-        border-top: 1px solid var(--border-color);
-    }
+.ital-lap-csoport .ital-lap-szakasz,
+.ital-lap-csoport p {
+    margin: 0;
+}
 
-    .adatlap-lab-fej {
-        margin: 0 0 12px;
-        font-size: var(--fs-sm);
-        color: var(--text-primary);
-    }
+.ital-lap-szint {
+    color: var(--tier, var(--text-primary));
+    font-size: 44px;
+    font-weight: 900;
+    line-height: 1.2;
+}
 
-    .adatlap-most {
-        display: inline;
-        font-weight: 500;
-        color: var(--text-secondary);
-    }
+.szavazat-csik {
+    display: block;
+    width: 100%;
+    height: 8px;
+    border-radius: 4px;
+    overflow: hidden;
+}
 
-    .adatlap-tierek {
-        flex-wrap: wrap;
-    }
+.szavazat-csik .tier-S { fill: var(--legeslegjobb); }
+.szavazat-csik .tier-A { fill: var(--legjobb); }
+.szavazat-csik .tier-B { fill: var(--elmegy); }
+.szavazat-csik .tier-C { fill: var(--soha); }
+.szavazat-csik .tier-D { fill: var(--megjobbansoha); }
 
-    .adatlap-tier {
-        height: 60px;
-    }
+.szavazok {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 7px;
+}
 
-    .adatlap-kivesz {
-        flex: 1 1 100%;
-        height: 52px;
-    }
+.szavazok-betu {
+    flex: 0 0 20px;
+    color: var(--tier);
+    font-weight: 900;
+}
 
-    .adatlap-kivesz-rovid {
-        display: none;
-    }
+.szavazok-korok {
+    display: flex;
+    flex: 1;
+    align-items: center;
+}
 
-    .adatlap-kivesz-hosszu {
-        display: inline;
-    }
+.szavazok-korok .tag-avatar {
+    width: 28px;
+    height: 28px;
+    border: 2px solid var(--card-bg);
+    font-size: var(--fs-xs);
+}
+
+.szavazok-korok .tag-avatar + .tag-avatar {
+    margin-left: -6px;
+}
+
+.szavazok-korok small {
+    margin-left: 6px;
+    color: var(--text-secondary);
+}
+
+.ital-lap-lab {
+    flex-shrink: 0;
+    padding: 8px 18px 18px;
+}
+
+/* szavazás után: "Te: A · Csoport: B" */
+.ital-lap-szakasz.eredmeny {
+    color: var(--accent-text);
+    font-weight: 700;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.ital-lap-visszavon,
+.gyors-nem-ittam {
+    display: block;
+    min-height: 44px;
+    margin: 6px auto 0;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--text-secondary);
+    font: inherit;
+    font-size: var(--fs-sm);
+    cursor: pointer;
+}
+
+.ital-lap-visszavon:hover,
+.gyors-nem-ittam:hover {
+    text-decoration: underline;
+}
+
+.ital-lap-visszavon:focus-visible,
+.gyors-nem-ittam:focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: -2px;
 }
 
 /* ==========================================================================
@@ -324,9 +381,18 @@
 }
 
 /* ==========================================================================
-   GYORS ÉRTÉKELÉS (#gyors-ertekeles): a "Rád vár" italok egyesével (ranglista-gyors.js).
-   Az adatlap kinézetére épül: ugyanaz a kép, a név és az S–D gombsor.
+   GYORS ÉRTÉKELÉS (#gyors-ertekeles, ranglista-gyors.js): a "Rád vár" italok kártyapakliként
    ========================================================================== */
+
+.gyors-ablak {
+    height: min(760px, calc(100dvh - 40px));
+    max-width: 460px;
+    background: radial-gradient(90% 45% at 50% 0, color-mix(in srgb, var(--accent-color) 30%, transparent), transparent), var(--bg-color);
+}
+
+.gyors-ablak .ablak-fej {
+    border-bottom: 0;
+}
 
 .gyors-szamlalo {
     justify-self: end;
@@ -339,17 +405,17 @@
 .gyors-haladas {
     flex-shrink: 0;
     width: calc(100% - 32px);
-    height: 4px;
+    height: 5px;
     margin: 0 16px;
     border: 0;
-    border-radius: 2px;
+    border-radius: 3px;
     overflow: hidden;
     appearance: none;
-    background: var(--inner-bg);
+    background: color-mix(in srgb, var(--text-primary) 10%, transparent);
 }
 
 .gyors-haladas::-webkit-progress-bar {
-    background: var(--inner-bg);
+    background: transparent;
 }
 
 .gyors-haladas::-webkit-progress-value {
@@ -361,78 +427,139 @@
     background: var(--accent-color);
 }
 
-.gyors-torzs {
-    justify-content: center;
+.gyors-pakli {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    touch-action: pan-y;
 }
 
-.gyors-ital,
-.gyors-kesz {
+.gyors-kartya {
+    position: absolute;
+    inset: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 6px;
-    padding: 12px 0;
+    width: min(290px, 80%);
+    height: min(440px, calc(100% - 60px));
+    margin: auto;
+    padding: 20px;
+    border: 1px solid color-mix(in srgb, var(--text-primary) 10%, transparent);
+    border-radius: 30px;
+    box-sizing: border-box;
+    user-select: none;
+}
+
+.gyors-kartya:has(.osszetetel) {
+    height: min(520px, calc(100% - 60px));
+}
+
+/* a következő két ital a legfelső mögött, elfordulva */
+.gyors-kartya[data-hely="1"] {
+    transform: translateY(14px) scale(0.95) rotate(-3deg);
+    filter: brightness(0.75);
+}
+
+.gyors-kartya[data-hely="2"] {
+    transform: translateY(28px) scale(0.9) rotate(4deg);
+    filter: brightness(0.5);
+}
+
+.gyors-kartya[data-hely="0"] {
+    cursor: grab;
+    transition: transform 0.2s ease;
+}
+
+.gyors-pakli.huz .gyors-kartya[data-hely="0"] {
+    cursor: grabbing;
+    transform: translateX(var(--kartya-huzas, 0)) rotate(var(--kartya-fordulas, 0deg));
+    transition: none;
+}
+
+.gyors-kartya[data-hely="0"].elrepul {
+    transform: translateX(-150%) rotate(-12deg);
+}
+
+/* a kép akkora négyzet, ami a megmaradt helyre magasságban befér (a két átlátszó széle kilóghat) */
+.gyors-kartya-kep {
+    display: grid;
+    flex: 1;
+    place-items: center;
+    width: 100%;
+    min-height: 0;
+    container-type: size;
+}
+
+.gyors-kartya-kep .nagy-kep {
+    width: min(100cqh, 130cqw);
+    height: min(100cqh, 130cqw);
+    pointer-events: none;
+}
+
+.gyors-kartya-nev {
+    display: -webkit-box;
+    flex-shrink: 0;
+    margin: 12px 0;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    font-size: 1.4375rem;
+    line-height: 1.2;
     text-align: center;
 }
 
-.gyors-kep-hely {
-    width: 160px;
-    height: 160px;
-    margin-bottom: 8px;
+.gyors-kartya .osszetetel {
+    flex-shrink: 0;
+    margin-top: 10px;
 }
 
-.gyors-fajta,
-.gyors-kesz p {
-    margin: 0;
-    font-size: var(--fs-sm);
-    color: var(--text-secondary);
+.gyors-kartya .osszetetel-csik {
+    height: 14px;
+}
+
+.gyors-kartya .osszetetel-sor {
+    margin-top: 4px;
+    font-size: 0.8125rem;
 }
 
 /* a szavazat után: "Te: A · Csoport: B" */
 .gyors-eredmeny {
+    flex-shrink: 0;
     min-height: 1.4em;
-    margin: 6px 0 0;
+    margin: 8px 0 0;
+    font-size: var(--fs-sm);
     font-weight: 700;
     color: var(--accent-text);
 }
 
-.gyors-kesz h3 {
-    margin: 0;
-    font-size: 1.3rem;
+.gyors-lab {
+    flex-shrink: 0;
+    padding: 0 16px 10px;
 }
 
-.gyors-tier:disabled {
-    cursor: default;
-    filter: saturate(0.6);
+.gyors-kerdes {
+    margin: 0 0 10px;
+    color: var(--text-secondary);
+    font-size: 0.8125rem;
+    text-align: center;
 }
 
-/* Nem ittam és Vissza: két egyforma, jól látható gomb a szintek alatt */
-.gyors-gombok {
-    display: flex;
-    gap: 8px;
-    margin-top: 10px;
-}
-
-.gyors-gomb {
-    flex: 1;
-    min-width: 0;
-    height: 50px;
-    padding: 0 12px;
-    border: 1px solid var(--border-color);
-    border-radius: 14px;
-    background: var(--inner-bg);
-    color: var(--text-primary);
-    font: inherit;
-    font-size: var(--fs-sm);
+.gyors-nem-ittam {
+    color: var(--accent-text);
+    font-size: 0.9375rem;
     font-weight: 700;
-    cursor: pointer;
 }
 
-.gyors-gomb:hover:not(:disabled) {
-    border-color: var(--text-secondary);
+@media (max-width: 600px) {
+    .gyors-ablak {
+        height: 100dvh;
+    }
 }
 
-.gyors-gomb:focus-visible {
-    outline: 2px solid var(--accent-text);
-    outline-offset: 3px;
+@media (prefers-reduced-motion: reduce) {
+    .gyors-kartya[data-hely="0"] {
+        transition: none;
+    }
 }

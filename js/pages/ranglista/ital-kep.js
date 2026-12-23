@@ -14,7 +14,7 @@
     const abszolut = (ut) => new URL(ut, GYOKER).href;
 
     // A rétegképek a listákban kicsinyített (256x256) példányból jönnek: img/formak-kicsi/, img/mintak-kicsi/
-    // (eszkozok/kepek_kicsinyitese.py készíti az eredetikből). A nagy nézet (#modal-kep, és a gyors értékelésben #gyors-kep) az 512-es eredetit kapja.
+    // (eszkozok/kepek_kicsinyitese.py készíti az eredetikből). A nagy nézet (.nagy-kep) az 512-es eredetit kapja.
     // A service worker ezeket tartósan tárolja, és nem kéri le újra: ha egy képet átrajzolsz, futtasd újra a
     // kicsinyítést, és emeld eggyel a KEP_VERZIO-t, hogy mindenkinél az új kép töltődjön be.
     const KEP_VERZIO = 1;
@@ -258,12 +258,12 @@
                 --kep-reszletek: url("${kepUt('formak', `${forma}-reszletek`, nagy)}");
                 --kep-logo: url("${kepUt('formak', `${uvegForma(forma)}-logo`, nagy)}");`;
             sl.insertRule(`.${nev} {${valtozok(false)} }`, sl.cssRules.length);
-            sl.insertRule(`:is(#modal-kep, #gyors-kep).${nev} {${valtozok(true)} }`, sl.cssRules.length);
+            sl.insertRule(`.nagy-kep.${nev} {${valtozok(true)} }`, sl.cssRules.length);
         }
         return nev;
     }
 
-    // Az adatlapon (#modal-kep) a forma töltse ki a helyét. A formák egy 512x512-es vásznon vannak,
+    // A nagy képen (.nagy-kep) a forma töltse ki a helyét. A formák egy 512x512-es vásznon vannak,
     // a kisebb üvegek (pl. likőrös) eleve kicsire rajzolva, hogy a listában arányosak legyenek. Ezért
     // formánként egyszer megmérjük a kép látható (nem átlátszó) részét, és egy generált CSS-szabály
     // (--kep-nagyitas, --kep-x, --kep-y) annyival nagyítja és tolja középre, hogy a hely ~90%-át kitöltse.
@@ -312,7 +312,7 @@
         const x = ((0.5 - (bal + jobb) / 2) * 100).toFixed(2);
         const y = ((0.5 - (fent + lent) / 2) * 100).toFixed(2);
         const sl = stiluslap();
-        sl.insertRule(`:is(#modal-kep, #gyors-kep).forma-${forma} { --kep-nagyitas: ${nagyitas.toFixed(3)}; --kep-x: ${x}%; --kep-y: ${y}%; }`, sl.cssRules.length);
+        sl.insertRule(`.nagy-kep.forma-${forma} { --kep-nagyitas: ${nagyitas.toFixed(3)}; --kep-x: ${x}%; --kep-y: ${y}%; }`, sl.cssRules.length);
     }
 
     function mintaOsztaly(forma, minta) {
@@ -323,7 +323,7 @@
             const valtozok = (nagy) => ` --kep-minta: url("${kepUt('mintak', `${forma}-${minta}`, nagy)}");`
                 + (MINTA_FIX.has(minta) ? ` --kep-minta-fix: url("${kepUt('mintak', `${forma}-${minta}-fix`, nagy)}");` : '');
             sl.insertRule(`.${nev} {${valtozok(false)} }`, sl.cssRules.length);
-            sl.insertRule(`:is(#modal-kep, #gyors-kep) .${nev} {${valtozok(true)} }`, sl.cssRules.length);
+            sl.insertRule(`.nagy-kep .${nev} {${valtozok(true)} }`, sl.cssRules.length);
         }
         return nev;
     }
@@ -373,12 +373,11 @@
     function elemLetrehoz(ital) {
         if (!vanSzinezettForma(ital)) return ikonElem(ital);
         const elem = szinezettElem(ital);
-        // Ha a forma fájlja még nincs feltöltve, az ikon veszi át a helyét, és az azonosítóját is
-        // (pl. #modal-kep), hogy a CSS és a hívó is megtalálja
+        // Ha a forma fájlja még nincs feltöltve, az ikon veszi át a helyét (a nagy képét is)
         const proba = new Image();
         proba.onerror = () => {
             const ikon = ikonElem(ital);
-            if (elem.id) ikon.id = elem.id;
+            if (elem.classList.contains('nagy-kep')) ikon.classList.add('nagy-kep');
             elem.replaceWith(ikon);
         };
         proba.src = kepUt('formak', `${uvegForma(ital.kep_forma)}-sav`, false);

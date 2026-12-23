@@ -29,6 +29,12 @@
     --terulet-rozsa: #ec4899;
     --terulet-turkiz: #14b8a6;      /* sötét felirat a világosított tag-/játékszínen (Játékok: monogram) */
     --tier-szoveg: #141417;         /* felirat a ranglista szintjeinek (S–D) világos színein */
+    --italreszek-1: #f3e9c6;        /* koktél összetétel-csíkja: a hozzávalók színei sorban */
+    --italreszek-2: #f59e0b;
+    --italreszek-3: #be123c;
+    --italreszek-4: #60a5fa;
+    --italreszek-5: #34d399;
+    --italreszek-6: #a78bfa;
     --ital-alapszin: #cccccc;       /* színezett italkép, ha nincs megadva szín */
     --keszulek-keret: #0b0b0c;      /* a telepítési útmutató telefon-rajzának kerete */
     --qr-hatter: #ffffff;           /* meghívó QR-kód alapja: minden témában fehér, hogy a kamera beolvassa */

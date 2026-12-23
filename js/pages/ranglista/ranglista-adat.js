@@ -10,10 +10,10 @@ const K = () => window.italKategoriak;
 export const ITAL_MEZOK = 'id, marka, nev, kategoria_id, alkategoria_id, alkategoria_kezi, zero, alkohol_fok, kiszereles, recept_mod, jovahagyva, javasolta_id, kep_forma, kep_minta, kep_szin_1, kep_szin_2, kep_szin_3';
 
 // Az oldal teljes adatcsomagja (minden lekérdezés párhuzamosan):
-// { kategoriak, katalogus, osszetevok, ranglista, szavazatok }; ha a kategóriák vagy a
+// { kategoriak, katalogus, osszetevok, ranglista, szavazatok, szinek }; ha a kategóriák vagy a
 // katalógus nem jött le, undefined
 export async function ranglistaLekerese(groupId = null) {
-    const [kategoriak, katalogusRes, osszetevoRes, rangRes, szavazatRes] = await Promise.all([
+    const [kategoriak, katalogusRes, osszetevoRes, rangRes, szavazatRes, szinRes] = await Promise.all([
         K().lekeres(client).catch(err => ({ hiba: err })),
         client.from('italok')
             .select(ITAL_MEZOK)
@@ -30,6 +30,10 @@ export async function ranglistaLekerese(groupId = null) {
         groupId
             ? client.from('ital_szavazatok').select('ital_id, user_id, tier').eq('group_id', groupId)
             : Promise.resolve({ data: [], error: null }),
+        // a tagok saját színe (a Tabellával közös) a szavazók monogramjához
+        groupId
+            ? client.from('goatgame_szinek').select('user_id, szin').eq('group_id', groupId)
+            : Promise.resolve({ data: [], error: null }),
     ]);
 
     if (hibaVan(kategoriak.hiba, 'a kategóriák betöltésekor')) return undefined;
@@ -38,6 +42,7 @@ export async function ranglistaLekerese(groupId = null) {
     hibaVan(osszetevoRes.error, 'a receptek betöltésekor');
     hibaVan(rangRes.error, 'a ranglista betöltésekor');
     hibaVan(szavazatRes.error, 'a szavazatok betöltésekor');
+    hibaVan(szinRes.error, 'a színek betöltésekor');
 
     return {
         kategoriak,
@@ -45,6 +50,7 @@ export async function ranglistaLekerese(groupId = null) {
         osszetevok: osszetevoRes.data || [],
         ranglista: (rangRes.data || []).map(csoportHely),
         szavazatok: szavazatRes.data || [],
+        szinek: szinRes.data || [],
     };
 }
 
