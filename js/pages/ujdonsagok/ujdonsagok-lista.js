@@ -12,6 +12,9 @@ export const UJDONSAGOK = [
             'Kezdőlap: egy kártyán az egyenleged és a számlálóid, a „Ma csináltam” gombbal helyben újra is kezdheted',
             'Kezdőlap: új naptár, telefonon a hét látszik, a hónap nevére bökve az egész hónap; az eseményeknek színt is adhatsz',
             'Kezdőlap: a friss képek telefonon maguktól úsznak, gépen rácsban látszanak, két oszlopos elrendezéssel',
+            'Tartozások: új kinézet nagy egyenleggel; ha valakivel egymásnak is tartoztok, egy gombbal egyenlíthettek',
+            'Tartozások: egy tételt balra húzva (gépen fölé állva) jelölheted kifizetettnek vagy törölheted, rábökve a részleteit látod',
+            'Új tartozás: a nevek mellett rögtön látszik, kire mennyi jut, és bárkié átírható, a többi magától igazodik',
         ],
         en: [
             'New menu: a floating bar, at the bottom on phones and at the top on computers with every page name; a number on Debts shows how many open items you have',
@@ -20,6 +23,9 @@ export const UJDONSAGOK = [
             'Home: your balance and your counters on one card; restart a counter right there with the “I did it today” button',
             'Home: a new calendar, showing the week on phones and the whole month when you tap its name; events can have a colour',
             'Home: the latest pictures glide by on phones and appear in a grid on computers, in a two-column layout',
+            'Debts: a new look with your balance up front; if you and someone owe each other, one button settles it',
+            'Debts: swipe an item left (or hover over it on a computer) to mark it paid or delete it, tap it for details',
+            'New debt: each person’s share shows next to their name and can be changed, the rest adjusts by itself',
         ],
         de: [
             'Neues Menü: eine schwebende Leiste, auf dem Handy unten, am Computer oben mit allen Seitennamen; bei den Schulden zeigt eine Zahl deine offenen Posten',
@@ -28,6 +34,9 @@ export const UJDONSAGOK = [
             'Startseite: dein Kontostand und deine Zähler auf einer Karte; mit „Heute gemacht“ startest du direkt dort neu',
             'Startseite: ein neuer Kalender, auf dem Handy mit der Woche und per Tipp auf den Monatsnamen mit dem ganzen Monat; Termine können eine Farbe haben',
             'Startseite: die neuesten Bilder gleiten auf dem Handy vorbei und erscheinen am Computer als Raster, in zwei Spalten',
+            'Schulden: neues Aussehen mit großem Kontostand; wenn ihr euch gegenseitig etwas schuldet, gleicht ein Knopf es aus',
+            'Schulden: einen Posten nach links wischen (am Computer mit der Maus darüber) zum Bezahlen oder Löschen, antippen für Details',
+            'Neue Schuld: neben jedem Namen steht der Anteil, er lässt sich ändern, der Rest passt sich an',
         ],
     },
     {

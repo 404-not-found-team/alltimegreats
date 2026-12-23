@@ -1,20 +1,23 @@
-// Nevek magyar ragozása (Ferinek, Ákostól). Más nyelven a név változatlan, a mondatot ott a fordítás adja.
-// A tartozasok.js és a főoldal egyenleg-kártyája (js/pages/app/fooldal-kartyak.js) használja.
+// Nevek magyar ragozása (Ferinek, Bencének, Ákostól). Más nyelven a név változatlan, a mondatot ott a
+// fordítás adja. A Tartozások oldal használja.
 
-const MELY = ['a', 'á', 'o', 'ó', 'u', 'ú'];
 const magyar = () => !window.goatsNyelv || goatsNyelv.aktualis() === 'hu';
-const vanMely = (nev) => nev.toLowerCase().split('').some(c => MELY.includes(c));
+
+// Mély hangrendű-e: az utolsó magánhangzó dönt ("Ágnes" magas), de az i és az í semleges, azt átugorjuk
+// ("Dani" mély, "Feri" magas); ha csak i van benne ("Imi"), magas
+function mely(nev) {
+    const hangzok = nev.toLowerCase().match(/[aáoóuúeéöőüű]/g);
+    return !!hangzok && 'aáoóuú'.includes(hangzok[hangzok.length - 1]);
+}
+
+// a szóvégi a és e megnyúlik a rag előtt: "Réka" -> "Rékának", "Bence" -> "Bencének"
+function to(nev) {
+    return nev.replace(/[aeAE]$/, (b) => ({ a: 'á', e: 'é', A: 'Á', E: 'É' })[b]);
+}
 
 // részeshatározó (-nak/-nek): "Zalánnak", "Ferinek"
 export function nakNek(nev) {
-    if (!nev) return '';
-    if (!magyar()) return nev;
-    return nev + (vanMely(nev.trim()) ? 'nak' : 'nek');
-}
-
-// ablativusz (-tól/-től): "Ákostól", "Feritől"
-export function tolTol(nev) {
-    if (!nev) return '';
-    if (!magyar()) return nev;
-    return nev + (vanMely(nev) ? 'tól' : 'től');
+    if (!nev || !magyar()) return nev || '';
+    const tiszta = nev.trim();
+    return to(tiszta) + (mely(tiszta) ? 'nak' : 'nek');
 }

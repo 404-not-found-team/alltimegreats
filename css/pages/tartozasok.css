@@ -1,255 +1,502 @@
 /* ==========================================================================
-   1. FŐ KONTÉNER ÉS GRID ELRENDEZÉS
+   TARTOZÁSOK (tartozasok/index.html), a natív app mintájára: nagy egyenleg, egyenlítési javaslat, a csoport
+   tartozásai, a nyitott tételek kártyái, előzmények. Telefonon egymás alatt, gépen (960px fölött) két oszlop.
+   A pár-panel stílusa: css/elemek/tartozasok-egyenlitese.css.
    ========================================================================== */
 
-/* A konténer csak elrendez: nincs saját háttere, így a két kártya (egyenleg, csoport) nem dobozban ül */
 .container-tartozasok {
     width: 100%;
-    grid-column: 1;
     box-sizing: border-box;
 }
 
-/* Elrendezés: felül a saját egyenleg, alatta a csoport kártyája */
-.tartozas-elrendezes {
+.tartozas-elrendezes,
+.tartozas-oszlop {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
-    align-items: start;
+    align-content: start;
+    gap: 24px;
 }
 
-.tartozas-jobb {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    min-width: 0;
-}
-
-/* Az én egyenlegem: önálló kártya */
-.sajat-egyenleg {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding: 16px;
-    border-radius: 16px;
-    border: 1px solid var(--border-color);
-    background-color: var(--card-bg);
-}
-
-.sajat-egyenleg[hidden] {
+.tartozas-elrendezes[hidden] {
     display: none;
-}
-
-.sajat-egyenleg h2 {
-    margin: 0;
-    font-size: var(--fs-sm);
-    font-weight: 600;
-    color: var(--text-secondary);
-}
-
-.egyenleg-netto {
-    font-size: 2rem;
-    font-weight: 800;
-    line-height: 1.1;
-    color: var(--text-primary);
-}
-
-.egyenleg-tartozom {
-    color: var(--hiba-color);
-}
-
-.egyenleg-nekem {
-    color: var(--ok-color);
-}
-
-.egyenleg-sorok {
-    display: flex;
-    flex-direction: column;
-    padding-top: 4px;
-    border-top: 1px solid var(--border-color);
-}
-
-.egyenleg-alcim {
-    margin: 6px 0 0;
-    font-size: var(--fs-xs);
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--text-secondary);
-}
-
-/* egy sor = egy tag, akivel nyitott tartozásod van: sima sor, a következőtől vékony vonal választja el */
-.egyenleg-sor {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    width: 100%;
-    min-height: 48px;
-    padding: 8px 0;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    color: var(--text-primary);
-    font: inherit;
-    font-size: var(--fs-base);
-    text-align: left;
-    cursor: pointer;
-}
-
-.egyenleg-sor + .egyenleg-sor {
-    border-top: 1px solid var(--border-color);
-}
-
-.egyenleg-sor:hover .egyenleg-sor-szoveg {
-    color: var(--accent-text);
-}
-
-.egyenleg-sor:focus-visible {
-    outline: 3px solid var(--accent-color);
-    outline-offset: 2px;
-    border-radius: 8px;
-}
-
-.egyenleg-sor-szoveg {
-    flex: 1;
-    min-width: 0;
-    overflow-wrap: anywhere;
-}
-
-.egyenleg-ures {
-    margin: 0;
-    color: var(--text-secondary);
-    font-size: var(--fs-sm);
 }
 
 /* Kerek monogram a tag színével */
 .tag-avatar {
-    display: inline-flex;
+    display: inline-grid;
     flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    width: 30px;
-    height: 30px;
+    place-items: center;
+    width: 34px;
+    height: 34px;
     border-radius: 50%;
     background: var(--szin, var(--text-secondary));
     color: var(--monogram-szoveg);
-    font-size: var(--fs-xs);
+    font-size: var(--fs-sm);
     font-weight: 700;
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
 }
 
-/* Csoport-táblázat: önálló kártya, tagonként egy sor, a nyitott tartozások címkékként */
-.csoport-tartozasok {
-    padding: 0 16px;
-    border-radius: 16px;
-    border: 1px solid var(--border-color);
-    background-color: var(--card-bg);
+/* ---------- Egyenleg ---------- */
+.egyenleg {
+    display: grid;
+    justify-items: center;
+    padding: 14px 0 0;
+    text-align: center;
 }
 
-/* Fejléc: cím · hány tagnak van nyitott tartozása */
-.csoport-osszegzo {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-height: 52px;
-}
-
-.csoport-osszegzo-cim {
+.egyenleg h2 {
     margin: 0;
+    color: color-mix(in srgb, var(--text-primary) 75%, transparent);
     font-size: var(--fs-base);
-    font-weight: 700;
+    font-weight: 400;
 }
 
-.csoport-db {
-    margin-left: auto;
+.egyenleg-netto {
+    font-size: clamp(2.1rem, 11.5vw, 2.75rem);
+    font-weight: 700;
+    line-height: 1.25;
+    white-space: nowrap;
+}
+
+.egyenleg-netto.plusz {
+    color: var(--ok-color);
+}
+
+.egyenleg-netto.minusz {
+    color: var(--hiba-color);
+}
+
+.egyenleg-reszek {
+    margin: 0;
     color: var(--text-secondary);
     font-size: var(--fs-sm);
 }
 
-.csoport-sorok {
-    border-top: 1px solid var(--border-color);
-    padding-bottom: 4px;
+/* ---------- Egyenlítési javaslat ---------- */
+.egyenlites-javaslatok {
+    display: grid;
+    gap: 10px;
 }
 
-.csoport-sor {
-    display: grid;
-    grid-template-columns: minmax(150px, 220px) minmax(0, 1fr);
-    gap: 14px;
+.egyenlites-javaslatok:empty {
+    display: none;
+}
+
+.javaslat {
+    display: flex;
+    /* keskeny képernyőn a gomb a szöveg alá kerül */
+    flex-wrap: wrap;
     align-items: center;
-    padding: 12px 0;
+    gap: 12px;
+    padding: 14px;
+    border: 1px solid color-mix(in srgb, var(--accent-color) 40%, transparent);
+    border-radius: 18px;
+    background: linear-gradient(135deg,
+        color-mix(in srgb, var(--accent-hover) 35%, transparent),
+        color-mix(in srgb, var(--accent-hover) 12%, transparent));
+}
+
+.javaslat .tag-avatar {
+    width: 40px;
+    height: 40px;
+    font-size: var(--fs-base);
+}
+
+.javaslat-szoveg {
+    display: grid;
+    flex: 1 1 150px;
+    gap: 2px;
+    min-width: 0;
+    font-size: var(--fs-sm);
+    overflow-wrap: break-word;
+}
+
+.javaslat-szoveg span {
+    font-size: var(--fs-xs);
+    opacity: 0.85;
+}
+
+.javaslat-gomb {
+    flex: 0 0 auto;
+    margin-left: auto;
+    min-height: 40px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--text-primary);
+    color: var(--bg-color);
+    font: inherit;
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.javaslat-gomb:hover {
+    opacity: 0.9;
+}
+
+/* ---------- Szakasz: kis nagybetűs cím, jobbra a szám vagy a kapcsoló ---------- */
+.tartozas-szakasz {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+}
+
+.tartozas-szakasz-fej {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    color: var(--text-secondary);
+    font-size: 13px;
+}
+
+.tartozas-szakasz-fej h2 {
+    margin: 0;
+    font-size: inherit;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.tartozas-doboz {
+    padding: 2px 12px;
+    border: 1px solid var(--uveg-keret);
+    border-radius: 18px;
+    background: var(--uveg-hatter);
+}
+
+.tartozas-doboz[hidden] {
+    display: none;
+}
+
+/* ---------- Csoport ---------- */
+.csoport-sor {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 0;
 }
 
 .csoport-sor + .csoport-sor {
     border-top: 1px solid var(--border-color);
 }
 
+/* a saját sorom halvány lila kiemelést kap */
+.csoport-sor.sajat {
+    margin: 0 -8px;
+    padding: 6px 8px;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--accent-color) 10%, transparent);
+}
+
 .csoport-nev {
     display: flex;
+    flex: 0 0 auto;
     align-items: center;
-    gap: 10px;
-    min-width: 0;
+    gap: 8px;
+    max-width: 50%;
+    font-size: var(--fs-sm);
     font-weight: 700;
-    color: var(--text-primary);
-    overflow-wrap: anywhere;
+}
+
+.csoport-nev .tag-avatar {
+    width: 30px;
+    height: 30px;
+}
+
+.csoport-nev-szoveg {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .te-jelveny {
-    padding: 2px 8px;
+    padding: 2px 7px;
     border-radius: 999px;
     background: color-mix(in srgb, var(--accent-color) 22%, transparent);
     color: var(--accent-text);
     font-size: var(--fs-xs);
-    font-weight: 700;
 }
 
 .csoport-cimkek {
     display: flex;
+    flex: 1;
     flex-wrap: wrap;
     justify-content: flex-end;
-    gap: 8px;
 }
 
-.csoport-sorok[hidden] {
-    display: none;
-}
-
+/* 40px magas érintési felület, benne a kisebb színes címke */
 .tartozas-cimke {
-    padding: 6px 12px;
-    border-radius: 999px;
-    border: 1px solid transparent;
+    position: relative;
+    z-index: 0;
+    min-height: 38px;
+    padding: 0 13px;
+    border: 0;
+    background: transparent;
+    color: var(--hiba-color);
     font: inherit;
-    font-size: var(--fs-sm);
+    font-size: var(--fs-xs);
     font-weight: 700;
     white-space: nowrap;
     cursor: pointer;
-    transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
-.tartozas-cimke.plusz {
-    background: color-mix(in srgb, var(--ok-color) 14%, transparent);
-    color: var(--ok-color);
-}
-
-.tartozas-cimke.minusz {
+.tartozas-cimke::before {
+    content: "";
+    position: absolute;
+    inset: 5px 3px;
+    z-index: -1;
+    border: 1px solid transparent;
+    border-radius: 999px;
     background: color-mix(in srgb, var(--hiba-color) 14%, transparent);
-    color: var(--hiba-color);
 }
 
-.tartozas-cimke:hover {
+.tartozas-cimke:hover::before,
+.tartozas-cimke.kivalasztva::before {
     border-color: currentColor;
 }
 
-.tartozas-cimke.kivalasztva {
-    border-color: var(--accent-color);
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-color) 35%, transparent);
+/* ---------- Mind | Saját kapcsoló ---------- */
+.tetel-szuro {
+    display: flex;
+    padding: 3px;
+    border-radius: 999px;
+    background: var(--card-bg);
 }
 
-/* Régi, párosítatlan tételek (a táblázat alatt) */
-.regi-tetelek {
-    margin-top: 14px;
-    padding-top: 10px;
-    border-top: 1px dashed var(--border-color);
+.tetel-szuro label {
+    position: relative;
+    cursor: pointer;
 }
 
+.tetel-szuro input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+}
+
+.tetel-szuro span {
+    display: block;
+    padding: 6px 13px;
+    border-radius: 999px;
+}
+
+.tetel-szuro input:checked + span {
+    background: var(--accent-color);
+    color: var(--on-accent);
+    font-weight: 700;
+}
+
+/* ---------- Tételek: egy sor vízszintesen görgethető, balra húzva a kártya mellől előjön a két gomb ---------- */
+.tetelek {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+}
+
+.tetelek-ures {
+    margin: 0;
+    padding: 18px 0;
+    color: var(--text-secondary);
+    font-size: var(--fs-sm);
+    text-align: center;
+}
+
+.tetel {
+    position: relative;
+    display: flex;
+    overflow-x: auto;
+    border-radius: 18px;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+}
+
+.tetel::-webkit-scrollbar {
+    display: none;
+}
+
+.tetel-kartya {
+    position: relative;
+    display: flex;
+    flex: 0 0 100%;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    min-height: 58px;
+    padding: 11px 14px 11px 19px;
+    overflow: hidden;
+    border: 0;
+    border-radius: 18px;
+    background: var(--card-bg);
+    color: var(--text-primary);
+    font: inherit;
+    text-align: left;
+    scroll-snap-align: start;
+    cursor: pointer;
+}
+
+/* bal oldali színes csík */
+.tetel-kartya::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 5px;
+    background: var(--text-secondary);
+}
+
+.tetel.ki .tetel-kartya::before {
+    background: var(--hiba-color);
+}
+
+.tetel.be .tetel-kartya::before {
+    background: var(--ok-color);
+}
+
+.tetel-par {
+    display: flex;
+}
+
+.tetel-par .tag-avatar + .tag-avatar {
+    margin-left: -10px;
+}
+
+.tetel-szoveg {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+}
+
+.tetel-nev,
+.tetel-al {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tetel-nev {
+    font-weight: 700;
+}
+
+.tetel-al {
+    color: var(--text-secondary);
+    font-size: 13px;
+}
+
+.tetel-ft {
+    color: var(--text-secondary);
+    white-space: nowrap;
+}
+
+.tetel.ki .tetel-ft,
+.tetel-nagy.ki {
+    color: var(--hiba-color);
+}
+
+.tetel.be .tetel-ft,
+.tetel-nagy.be {
+    color: var(--ok-color);
+}
+
+.tetel-muveletek {
+    display: flex;
+    flex: none;
+    align-items: center;
+    padding: 0 3px;
+    scroll-snap-align: end;
+}
+
+.tetel-muvelet {
+    display: grid;
+    justify-items: center;
+    gap: 3px;
+    width: 74px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--text-primary);
+    font: inherit;
+    font-size: var(--fs-xs);
+    cursor: pointer;
+}
+
+.tetel-muvelet svg {
+    box-sizing: border-box;
+    width: 36px;
+    height: 36px;
+    padding: 8px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--ok-color) 15%, transparent);
+    color: var(--ok-color);
+}
+
+.tetel-muvelet.torol svg {
+    background: color-mix(in srgb, var(--hiba-color) 15%, transparent);
+    color: var(--hiba-color);
+}
+
+.tetel-kartya:focus-visible {
+    outline: 3px solid var(--accent-color);
+    outline-offset: -3px;
+}
+
+.javaslat-gomb:focus-visible,
+.tartozas-cimke:focus-visible,
+.tetel-szuro input:focus-visible + span,
+.tetel-muvelet:focus-visible {
+    outline: 3px solid var(--accent-color);
+    outline-offset: 2px;
+    border-radius: 14px;
+}
+
+/* Egérrel nem kell húzni: a sor fölé állva (vagy a gombokra lépve) a két gomb a kártya jobb szélén jelenik meg */
+@media (hover: hover) and (pointer: fine) {
+    .tetel {
+        overflow: visible;
+    }
+
+    .tetel-muveletek {
+        position: absolute;
+        inset: 0 6px 0 auto;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .tetel-muvelet {
+        width: 44px;
+    }
+
+    .tetel-muvelet-felirat {
+        display: none;
+    }
+
+    .tetel-muvelet:hover svg {
+        background: color-mix(in srgb, var(--ok-color) 30%, transparent);
+    }
+
+    .tetel-muvelet.torol:hover svg {
+        background: color-mix(in srgb, var(--hiba-color) 30%, transparent);
+    }
+
+    .tetel:is(:hover, :focus-within) .tetel-kartya {
+        background: var(--inner-bg);
+    }
+
+    .tetel:not(.mas):is(:hover, :focus-within) .tetel-kartya {
+        padding-right: 104px;
+    }
+
+    .tetel:is(:hover, :focus-within) .tetel-muveletek {
+        opacity: 1;
+        pointer-events: auto;
+    }
+}
+
+/* ---------- Régi, párosítatlan tételek ---------- */
 .regi-tetelek[hidden] {
     display: none;
 }
@@ -260,99 +507,327 @@
     color: var(--text-secondary);
 }
 
-/* ==========================================================================
-   2. EGY OSZLOPOS NÉZET (telefonon és gépen is)
-   ========================================================================== */
-
-.csoport-sor {
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 12px;
-}
-
-.egyenleg-netto {
-    font-size: 1.6rem;
-}
-
-/* ==========================================================================
-   3. ÚJ TARTOZÁS ABLAK (a közös ablak-elemeken túl, lásd css/elemek/ablak.css)
-   ========================================================================== */
-
-/* egyedi összegek: a név balra, a szám jobbra, keskeny mezőben */
-#egyediOsszegek .egyedi-input {
-    flex: 0 0 110px;
-    -moz-appearance: textfield;
-}
-
-#egyediOsszegek .egyedi-input::-webkit-inner-spin-button,
-#egyediOsszegek .egyedi-input::-webkit-outer-spin-button {
-    -webkit-appearance: none;
-    margin: 0;
-}
-
-/* ==========================================================================
-   LEGUTÓBBI TÉTELEK (#legutobbi): monogram · leírás és ki/mikor · összeg
-   ========================================================================== */
-
-.legutobbi-sorok {
-    border-top: 1px solid var(--border-color);
-}
-
-.legutobbi-sor {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    gap: 12px;
-    align-items: center;
-    padding: 10px 0;
-}
-
-.legutobbi-sor + .legutobbi-sor {
-    border-top: 1px solid var(--border-color);
-}
-
-.legutobbi-szoveg {
+/* ---------- Előzmények ---------- */
+.elozmeny {
     display: flex;
-    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 0;
+}
+
+.elozmeny + .elozmeny {
+    border-top: 1px solid var(--border-color);
+}
+
+.elozmeny-jel {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--accent-color) 20%, transparent);
+    color: var(--accent-text);
+}
+
+.elozmeny-jel svg {
+    width: 16px;
+    height: 16px;
+}
+
+.elozmeny-kik {
+    font-size: var(--fs-sm);
+    overflow-wrap: anywhere;
+}
+
+/* ---------- Egy tétel részletei ---------- */
+.ablak-fej.tetel-fej {
+    justify-content: flex-start;
+    gap: 12px;
+    padding-top: 14px;
+}
+
+.tetel-fej .tag-avatar {
+    width: 44px;
+    height: 44px;
+    font-size: var(--fs-lg);
+}
+
+.tetel-fej .ablak-cim:focus {
+    outline: none;
+}
+
+.tetel-fej-szoveg {
+    flex: 1;
     min-width: 0;
 }
 
-.legutobbi-cim {
-    overflow: hidden;
-    font-weight: 600;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.legutobbi-al {
+.tetel-fej-szoveg p {
+    margin: 0;
     color: var(--text-secondary);
     font-size: var(--fs-sm);
 }
 
-.legutobbi-osszeg {
-    font-weight: 700;
-    white-space: nowrap;
+.tetel-nagy {
+    margin: 6px 2px;
+    color: var(--text-secondary);
+    font-size: 2.25rem;
+    line-height: 1.2;
 }
 
-/* a kifizetés csökkenti a tartozást: zöld */
-.legutobbi-sor.kifizetes .legutobbi-osszeg {
-    color: var(--ok-color);
+.tetel-resz {
+    display: grid;
+    gap: 4px;
+    margin: 0 2px 6px;
+    color: var(--text-secondary);
+    font-size: 13px;
 }
 
-.legutobbi-tobb {
+.tetel-resz[hidden],
+.tetel-gombok[hidden] {
+    display: none;
+}
+
+.tetel-resz progress {
     width: 100%;
-    min-height: 44px;
-    margin-bottom: 6px;
-    border: 0;
+    height: 6px;
+    accent-color: var(--accent-color);
+}
+
+.tetel-adatok {
+    margin: 0 2px;
+}
+
+.tetel-reszlet {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 11px 0;
     border-top: 1px solid var(--border-color);
-    background: none;
-    color: var(--accent-text);
-    font: inherit;
     font-size: var(--fs-sm);
-    font-weight: 600;
+}
+
+.tetel-reszlet dt {
+    color: var(--text-secondary);
+}
+
+.tetel-reszlet dd {
+    margin: 0;
+    text-align: right;
+}
+
+.tetel-gombok {
+    display: flex;
+    gap: 10px;
+    margin-top: 8px;
+}
+
+.tetel-gombok button {
+    flex: 1;
+    min-height: 50px;
+    border: 1px solid transparent;
+    border-radius: 14px;
+    font: inherit;
+    font-weight: 700;
     cursor: pointer;
 }
 
-.legutobbi-tobb:focus-visible {
+.tetel-gomb-fizet {
+    background: var(--ok-color);
+    color: var(--on-ok);
+}
+
+.tetel-gombok .tetel-gomb-torol {
+    border-color: var(--border-color);
+    background: transparent;
+    color: var(--hiba-color);
+}
+
+.tetel-gombok button:hover {
+    opacity: 0.88;
+}
+
+.tetel-gombok button:focus-visible {
     outline: 3px solid var(--accent-color);
     outline-offset: 2px;
-    border-radius: 8px;
+}
+
+/* ---------- Új tartozás ablak ---------- */
+.ablak-mezo.uj-mezo {
+    font-size: var(--fs-lg);
+    font-weight: 600;
+}
+
+.uj-tagok-fej {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 36px;
+}
+
+.uj-tagok-fej .ablak-szakasz {
+    margin: 0 4px;
+}
+
+.uj-egyenloen {
+    min-height: 36px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--accent-text);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.uj-tag {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.uj-tag:last-child {
+    border-bottom: 0;
+}
+
+.uj-tag-valaszto {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    min-height: 58px;
+    cursor: pointer;
+}
+
+.uj-tag-pipa {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin: 0 0 0 4px;
+    accent-color: var(--accent-color);
+    cursor: pointer;
+}
+
+.uj-tag .tag-avatar {
+    width: 40px;
+    height: 40px;
+    font-size: var(--fs-base);
+}
+
+.uj-tag:not(.kijelolt) .tag-avatar {
+    opacity: 0.45;
+}
+
+.uj-tag-szoveg {
+    display: grid;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.uj-tag:not(.kijelolt) .uj-tag-nev {
+    color: var(--text-secondary);
+}
+
+.uj-tag-jelek {
+    display: flex;
+    gap: 6px;
+    font-size: var(--fs-xs);
+}
+
+.uj-tag-jelek [hidden],
+.uj-tag-osszeg[hidden] {
+    display: none;
+}
+
+.uj-tag-fizetett {
+    color: var(--ok-color);
+}
+
+.uj-tag-atirva {
+    color: var(--accent-text);
+}
+
+/* a rájutó összeg: aláhúzott szám, helyben átírható; üresen az egyenlő rész látszik benne */
+.uj-tag-osszeg {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 4px;
+    margin-right: 4px;
+    border-bottom: 1px solid var(--text-secondary);
+    font-weight: 700;
+    cursor: text;
+}
+
+.uj-tag-osszeg input {
+    width: 88px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: right;
+}
+
+.uj-tag-osszeg input::placeholder {
+    color: var(--text-primary);
+    opacity: 1;
+}
+
+.uj-tag-osszeg input:focus::placeholder {
+    color: var(--text-secondary);
+}
+
+.uj-tag-osszeg:focus-within,
+.uj-tag-osszeg.atirt {
+    border-color: var(--accent-color);
+}
+
+.uj-tag-osszeg.atirt {
+    color: var(--accent-text);
+}
+
+/* ---------- Telefon: a lap tetején nincs cím (a menüsáv mutatja, hol vagy), mint a natív appban ---------- */
+@media (max-width: 959px) {
+    .fejlec-gombok-tarolo {
+        padding: 0;
+    }
+
+    .fejlec-gombok-tarolo h1 {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+}
+
+/* ---------- Gép: két oszlop ---------- */
+@media (min-width: 960px) {
+    .jobb-sav:has(.tartozas-elrendezes) {
+        max-width: 1040px;
+    }
+
+    .tartozas-elrendezes {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 28px;
+        align-items: start;
+    }
+
+    .egyenleg {
+        padding-top: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tetel {
+        scroll-behavior: auto;
+    }
 }

@@ -1,168 +1,66 @@
-// Tartozások: a közös költség elosztása az "Új tartozás" ablakban (egyenlő vagy egyedi összegek,
-// élő előnézet, a mentendő sorok összeállítása). A tartozasok.js importálja.
-// A tagok nevét és a kiválasztott hitelezőt a tartozasok.js adja át (beallit), mert ott van az állapot.
+// Tartozások: egy közös költség elosztása a résztvevők között (számolás és ellenőrzés, a felülethez nem nyúl).
+// Az Új tartozás ablak (tartozasok-uj.js) használja; a formatFt közös, a Kezdőlap is ezt hívja.
 
-let tagNeve = () => '';
-let hitelezo = () => '';
-
-export function beallit({ nev, kinek }) {
-    tagNeve = nev;
-    hitelezo = kinek;
+// Ezres tagolás nem törhető szóközzel ("2 500"), hogy egy összeg ne szakadjon két sorba.
+// A hu-HU locale 4 jegyű számoknál nem tagol, ezért kézzel.
+export function formatSzam(szam) {
+    return String(Math.round(szam)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
 }
 
-
-// Ezres tagolás szóközzel ("2 500 Ft"). A hu-HU locale 4 jegyű számoknál nem tagol, ezért kézzel.
 export function formatFt(szam) {
-    const egesz = String(Math.round(szam));
-    return `${egesz.replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} Ft`;
+    return `${formatSzam(szam)}\u00a0Ft`;
 }
 
-// Kétállású választó: "egyenlo" (alapértelmezett) vagy "egyedi"
-export function egyenloElosztasE() {
-    const valasztott = document.querySelector('input[name="elosztasMod"]:checked');
-    return !valasztott || valasztott.value === 'egyenlo';
+// Egy tartozás-sor (egy főre jutó rész) felső határa Ft-ban – az adatbázis is ezt kényszeríti ki
+// (a túl nagy összeg a tartozás-összesítést is elrontaná az egész csoportnak)
+const MAX_TARTOZAS_FORE = 100000000;
+
+// Ki mennyit fizet: az átírt összegek rögzítettek, a maradék egyenlően oszlik el a többi résztvevő
+// között. A maradék forint a fizetőé, ha neki is jut, különben az első olyané, akié nincs átírva.
+// osszeg: egész Ft; resztvevok: [azonosító]; atirt: Map(azonosító -> Ft); fizeto: azonosító
+// -> { osszegek: Map(azonosító -> Ft), szabadok: hányan osztoznak a maradékon, maradt: Ft (mínusz: túllépték) }
+export function eloszt({ osszeg, resztvevok, atirt, fizeto }) {
+    const szabad = resztvevok.filter(id => !atirt.has(id));
+    const maradt = osszeg - resztvevok.reduce((s, id) => s + (atirt.get(id) || 0), 0);
+    const resz = szabad.length ? Math.floor(Math.max(maradt, 0) / szabad.length) : 0;
+    const tobblet = Math.max(maradt, 0) - resz * szabad.length;
+    const tobbletGazda = szabad.includes(fizeto) ? fizeto : szabad[0];
+    const osszegek = new Map(resztvevok.map(id =>
+        [id, atirt.has(id) ? atirt.get(id) : resz + (id === tobbletGazda ? tobblet : 0)]));
+    return { osszegek, szabadok: szabad.length, maradt };
 }
 
-export function kijeloltResztvevok() {
-    return Array.from(document.querySelectorAll('#dropdownContent input[type="checkbox"]:checked')).map(cb => cb.value);
-}
-
-export function osszegErtek() {
-    const ertek = parseFloat(document.getElementById('mennyiertInput')?.value);
-    return Number.isFinite(ertek) && ertek > 0 ? Math.round(ertek) : null;
-}
-
-// Egyenlő elosztás. A maradék forint a hitelezőnél marad, ha ő is résztvevő,
-// különben az első résztvevő kapja. A hitelező saját része nem tartozás, nincs hozzá sor.
-function egyenloAdatok(osszeg, resztvevok, hitelezo) {
-    const n = resztvevok.length;
-    const resz = Math.floor(osszeg / n);
-    const maradek = osszeg - resz * n;
-    const maradekGazda = resztvevok.includes(hitelezo) ? hitelezo : resztvevok[0];
-    return { n, resz, maradek, maradekGazda };
-}
-
-function egyenloSorok(osszeg, resztvevok, hitelezo) {
-    const { resz, maradek, maradekGazda } = egyenloAdatok(osszeg, resztvevok, hitelezo);
-    return resztvevok
-        .filter(id => id !== hitelezo)
-        .map(id => ({ adosId: id, osszeg: resz + (id === maradekGazda ? maradek : 0) }));
-}
-
-// Egyedi összegek résztvevőnként (a mezők a #egyediOsszegek konténerben vannak)
-export function egyediOsszegekOlvas() {
-    const map = {};
-    document.querySelectorAll('#egyediOsszegek input').forEach(i => {
-        map[i.dataset.id] = Math.round(parseFloat(i.value) || 0);
-    });
-    return map;
-}
-
-function egyediMezok(osszeg, resztvevok) {
-    const konténer = document.getElementById('egyediOsszegek');
-    if (!konténer) return;
-    const elozo = egyediOsszegekOlvas();
-    const alap = Math.floor(osszeg / resztvevok.length);
-
-    konténer.replaceChildren(...resztvevok.map(id => {
-        // C-sor: balra a név, jobbra az összeg (css/elemek/ablak.css)
-        const sor = document.createElement('label');
-        sor.className = 'ablak-sor';
-        const nev = document.createElement('span');
-        nev.className = 'ablak-sor-szoveg';
-        nev.textContent = tagNeve(id);
-        const input = document.createElement('input');
-        input.type = 'number';
-        input.min = '0';
-        input.inputMode = 'numeric';
-        input.className = 'ablak-mezo jobbra egyedi-input';
-        input.dataset.id = id;
-        input.setAttribute('aria-label', tr('amount_of', '{name} összege', { name: tagNeve(id) }));
-        input.value = elozo[id] !== undefined ? elozo[id] : alap;
-        sor.append(nev, input);
-        return sor;
-    }));
-}
-
-// Összeg-ellenőrző sor: szöveggel és színnel is jelez (nem csak színnel)
-export function frissitOsszesen() {
-    const elonezet = document.getElementById('elosztasElonezet');
-    const osszeg = osszegErtek();
-    if (!elonezet || egyenloElosztasE() || !osszeg) return;
-    const map = egyediOsszegekOlvas();
-    const sum = kijeloltResztvevok().reduce((a, id) => a + (map[id] || 0), 0);
-    const kulonbseg = osszeg - sum;
-    elonezet.classList.remove('hiba', 'ok');
-    if (kulonbseg === 0) {
-        elonezet.textContent = ``;
-        //elonezet.classList.add('ok');
-    } else if (kulonbseg > 0) {
-        elonezet.textContent = tr('amount_missing', 'Még {amount} hiányzik', { amount: formatFt(kulonbseg) });
-        elonezet.classList.add('hiba');
-    } else {
-        elonezet.textContent = tr('amount_over', '{amount} többet osztottál be a kelleténél', { amount: formatFt(-kulonbseg) });
-        elonezet.classList.add('hiba');
+// Mi hiányzik még a mentéshez: egy mondat, vagy null, ha minden rendben van
+export function miHianyzik({ osszeg, miert, resztvevok, atirt, fizeto }) {
+    if (!osszeg) return tr('debt_need_amount', 'Írd be az összeget.');
+    if (!resztvevok.length) return tr('debt_need_people', 'Jelöld ki, kik között oszlik el.');
+    if (!resztvevok.some(id => id !== fizeto)) return tr('debt_need_other', 'A fizetőn kívül is jelölj ki valakit.');
+    if (!miert) return tr('debt_need_what', 'Írd be, mire ment a pénz.');
+    const { osszegek, szabadok, maradt } = eloszt({ osszeg, resztvevok, atirt, fizeto });
+    if (maradt < 0) return tr('debt_over', '{amount}-tal több, mint a végösszeg.', { amount: formatFt(-maradt) });
+    if (!szabadok && maradt > 0) return tr('debt_under', '{amount}-tal kevesebb, mint a végösszeg.', { amount: formatFt(maradt) });
+    // fejenként legalább 1 Ft kell, különben 0 Ft-os sorok keletkeznének
+    if (maradt < szabadok) {
+        return atirt.size
+            ? tr('debt_rest_too_small', 'A többieknek nem marad elég. Írj át kevesebbet, vagy vedd ki a pipájukat.')
+            : tr('debt_too_small', 'Az összeg túl kicsi ennyi főre.');
     }
+    const adosok = [...osszegek].filter(([id, o]) => id !== fizeto && o > 0);
+    if (!adosok.length) return tr('debt_need_other_amount', 'A fizetőn kívül másnak is jusson az összegből.');
+    if (adosok.some(([, o]) => o > MAX_TARTOZAS_FORE)) {
+        return tr('err_debt_too_big', 'Túl nagy összeg: egy főre legfeljebb {max} jöhet ki.', { max: formatFt(MAX_TARTOZAS_FORE) });
+    }
+    return null;
 }
 
-// Élő előnézet: egyenlő elosztásnál "4 fő × 2 500 Ft", egyedinél összeg-ellenőrzés
-export function frissitKozosKoltseg() {
-    const konténer = document.getElementById('egyediOsszegek');
-    const egyenlo = egyenloElosztasE();
-    if (konténer) konténer.hidden = egyenlo;
-
-    const elonezet = document.getElementById('elosztasElonezet');
-    if (!elonezet) return;
-    const resztvevok = kijeloltResztvevok();
-    const osszeg = osszegErtek();
-    elonezet.classList.remove('hiba', 'ok');
-
-    if (!osszeg || resztvevok.length === 0) {
-        elonezet.textContent = '';
-        if (!egyenlo && konténer) konténer.replaceChildren();
-        return;
-    }
-
-    if (egyenlo) {
-        const { n, resz, maradek } = egyenloAdatok(osszeg, resztvevok, hitelezo());
-        // Ha egy főre 0 Ft jutna, az adatbázis nem fogadja el (tartozasok_mennyiert_korlat): már itt jelezzük
-        if (resz === 0) {
-            elonezet.textContent = tulKicsiSzoveg(n);
-            elonezet.classList.add('hiba');
-            return;
-        }
-        let szoveg = tr('n_people_times', '{n} fő × {amount}', { n, amount: formatFt(resz) });
-        if (maradek > 0) szoveg += ` `;
-        elonezet.textContent = szoveg;
-    } else {
-        egyediMezok(osszeg, resztvevok);
-        frissitOsszesen();
-    }
+// A mentendő tartozás-sorok: a fizető saját része nem tartozás, a 0 Ft-os részhez sem kell sor
+export function tartozasSorok(adatok) {
+    return [...eloszt(adatok).osszegek]
+        .filter(([id, osszeg]) => id !== adatok.fizeto && osszeg > 0)
+        .map(([adosId, osszeg]) => ({ adosId, osszeg }));
 }
 
-// Egyenlő elosztásnál fejenként legalább 1 Ft kell, különben 0 Ft-os sorok keletkeznének
-function tulKicsiSzoveg(n) {
-    return tr('err_debt_too_small', 'Túl kicsi összeg: {n} főre legalább {min} kell.', { n, min: formatFt(n) });
-}
-
-// Sorok a felvitel előtt. Hibaüzenetet ad vissza, ha az elosztás nem helyes.
-export function tartozasSorok(osszeg, resztvevok, hitelezo) {
-    if (egyenloElosztasE()) {
-        if (osszeg < resztvevok.length) return { hiba: tulKicsiSzoveg(resztvevok.length) };
-        return { sorok: egyenloSorok(osszeg, resztvevok, hitelezo), mod: null };
-    }
-    const map = egyediOsszegekOlvas();
-    const sum = resztvevok.reduce((a, id) => a + (map[id] || 0), 0);
-    if (sum !== osszeg) {
-        return { hiba: tr('err_custom_sum', 'Az egyedi összegek összege ({sum}) nem egyezik a teljes összeggel ({total}).', { sum: formatFt(sum), total: formatFt(osszeg) }) };
-    }
-    const sorok = resztvevok
-        .filter(id => id !== hitelezo && (map[id] || 0) > 0)
-        .map(id => ({ adosId: id, osszeg: map[id] }));
-    return { sorok, mod: 'egyedi' };
-}
-
-// Az RLS-hibákat érthető magyar üzenetre fordítjuk (a szabályt maga az adatbázis tartja)
+// Az adatbázis hibáit érthető üzenetre fordítjuk (a szabályt maga az adatbázis tartja)
 export function tartozasHiba(error) {
     const uzenet = error?.message || '';
     if (/row-level security|policy/i.test(uzenet)) {

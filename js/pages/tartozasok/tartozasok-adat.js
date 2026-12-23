@@ -4,13 +4,50 @@
 import { client } from '../../supabase-client.js';
 import { hibaVan } from '../../supabase_hibakezeles.js';
 
-// Az összesítés (ki kinek mennyivel tartozik, RPC) és a régi, azonosító nélküli tételek:
-// és a Legutóbbi tételek nyers sorai (az utolsó felvett tartozás-sorok és egyenlítések):
-// { osszesites, legacy, legutobbi: { tetelek, egyenlitesek } }; ha az összesítés nem jött le, undefined
-const LEGUTOBBI_SOROK = 40; // egy közös költség több sor (fejenként egy), ezért több kell, mint amennyi látszik
+// A nyitott tételek az adataikkal, a legújabb elöl: [{ id, ados_id, hitelezo_id, nyitott, eredeti, miert,
+// felvetel_ideje, felvette_id, kiadas: { teljes_osszeg, resztvevok_szama } | null }]; hibánál undefined.
+// Az állapot (mennyi nyitott) nézetből jön, a leírás és a közös költség külön lekérdezésből.
+async function nyitottTetelek(groupId) {
+    const { data: allapotok, error } = await client
+        .from('tartozasok_allapot')
+        .select('id, kiadas_id, ados_id, hitelezo_id, eredeti_osszeg, nyitott_osszeg')
+        .eq('group_id', groupId)
+        .eq('rendezve', false);
+    if (hibaVan(error, 'a nyitott tételek betöltésekor')) return undefined;
+    // a párosítatlan régi sorok külön listában vannak (legacy)
+    const nyitottak = allapotok.filter(a => a.ados_id && a.hitelezo_id && Number(a.nyitott_osszeg) > 0);
+    if (!nyitottak.length) return [];
+
+    const kiadasIdk = [...new Set(nyitottak.map(a => a.kiadas_id).filter(Boolean))];
+    const [tetelRes, kiadasRes] = await Promise.all([
+        client.from('tartozasok').select('id, miert, felvetel_ideje, felvette_id').in('id', nyitottak.map(a => a.id)),
+        kiadasIdk.length
+            ? client.from('kiadasok').select('id, teljes_osszeg, resztvevok_szama').in('id', kiadasIdk)
+            : Promise.resolve({ data: [], error: null }),
+    ]);
+    if (hibaVan(tetelRes.error, 'a tételek leírásának betöltésekor')) return undefined;
+    hibaVan(kiadasRes.error, 'a közös költségek betöltésekor');
+    const leirasok = new Map(tetelRes.data.map(t => [t.id, t]));
+    const kiadasok = new Map((kiadasRes.data || []).map(k => [k.id, k]));
+    return nyitottak.map(a => ({
+        ...leirasok.get(a.id),
+        id: a.id,
+        ados_id: a.ados_id,
+        hitelezo_id: a.hitelezo_id,
+        nyitott: Number(a.nyitott_osszeg),
+        eredeti: Number(a.eredeti_osszeg),
+        kiadas: kiadasok.get(a.kiadas_id) || null,
+    })).sort((a, b) => new Date(b.felvetel_ideje || 0) - new Date(a.felvetel_ideje || 0));
+}
+
+// Az oldal minden adata: { osszesites (ki kinek mennyivel tartozik, RPC), tetelek (nyitott tételek), legacy (régi,
+// azonosító nélküli tételek), egyenlitesek (az utolsó kifizetések és beszámítások), szinek }.
+// Ha az összesítés vagy a tételek nem jöttek le, undefined (marad, ami a képernyőn van).
 export async function tartozasokLekerese(groupId) {
-    const [osszesitesRes, legacyRes, tetelRes, egyenlitesRes, szinRes] = await Promise.all([
-        client.rpc('tartozas_osszesites', { p_group: null }),
+    if (!groupId) return undefined;
+    const [osszesites, tetelek, legacyRes, egyenlitesRes, szinek] = await Promise.all([
+        osszesitesLekerese(),
+        nyitottTetelek(groupId),
         client
             .from('tartozasok')
             .select('*')
@@ -18,40 +55,22 @@ export async function tartozasokLekerese(groupId) {
             .or('ados_id.is.null,hitelezo_id.is.null')
             .order('id', { ascending: false }),
         client
-            .from('tartozasok')
-            .select('id, miert, mennyiert, hitelezo_id, ados_id, felvette_id, felvetel_ideje, kiadas_id')
+            .from('tartozas_egyenlitesek')
+            .select('id, fel_a, fel_b, osszeg, tipus, letrehozta, letrehozva')
             .eq('group_id', groupId)
-            .not('hitelezo_id', 'is', null)
-            .order('felvetel_ideje', { ascending: false })
-            .limit(LEGUTOBBI_SOROK),
-        groupId
-            ? client
-                .from('tartozas_egyenlitesek')
-                .select('id, fel_a, fel_b, osszeg, tipus, letrehozta, letrehozva')
-                .eq('group_id', groupId)
-                .not('visszavonva', 'is', true)
-                .order('letrehozva', { ascending: false })
-                .limit(15)
-            : Promise.resolve({ data: [], error: null }),
+            .not('visszavonva', 'is', true)
+            .order('letrehozva', { ascending: false })
+            .limit(15),
         // a tagok saját színe (a Tabellával közös, goatgame_szinek); a monogramok ezt használják
-        groupId
-            ? client.from('goatgame_szinek').select('user_id, szin').eq('group_id', groupId)
-            : Promise.resolve({ data: [], error: null }),
+        tagSzinekLekerese(groupId),
     ]);
-    if (hibaVan(osszesitesRes.error, 'az összesítés betöltésekor')) return undefined;
-    hibaVan(szinRes.error, 'a tagok színeinek betöltésekor');
+    if (!osszesites || !tetelek) return undefined;
     hibaVan(legacyRes.error, 'a régi tartozások betöltésekor');
-    hibaVan(tetelRes.error, 'a legutóbbi tételek betöltésekor');
     hibaVan(egyenlitesRes.error, 'az egyenlítések betöltésekor');
-    return {
-        osszesites: osszesitesRes.data || [],
-        legacy: legacyRes.data || [],
-        legutobbi: { tetelek: tetelRes.data || [], egyenlitesek: egyenlitesRes.data || [] },
-        szinek: szinRes.data || [],
-    };
+    return { osszesites, tetelek, legacy: legacyRes.data || [], egyenlitesek: egyenlitesRes.data || [], szinek };
 }
 
-// Csak az összesítés (ki kinek mennyivel tartozik) a főoldal egyenleg-kártyájának; hibánál undefined
+// Csak az összesítés (ki kinek mennyivel tartozik) (a Kezdőlap egyenleg-kártyája is ezt hívja); hibánál undefined
 export async function osszesitesLekerese() {
     const { data, error } = await client.rpc('tartozas_osszesites', { p_group: null });
     if (hibaVan(error, 'az összesítés betöltésekor')) return undefined;

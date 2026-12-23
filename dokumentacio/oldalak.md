@@ -15,7 +15,7 @@ A kezdőlap (`index.html`) és a `404.html` a repó gyökerében van (a manifest
 | Oldal | Mi ez | Saját JS | Saját CSS |
 |---|---|---|---|
 | `app/` | Kezdőlap: egyenleg és számlálók egy kártyán, friss képek, naptár (hét / hónap); gépen két oszlop | `js/pages/app/` | a `main.css` hozza (`bejelentkezes.css`, `fooldal.css`) |
-| `tartozasok/` | Tartozások: saját egyenleg, tagonkénti dobozok, egyenlítés | `js/pages/tartozasok/` | `css/pages/tartozasok.css` |
+| `tartozasok/` | Tartozások: egyenleg, egyenlítés, a csoport tartozásai, nyitott tételek, előzmények | `js/pages/tartozasok/` | `css/pages/tartozasok.css` |
 | `ranglista/` | Italok tier-listája (S–D), szűrők, javaslás | `js/pages/ranglista/` | `css/pages/ranglista.css` |
 | `hanynapja/` | Hány napja számlálók és csoportos toplista | `js/pages/hanynapja/` | `css/pages/hanynapja.css` |
 | `tervek/` | Közös tervek | `js/pages/tervek/` | `css/pages/tervek.css` |
