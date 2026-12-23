@@ -1,9 +1,6 @@
 // Hány napja – közös segédfüggvények (nincs bennük se adatbázis, se DOM):
 // a vezérlő (hanynapja.js) és a megjelenítés (hanynapja-megjelenites.js) is ezeket használja.
 
-// a sablonválasztó "+ Új javaslat..." opciójának értéke
-export const UJ_JAVASLAT = '__uj';
-
 // A sablon neve a választott nyelven (ha nincs fordítás, a magyar)
 export function sablonNev(x) {
     const ny = window.goatsNyelv?.aktualis?.();

@@ -18,6 +18,7 @@ export const UJDONSAGOK = [
             'Ranglista: új kinézet, a szintek saját színű kártyákon; a darabszámra bökve a szint összes itala látszik',
             'Ranglista: az italra bökve alulról felcsúszó lapon látod a csoport szintjét, és a szavazatod után azt is, ki mire szavazott',
             'Gyors értékelés: kártyapakli, S–D gombokkal szavazol, balra húzva „Nem ittam”; a kihagyottakat később is elérheted',
+            'Hány napja: tömör, lenyitható sorok a napjaiddal és a helyezéseddel; új számlálónál elég kiválasztani, mit számolsz, és mikor volt utoljára',
         ],
         en: [
             'New menu: a floating bar, at the bottom on phones and at the top on computers with every page name; a number on Debts shows how many open items you have',
@@ -32,6 +33,7 @@ export const UJDONSAGOK = [
             'Tier list: a new look with a card in its own colour for each tier; tap the count to see every drink in it',
             'Tier list: tap a drink to see the group’s tier on a sheet, and once you have voted, who voted what',
             'Quick rating: a deck of cards, vote with the S–D buttons or swipe left for “Haven’t tried”; skipped drinks stay available',
+            'Days since: compact rows with your days and your place that open on tap; for a new counter just pick what to count and when it last happened',
         ],
         de: [
             'Neues Menü: eine schwebende Leiste, auf dem Handy unten, am Computer oben mit allen Seitennamen; bei den Schulden zeigt eine Zahl deine offenen Posten',
@@ -46,6 +48,7 @@ export const UJDONSAGOK = [
             'Rangliste: neues Aussehen mit einer eigenen Farbkarte je Stufe; ein Tipp auf die Anzahl zeigt alle Getränke darin',
             'Rangliste: ein Tipp auf ein Getränk zeigt die Stufe der Gruppe und nach deiner Stimme auch, wer wie gestimmt hat',
             'Schnellbewertung: ein Kartenstapel, abstimmen mit S–D oder nach links wischen für „Nicht probiert“; Übersprungenes bleibt erreichbar',
+            'Tage seit: kompakte, aufklappbare Zeilen mit deinen Tagen und deinem Platz; für einen neuen Zähler wählst du nur, was du zählst und wann es zuletzt war',
         ],
     },
     {

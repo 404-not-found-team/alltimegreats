@@ -1,693 +1,463 @@
-/* Hány napja oldal (hanynapja.html, js/pages/hanynapja.js):
-   fent a csoport toplistája számlálónként, alatta a saját számlálók űrlappal és kártyákkal. */
+/* ==========================================================================
+   HÁNY NAPJA (hanynapja/index.html), a natív app mintájára: lenyitható sorok nagy számmal, nyitva a csoport
+   rangsora és a gombok. Telefonon egymás alatt, gépen (960px fölött) két oszlop.
+   ========================================================================== */
 
 .hn-oldal {
-    width: 100%;
-    margin: 0 auto;
-    padding-bottom: 40px;
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
     gap: 24px;
+    width: 100%;
+    padding-bottom: 40px;
     box-sizing: border-box;
 }
 
-.jobb-sav > .hn-oldal {
-    max-width: none;
-}
-
-.hn-szakasz {
-    display: flex;
-    flex-direction: column;
+.hn-lista {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
     gap: 12px;
 }
 
-/* ---------- Csoport toplista ---------- */
-
-.hn-top-lista {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
+.hn-lista[hidden],
+.hn-reszlet[hidden],
+.hn-masik-panel[hidden] {
+    display: none;
 }
 
-.hn-top-sor {
+.hn-szakcim,
+.hn-alcim {
+    margin: 0 2px;
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.hn-alcim {
+    font-size: var(--fs-xs);
+}
+
+.hn-alcim-arany {
+    color: var(--hn-arany);
+}
+
+.hn-ures {
+    margin: 0;
+    padding: 20px;
+    border: 1px dashed var(--border-color);
+    border-radius: 20px;
+    color: var(--text-secondary);
+    text-align: center;
+}
+
+/* ---------- Egy számláló sora ---------- */
+.hn-kartya {
+    --hn-arany: var(--arany);
+    overflow: hidden;
+    border: 1px solid var(--uveg-keret);
+    border-radius: 20px;
+    background: var(--card-bg);
+}
+
+/* világos témában a sárga szöveg nem olvasható: ott sötétebb */
+[data-theme="light"] .hn-kartya {
+    --hn-arany: color-mix(in srgb, var(--arany) 45%, var(--text-primary));
+}
+
+.hn-fej {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 8px 10px;
-    border-radius: 10px;
-    background: var(--inner-bg);
+    gap: 12px;
+    width: 100%;
+    min-height: 66px;
+    padding: 12px 14px;
+    border: 0;
+    border-radius: 19px;
+    background: transparent;
+    color: var(--text-primary);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
 }
 
-.hn-top-hely {
-    width: 28px;
-    height: 28px;
-    flex-shrink: 0;
+.hn-szam {
     display: grid;
+    flex-shrink: 0;
     place-items: center;
-    border-radius: 50%;
-    background: var(--card-bg);
-    border: 1px solid var(--border-color);
-    font-size: var(--fs-sm);
-    font-weight: 800;
+    min-width: 64px;
+    color: var(--accent-text);
+    font-size: 2.25rem;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
 }
 
-/* dobogó: arany, ezüst, bronz */
-.hn-hely-1 .hn-top-hely {
-    background: var(--arany);
-    border-color: var(--arany);
-    color: var(--on-arany);
+.hn-tobbi .hn-szam {
+    color: var(--text-secondary);
+    font-size: 1.875rem;
 }
 
-.hn-hely-2 .hn-top-hely {
-    background: var(--ezust);
-    border-color: var(--ezust);
-    color: var(--on-ezust);
+.hn-soha .hn-szam,
+.hn-soha .hn-al {
+    color: var(--hn-arany);
 }
 
-.hn-hely-3 .hn-top-hely {
-    background: var(--bronz);
-    border-color: var(--bronz);
-    color: var(--on-bronz);
-}
-
-.hn-top-nev {
+.hn-fej-szoveg {
+    display: grid;
     flex: 1;
     min-width: 0;
-    font-weight: 600;
+}
+
+.hn-nev {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
-.hn-top-napok {
-    font-weight: 700;
+.hn-al {
     color: var(--text-secondary);
-    white-space: nowrap;
+    font-size: 13px;
 }
 
-/* a saját sorod kiemelve */
-.hn-top-sor.hn-en {
-    background: color-mix(in srgb, var(--accent-color) 16%, var(--inner-bg));
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-color) 55%, transparent);
-}
-
-.hn-top-sor.hn-en .hn-top-nev {
-    color: var(--accent-text);
-}
-
-.hn-top-sajat {
-    margin: 10px 0 0;
-    padding-top: 10px;
-    border-top: 1px dashed var(--border-color);
-    color: var(--accent-text);
-    font-size: var(--fs-sm);
-    font-weight: 700;
-}
-
-/* ---- "Sosem csináltam" megjelenés ---- */
-
-/* alszekció-fejléc a toplista kártyán (Sosem csinálták / Leszoktak) */
-.hn-top-alcim {
-    margin: 12px 0 6px;
-    font-size: var(--fs-sm);
-    font-weight: 800;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
+.hn-nyil {
+    display: grid;
+    flex-shrink: 0;
     color: var(--text-secondary);
+    transition: transform 0.2s ease;
 }
 
-.hn-top-alcim:first-of-type {
+.hn-fej[aria-expanded="true"] .hn-nyil {
+    transform: rotate(90deg);
+}
+
+.hn-fej:focus-visible {
+    outline: 3px solid var(--accent-color);
+    outline-offset: -3px;
+}
+
+/* ---------- Lenyitva: rangsor és gombok ---------- */
+.hn-reszlet {
+    display: grid;
+    gap: 8px;
+    margin: 0 14px;
+    padding: 12px 0 14px;
+    border-top: 1px solid var(--border-color);
+}
+
+/* a rangsor címe a "sosem csinálták" sora után */
+.hn-sohak + .hn-alcim {
     margin-top: 4px;
 }
 
-.hn-top-alcim-arany {
-    color: var(--arany);
-}
-
-/* color-mix nélküli böngészőben is legyen látható háttér/korong */
-@supports not (background: color-mix(in srgb, red 20%, transparent)) {
-    .hn-soha-korong { background: var(--inner-bg); }
-}
-
-/* "Sosem csináltad" állapot a saját kártyán */
-.hn-soha-allapot {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-top: 8px;
-}
-
-.hn-soha-korong {
-    width: 44px;
-    height: 44px;
-    flex-shrink: 0;
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
-    background: color-mix(in srgb, var(--arany) 20%, transparent);
-    color: var(--arany);
-}
-
-.hn-soha-korong svg {
-    width: 24px;
-    height: 24px;
-}
-
-.hn-soha-szoveg {
-    font-size: var(--fs-lg);
-    font-weight: 800;
-    color: var(--arany);
-}
-
-/* "Sosem csináltam" / "Leszoktam" kapcsoló az új számláló űrlapon: a közös szegmens-kapcsoló
-   (css/elemek/ablak.css, .ablak-szegmens) kinézete */
-.hn-mod-valaszto {
-    display: flex;
-    gap: 4px;
-    padding: 4px;
-    border-radius: 14px;
-    border: 1px solid var(--border-color);
-    background: color-mix(in srgb, var(--text-primary) 5%, transparent);
-}
-
-.hn-mod-gomb {
-    flex: 1;
-    min-height: 40px;
-    padding: 0 12px;
-    border: 0;
-    border-radius: 10px;
-    background: transparent;
+.hn-csak-te {
+    margin: 0;
     color: var(--text-secondary);
-    font: inherit;
-    font-size: var(--fs-sm);
-    font-weight: 600;
-    white-space: nowrap;
-    cursor: pointer;
-    transition: background-color 0.15s ease, color 0.15s ease;
+    font-size: 13px;
 }
 
-.hn-mod-gomb.aktiv {
-    background: color-mix(in srgb, var(--text-primary) 14%, transparent);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
-    color: var(--text-primary);
-    font-weight: 700;
-}
-
-.hn-mod-gomb:focus-visible {
-    outline: 2px solid var(--accent-text);
-    outline-offset: 2px;
-}
-
-/* a dátumsor a "Sosem csináltam" módnál elrejthető kell legyen (az id felülírja a .hn-datum-cimke display-t) */
-#hn-datum-sor[hidden] {
-    display: none;
-}
-
-/* ---------- Új számláló űrlap ---------- */
-
-.hn-uj {
+.hn-sohak {
     display: flex;
     flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+}
+
+.hn-sohak span {
+    padding: 4px 10px;
+    border-radius: 12px;
+    background: var(--inner-bg);
+    font-size: 13px;
+}
+
+.hn-helyek {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.hn-hely {
+    display: flex;
     align-items: center;
     gap: 10px;
-    padding: 14px;
-    border-radius: 16px;
-}
-
-.hn-mezo {
-    height: 42px;
-    padding: 0 12px;
-    border-radius: 10px;
-    border: 1px solid var(--border-color);
-    background: var(--input-bg);
-    color: var(--text-primary);
-    font-family: inherit;
-    font-size: var(--fs-base);
-    box-sizing: border-box;
-    color-scheme: dark;
-}
-
-[data-theme="light"] .hn-mezo {
-    color-scheme: light;
-}
-
-.hn-mezo:focus {
-    outline: none;
-    border-color: var(--accent-color);
-}
-
-.hn-mezo::placeholder {
-    color: var(--text-secondary);
-}
-
-.hn-datum-cimke {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    color: var(--text-secondary);
+    padding: 8px 10px;
+    border-radius: 12px;
+    background: var(--inner-bg);
     font-size: var(--fs-sm);
-    font-weight: 600;
 }
 
-.hn-allapot {
-    flex-basis: 100%;
-    margin: 0;
-    font-size: var(--fs-sm);
-    color: var(--text-secondary);
-}
-
-.hn-allapot:empty {
-    display: none;
-}
-
-.hn-allapot.status-hiba {
-    color: var(--hiba-color);
-}
-
-/* ---------- Saját számlálók ---------- */
-
-.hn-lista {
+.hn-hely-szam {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-    align-items: start;
-    gap: 12px;
-}
-
-.hn-kartya {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    padding: 16px;
-    border-radius: 16px;
-    border: 1px solid var(--border-color);
-    background: var(--card-bg);
-}
-
-.hn-kartya-fejlec {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 8px;
-}
-
-.hn-cim-doboz {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px 8px;
-    min-width: 0;
-}
-
-/* a saját, még jóváhagyatlan sablonjavaslat jelvénye */
-.hn-jelveny {
-    padding: 2px 8px;
-    border-radius: 999px;
-    border: 1px dashed var(--accent-color);
-    color: var(--accent-text);
+    flex-shrink: 0;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--border-color);
     font-size: var(--fs-xs);
-    font-weight: 600;
+    font-weight: 700;
+}
+
+/* dobogó: arany, ezüst, bronz */
+.hn-hely-1 .hn-hely-szam {
+    background: var(--arany);
+    color: var(--on-arany);
+}
+
+.hn-hely-2 .hn-hely-szam {
+    background: var(--ezust);
+    color: var(--on-ezust);
+}
+
+.hn-hely-3 .hn-hely-szam {
+    background: var(--bronz);
+    color: var(--on-bronz);
+}
+
+.hn-hely-nev {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
     white-space: nowrap;
 }
 
-/* ⋮ menü jobb felül (mint a Képek oldalon): láthatóság, törlés */
-.hn-menu {
-    position: relative;
-    flex-shrink: 0;
-    margin: -4px -8px 0 0;
+.hn-hely-napok {
+    white-space: nowrap;
 }
 
-.hn-menu-gomb {
-    width: 32px;
-    height: 32px;
-    border: none;
-    border-radius: 50%;
-    background: transparent;
-    color: var(--text-secondary);
-    cursor: pointer;
+/* a te sorod (a rangsorban és a "sosem csinálták" között is) */
+.hn-reszlet .hn-en {
+    background: color-mix(in srgb, var(--accent-color) 20%, var(--inner-bg));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-color) 50%, transparent);
 }
 
-.hn-menu-gomb:hover,
-.hn-menu-gomb[aria-expanded="true"] {
-    background: var(--border-color);
-    color: var(--text-primary);
-}
-
-.hn-menu-gomb:focus-visible,
-.hn-menupont:focus-visible {
-    outline: 3px solid var(--accent-color);
-    outline-offset: 1px;
-}
-
-.hn-menu-lista {
-    position: absolute;
-    top: calc(100% + 4px);
-    right: 0;
-    z-index: 50;
-    min-width: 190px;
-    display: flex;
-    flex-direction: column;
-    padding: 4px;
-    /* átlátszó témánál is fedjen: a kártyaszín alá a háttérszín */
-    background: linear-gradient(var(--card-bg), var(--card-bg)), var(--bg-color);
-    border: 1px solid var(--border-color);
-    border-radius: 10px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
-}
-
-.hn-menu-lista[hidden] {
-    display: none;
-}
-
-.hn-menupont {
-    text-align: left;
-    padding: 9px 10px;
-    border: none;
-    border-radius: 6px;
-    background: transparent;
-    color: var(--text-primary);
-    font-family: inherit;
-    font-size: var(--fs-sm);
-    cursor: pointer;
-}
-
-.hn-menupont:hover {
-    background: var(--border-color);
-}
-
-.hn-menupont.veszelyes {
-    color: var(--hiba-color);
-}
-
-.hn-tipp {
-    flex-basis: 100%;
-    margin: 0;
-    font-size: var(--fs-xs);
-    color: var(--text-secondary);
-}
-
-.hn-tipp[hidden] {
-    display: none;
-}
-
-select.hn-mezo {
-    cursor: pointer;
-}
-
-.hn-cim {
-    margin: 0;
-    font-size: var(--fs-lg);
-    font-weight: 700;
-    overflow-wrap: anywhere;
-}
-
-.hn-napok {
-    display: flex;
-    align-items: baseline;
-    gap: 8px;
-    margin: 6px 0 0;
-}
-
-.hn-szam {
-    font-size: 3rem;
-    font-weight: 800;
-    line-height: 1;
+.hn-sohak .hn-en,
+.hn-en .hn-hely-nev {
     color: var(--accent-text);
-    font-variant-numeric: tabular-nums;
-}
-
-.hn-egyseg {
-    font-size: var(--fs-base);
-    font-weight: 600;
-    color: var(--text-secondary);
-}
-
-.hn-rekord {
-    margin: 0;
-    font-size: var(--fs-sm);
-    color: var(--text-secondary);
+    font-weight: 700;
 }
 
 .hn-gombok {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 8px;
-    margin-top: 12px;
+    margin-top: 4px;
 }
 
 .hn-gomb {
-    min-height: 38px;
+    min-height: 42px;
     padding: 0 14px;
-    border-radius: 10px;
     border: 1px solid var(--border-color);
+    border-radius: 12px;
     background: var(--inner-bg);
     color: var(--text-primary);
-    font-family: inherit;
-    font-size: var(--fs-sm);
-    font-weight: 600;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
     cursor: pointer;
-    transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
-.hn-gomb:hover {
+.hn-gomb:hover,
+.hn-gomb[aria-expanded="true"] {
     border-color: var(--accent-color);
-}
-
-.hn-gomb:focus-visible,
-.hn-mezo:focus-visible {
-    outline: 3px solid var(--accent-color);
-    outline-offset: 2px;
 }
 
 .hn-gomb-fo {
-    min-height: 42px;
     border-color: var(--accent-color);
     background: var(--accent-color);
     color: var(--on-accent);
-    font-weight: 700;
 }
 
 .hn-gomb-fo:hover {
     background: var(--accent-hover);
 }
 
-.hn-gomb-ujra {
-    font-weight: 700;
-}
-
-.hn-gomb-masik[aria-expanded="true"] {
-    border-color: var(--accent-color);
-    color: var(--accent-text);
-}
-
-/* "Másik napon" lenyíló: felül a felirat, alatta egy sorban a dátum és a mentés */
+/* "Másik nap": a dátum és a mentés egy sorban */
 .hn-masik-panel {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    align-items: end;
     gap: 8px;
-    margin-top: 8px;
-    padding: 10px;
+}
+
+.hn-datum {
+    min-width: 0;
+    height: 42px;
+    padding: 0 12px;
+    box-sizing: border-box;
+    border: 1px solid var(--border-color);
     border-radius: 12px;
-    background: var(--inner-bg);
-}
-
-.hn-masik-panel[hidden] {
-    display: none;
-}
-
-.hn-masik-panel .hn-datum-cimke {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 4px;
-    min-width: 0;
-}
-
-.hn-masik-panel .hn-mezo {
-    width: 100%;
-    min-width: 0;
-}
-
-.hn-masik-panel .hn-gomb-fo {
-    min-height: 42px;
-}
-
-.hn-ures {
-    margin: 0;
-    padding: 20px;
-    border-radius: 16px;
-    border: 1px dashed var(--border-color);
-    color: var(--text-secondary);
-    text-align: center;
-}
-
-/* Az új számláló űrlapja a közös ablak (C terv) kinézetével nyílik a fejléc "+" gombjára: telefonon
-   teljes képernyőn, gépen középső kártyaként (lent). Felül a css/elemek/ablak.css fejléce
-   (× · cím · Hozzáadás), alatta az elemek egymás alatt. */
-
-.hn-uj-hatter {
-    display: none;
-    position: fixed;
-    inset: 0;
-    z-index: 10000;
-}
-
-.hn-uj-hatter.nyitva {
-    display: block;
-}
-
-.hn-uj-hatter .hn-uj {
-    width: 100%;
-    height: 100dvh;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    align-content: flex-start;
-    gap: 12px;
-    padding: env(safe-area-inset-top) 0 calc(24px + env(safe-area-inset-bottom));
-    border-radius: 0;
-    text-align: left;
-    /* tömör háttér, mint a közös ablaknál (a --card-bg több témában félig átlátszó) */
-    background: linear-gradient(var(--card-bg), var(--card-bg)), var(--bg-color);
-    animation: ablak-be 0.18s ease-out;
-}
-
-/* gépen középső kártya, mint a többi közös ablak (ablak.css .ablak-hatter / .ablak) */
-@media (min-width: 601px) {
-    .hn-uj-hatter.nyitva {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 24px;
-        background: rgba(8, 6, 16, 0.72);
-        backdrop-filter: blur(4px);
-    }
-
-    .hn-uj-hatter .hn-uj {
-        max-width: 480px;
-        height: auto;
-        max-height: calc(100dvh - 48px);
-        padding-top: 0;
-        border-radius: 20px;
-        border: 1px solid var(--border-color);
-        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-    }
-}
-
-.hn-uj-fej {
-    display: grid;
-    margin-bottom: 6px;
-    border-bottom: 1px solid var(--border-color);
-}
-
-.hn-uj > * {
-    flex: 1 1 100%;
-}
-
-/* a fejléc a szélekig ér, a mezők kapnak oldalsó helyet */
-.hn-uj > :not(.hn-uj-fej) {
-    margin-inline: 16px;
-}
-
-/* a dátum sora a csoportban rendes ablak-sor (a .hn-datum-cimke alapstílusa a többi panelé) */
-.hn-uj-csoport .hn-datum-cimke .ablak-cimke {
-    flex: 0 0 auto;
-}
-
-.hn-uj-csoport .hn-datum-cimke {
-    display: flex;
+    background: var(--input-bg);
     color: var(--text-primary);
-    font-size: var(--fs-base);
-    font-weight: 400;
-}
-
-/* a dátumválasztó ikonja a téma szerint (sötét témában világos) */
-#hn-datum {
+    font: inherit;
+    /* 16px: telefonon így nem nagyít rá a böngésző a mezőre */
+    font-size: 16px;
     color-scheme: dark;
 }
 
-[data-theme="light"] #hn-datum {
+[data-theme="light"] .hn-datum {
     color-scheme: light;
 }
 
-.hn-tipp {
-    margin-top: -4px;
-}
-
-/* telefonon a fejléc Hozzáadás gombja a fő gomb, a lenti rejtve */
-.hn-uj .hn-gomb-fo {
-    display: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .hn-uj-hatter .hn-uj {
-        animation: none;
-    }
-}
-
-/* --- Fejléc + új számláló űrlap: maradjon 88px magas (a profil gombbal egyező), ne lógjon ki --- */
-/* A cím ne törjön két sorba. */
-.fejlec-gombok-tarolo h1 {
-    white-space: nowrap;
-}
-
-/* ---- Egyesített nézet: számlálónként egy kártya (saját érték + csoport rangsora) ---- */
-.hn-egyesit-valaszto {
-    height: 1px;
-    background: var(--border-color);
-    margin: 12px 0;
-    opacity: 0.6;
-}
-
-.hn-egyesit-csoport {
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-}
-
-.hn-egyesit-csak-te {
-    margin: 0;
-    font-size: var(--fs-sm);
+.hn-torles {
+    justify-self: center;
+    min-height: 32px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
     color: var(--text-secondary);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
 }
 
-.hn-chip-sor {
+.hn-torles:hover {
+    color: var(--hiba-color);
+}
+
+.hn-gomb:focus-visible,
+.hn-datum:focus-visible,
+.hn-torles:focus-visible {
+    outline: 3px solid var(--accent-color);
+    outline-offset: 2px;
+}
+
+/* ---------- Új számláló lap ---------- */
+.hn-csipek {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
 }
 
-.hn-chip {
+.hn-csip {
+    position: relative;
+    flex: 1 1 auto;
+    cursor: pointer;
+}
+
+.hn-csip input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+}
+
+.hn-csip span {
+    display: block;
+    padding: 9px 14px;
+    border-radius: 18px;
+    background: var(--inner-bg);
     font-size: var(--fs-sm);
     font-weight: 600;
-    color: var(--text-primary);
-    background: var(--inner-bg);
-    border-radius: 999px;
-    padding: 5px 12px;
+    text-align: center;
 }
 
-.hn-chip.hn-en {
+.hn-csip-sajat span {
     color: var(--accent-text);
-    background: color-mix(in srgb, var(--accent-color) 16%, var(--inner-bg));
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-color) 50%, transparent);
+    font-weight: 700;
 }
 
-@supports not (background: color-mix(in srgb, red 20%, transparent)) {
-    .hn-chip.hn-en { background: var(--inner-bg); }
+.hn-csip input:checked + span {
+    background: var(--accent-color);
+    color: var(--on-accent);
 }
 
-/* a csoport többi (nem saját) számlálója a lap alján */
-.hn-egyesit-szakcim {
-    margin: 12px 2px 2px;
-    font-size: var(--fs-sm);
-    font-weight: 800;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
+.hn-csip input:focus-visible + span {
+    outline: 3px solid var(--accent-color);
+    outline-offset: 2px;
+}
+
+.hn-datum-sor {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 60px;
+    padding: 0 8px 0 16px;
+    border-radius: 14px;
+    background: var(--inner-bg);
+}
+
+.hn-datum-sor.van {
+    background: color-mix(in srgb, var(--accent-color) 20%, var(--inner-bg));
+}
+
+.hn-datum-szoveg {
+    display: grid;
+    flex: 1;
+}
+
+.hn-datum-szoveg span {
     color: var(--text-secondary);
+    font-size: var(--fs-xs);
 }
 
-.hn-kartya-csoport .hn-cim {
-    margin: 0 0 10px;
+.hn-datum-sor input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.hn-datum-sor:has(input:focus-visible) {
+    outline: 3px solid var(--accent-color);
+    outline-offset: 2px;
+}
+
+/* az átlátszó dátummező fölött van, hogy rá lehessen bökni */
+.hn-datum-sor .ablak-bezar {
+    position: relative;
+    z-index: 1;
+}
+
+.hn-datum-sor .ablak-bezar[hidden] {
+    display: none;
+}
+
+.hn-allapot {
+    text-align: center;
+}
+
+/* ---------- Telefon: nincs oldalcím (a sávban látszik), a + gomb a sáv mellett van ---------- */
+@media (max-width: 959.98px) {
+    .fejlec-gombok-tarolo {
+        padding: 0;
+    }
+
+    .fejlec-gombok-tarolo h1 {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+}
+
+/* ---------- Gép: balra a saját számlálóid, jobbra a csoport többi számlálója ---------- */
+@media (min-width: 960px) {
+    .jobb-sav:has(.hn-oldal) {
+        max-width: 1040px;
+    }
+
+    .hn-oldal:has(#csoport-szamlalok:not([hidden])) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+        gap: 28px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hn-nyil {
+        transition: none;
+    }
 }
