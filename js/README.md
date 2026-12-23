@@ -53,6 +53,7 @@ Néhány külön fájl:
 | `ranglista/ital-kep.js` | Italkép egy helyen: színezett forma (rétegek), márkakép, kategória-ikon. Itt van a `FORMAK`, `MINTAK` lista és a `KEP_VERZIO` (lásd `img/README.md`) |
 | `tartozasok/tartozasok-egyenlites.js` | Egy pár tételei, kölcsönös egyenlítés |
 | `tartozasok/tartozasok-lista.js` | A nyitott tételek kártyái (húzás, Mind / Saját), egy tétel részletei, előzmények |
+| `tartozasok/tartozasok-kezdes.js` | „Kezdjük el” útmutató, amíg a csoportban nem volt tétel |
 | `tartozasok/tartozasok-uj.js` | Az Új tartozás ablak |
 | `tartozasok/tartozasok-elosztas.js` | Közös költség elosztásának számolása és ellenőrzése, `formatFt` |
 | `tartozasok/tartozasok-tagok.js` | A tagok neve, színe, monogramja |

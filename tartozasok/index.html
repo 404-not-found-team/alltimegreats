@@ -64,6 +64,12 @@
     <!-- Telefonon egymás alatt, gépen két oszlop: balra az egyenleg, az egyenlítési javaslat és a csoport,
          jobbra a nyitott tételek és az előzmények. A tartalmat a tartozasok.js és a tartozasok-lista.js tölti. -->
     <div class="container-tartozasok">
+        <!-- Új csoport, még nem volt tétel: lépésről lépésre (tartozasok-kezdes.js) -->
+        <section id="kezdes" class="kezdes" aria-labelledby="kezdes-cim" hidden>
+            <h2 id="kezdes-cim" data-i18n="start_title">Kezdjük el</h2>
+            <p data-i18n="start_text">Három lépés, és a tartozások maguktól számolódnak.</p>
+            <ol id="kezdes-lepesek"></ol>
+        </section>
         <div class="tartozas-elrendezes" hidden>
             <div class="tartozas-oszlop">
                 <section class="egyenleg" aria-labelledby="egyenleg-cim">
@@ -72,7 +78,11 @@
                     <p id="egyenleg-reszek" class="egyenleg-reszek"></p>
                 </section>
                 <div id="egyenlites-javaslatok" class="egyenlites-javaslatok"></div>
-                <section class="tartozas-szakasz" aria-labelledby="csoport-cim">
+                <div id="minden-rendezve" class="minden-rendezve" hidden>
+                    <span class="pipa-jel"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L19 7"></path></svg></span>
+                    <div><b data-i18n="all_settled_title">Minden rendezve</b><span data-i18n="all_settled_text">Senki nem tartozik senkinek.</span></div>
+                </div>
+                <section id="csoport-szakasz" class="tartozas-szakasz" aria-labelledby="csoport-cim">
                     <div class="tartozas-szakasz-fej">
                         <h2 id="csoport-cim" data-i18n="group">Csoport</h2>
                         <span id="csoport-db"></span>
@@ -81,7 +91,7 @@
                 </section>
             </div>
             <div class="tartozas-oszlop">
-                <section class="tartozas-szakasz" aria-labelledby="tetelek-cim">
+                <section id="tetelek-szakasz" class="tartozas-szakasz" aria-labelledby="tetelek-cim">
                     <div class="tartozas-szakasz-fej">
                         <h2 id="tetelek-cim" data-i18n="recent_items">Legutóbbi tételek</h2>
                         <div class="tetel-szuro" role="radiogroup" aria-labelledby="tetelek-cim">

@@ -40,6 +40,7 @@
     <script src="../js/kulso/supabase-js-2.117.2.js"></script>
 
     <script type="module" src="../js/main.js"></script>
+    <script src="../js/segedek/szin-osztaly.js"></script>
     <script src="../js/segedek/csoport-kod.js"></script>
     <script type="module" src="../js/pages/tervek/tervek.js"></script>
 
@@ -64,45 +65,82 @@
                     </svg></button>
             </div>
         </div>
-        <!-- A tervek listája egy csoportban, soronként: pipa, szöveg (+ ki vette fel), törlés.
-             A js/pages/tervek/tervek-megjelenites.js tölti ki. -->
-        <div class="container tervek-oldal-tartalom">
-            <div class="tervek" role="list"></div>
-            <!-- üres állapot (közös .ures-allapot, css/base/segedosztalyok.css): ikon, cím, egy mondat, gomb -->
-            <div class="tervek-ures ures-allapot" hidden>
-                <span class="ures-allapot-ikon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"></path><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"></path></svg></span>
-                <p class="ures-allapot-cim" data-i18n="no_plans_title">Még nincs terv</p>
-                <p class="ures-allapot-szoveg" data-i18n="no_plans_text">Gyűjtsétek ide a közös ötleteket: bulik, utak, programok. Bárki kipipálhatja, ha megvolt.</p>
-                <button type="button" class="ures-allapot-gomb" data-katt="nyisdUjTervModal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg><span data-i18n="new_plan">Új terv</span></button>
+        <!-- Bakancslista: felül a haladás, alatta ami még vár, mellette (telefonon alatta) a megvalósultak;
+             üresen ötletek. A js/pages/tervek/tervek-megjelenites.js tölti ki. -->
+        <div class="tervek-oldal-tartalom">
+            <section class="haladas" aria-labelledby="haladas-cim">
+                <div class="gyuru">
+                    <svg viewBox="0 0 72 72" fill="none" stroke-width="8" aria-hidden="true">
+                        <circle cx="36" cy="36" r="32"></circle>
+                        <circle id="gyuru-iv" cx="36" cy="36" r="32" pathLength="100" stroke-linecap="round" stroke-dasharray="0 100" hidden></circle>
+                    </svg>
+                    <b id="gyuru-szam"></b>
+                </div>
+                <div>
+                    <h2 id="haladas-cim" data-i18n="bucket_title">Bakancslista</h2>
+                    <p id="haladas-szoveg"></p>
+                </div>
+            </section>
+            <section id="varnak" aria-labelledby="varnak-cim" hidden>
+                <h2 id="varnak-cim" class="terv-szakcim" data-i18n="plans_waiting">Ezek várnak</h2>
+                <ol id="varnak-lista" class="terv-lista"></ol>
+            </section>
+            <section id="kesz-tervek" aria-labelledby="kesz-cim" hidden>
+                <h2 id="kesz-cim" class="terv-szakcim" data-i18n="plans_done">Megvalósult</h2>
+                <ul id="kesz-lista" class="kesz-lista"></ul>
+            </section>
+            <section id="terv-otletek" aria-labelledby="otletek-cim" hidden>
+                <h2 id="otletek-cim" class="terv-szakcim" data-i18n="ideas_to_start">Ötletek, amivel kezdhettek</h2>
+                <div class="terv-otletek">
+                    <button type="button" class="terv-otlet" data-i18n="idea_bowling">Bowling</button>
+                    <button type="button" class="terv-otlet" data-i18n="idea_escape">Escape room</button>
+                    <button type="button" class="terv-otlet" data-i18n="idea_cooking">Közös főzés</button>
+                    <button type="button" class="terv-otlet" data-i18n="idea_hike">Kirándulás</button>
+                    <button type="button" class="terv-otlet" data-i18n="idea_karaoke">Karaoke</button>
+                    <button type="button" class="terv-otlet" data-i18n="idea_cinema">Mozi</button>
+                </div>
+                <button type="button" class="ablak-lab-gomb" data-katt="nyisdUjTervModal" data-i18n="add_own_plan">Saját terv felvétele</button>
+            </section>
+        </div>
+    </div>
+
+    <!-- Új terv: alulról felcsúszó lap (css/elemek/ablak.css, .alulrol); Enter is ment -->
+    <div id="ujTervModal" class="ablak-hatter alulrol" hidden>
+        <div class="ablak" role="dialog" aria-modal="true" aria-labelledby="uj-terv-cim">
+            <div class="ablak-fej">
+                <h2 id="uj-terv-cim" class="ablak-cim" data-i18n="new_plan">Új terv</h2>
+                <button type="button" class="ablak-megse" data-katt="zardUjTervModal" data-i18n="cancel">Mégse</button>
+            </div>
+            <div class="ablak-torzs">
+                <input type="text" maxlength="200" id="tervInput" class="nagy-mezo" autocomplete="off" enterkeyhint="done" data-i18n-attr="placeholder:plan_what_ph; aria-label:plan_what_label" placeholder="Mit csinálnátok? (pl. Bowling)" aria-label="Mi a terv?" />
+                <div class="otlet-chipek" data-cel="tervInput" aria-label="Ötletek" data-i18n-attr="aria-label:ideas">
+                    <button type="button" class="otlet-chip" data-i18n="idea_skiing">Sielés</button>
+                    <button type="button" class="otlet-chip" data-i18n="idea_balaton">Balaton</button>
+                    <button type="button" class="otlet-chip" data-i18n="idea_festival">Fesztivál</button>
+                    <button type="button" class="otlet-chip" data-i18n="idea_concert">Koncert</button>
+                    <button type="button" class="otlet-chip" data-i18n="idea_bbq">Bográcsozás</button>
+                    <button type="button" class="otlet-chip" data-i18n="idea_hike">Kirándulás</button>
+                    <button type="button" class="otlet-chip" data-i18n="idea_movie">Moziest</button>
+                    <button type="button" class="otlet-chip" data-i18n="idea_trip">Közös utazás</button>
+                </div>
+            </div>
+            <div class="ablak-lab">
+                <button type="button" id="tervHozzaadGomb" class="ablak-lab-gomb" data-katt="add" data-i18n="save" disabled>Mentés</button>
             </div>
         </div>
+    </div>
 
-        <!-- Új terv: a közös ablak (css/elemek/ablak.css), fent × · cím · Hozzáad; Enter is hozzáad -->
-        <div id="ujTervModal" class="ablak-hatter" hidden>
-            <div class="ablak" role="dialog" aria-modal="true" aria-labelledby="uj-terv-cim">
-                <div class="ablak-fej">
-                    <button type="button" class="ablak-bezar" data-katt="zardUjTervModal" aria-label="Bezárás"
-                        data-i18n-attr="aria-label:close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
-                    <h2 id="uj-terv-cim" class="ablak-cim" data-i18n="new_plan">Új terv</h2>
-                    <button type="button" id="tervHozzaadGomb" class="ablak-fo" data-katt="add"
-                        data-i18n="add_btn">Hozzáad</button>
-                </div>
-                <!-- nagy mező, alatta ötletek: egy bökéssel beírja (js/segedek/ablakok.js, .otlet-chip) -->
-                <div class="ablak-torzs">
-                    <label class="nagy-mezo-cimke" for="tervInput" data-i18n="plan_what_label">Mi a terv?</label>
-                    <input type="text" maxlength="50" id="tervInput" class="nagy-mezo" autocomplete="off" enterkeyhint="done" data-i18n-attr="placeholder:plan_placeholder" placeholder="pl. Sielés" />
-                    <div class="otlet-chipek" data-cel="tervInput" aria-label="Ötletek" data-i18n-attr="aria-label:ideas">
-                        <button type="button" class="otlet-chip" data-i18n="idea_skiing">Sielés</button>
-                        <button type="button" class="otlet-chip" data-i18n="idea_balaton">Balaton</button>
-                        <button type="button" class="otlet-chip" data-i18n="idea_festival">Fesztivál</button>
-                        <button type="button" class="otlet-chip" data-i18n="idea_concert">Koncert</button>
-                        <button type="button" class="otlet-chip" data-i18n="idea_bbq">Bográcsozás</button>
-                        <button type="button" class="otlet-chip" data-i18n="idea_hike">Kirándulás</button>
-                        <button type="button" class="otlet-chip" data-i18n="idea_movie">Moziest</button>
-                        <button type="button" class="otlet-chip" data-i18n="idea_trip">Közös utazás</button>
-                    </div>
-                    <p class="ablak-megjegyzes" data-i18n="plan_hint">Mindenki látja a csoportban, és bárki kipipálhatja.</p>
-                </div>
+    <!-- Egy terv ⋮ menüje -->
+    <div id="terv-menu" class="ablak-hatter alulrol" hidden>
+        <div class="ablak" role="dialog" aria-modal="true" aria-labelledby="terv-menu-cim">
+            <div class="ablak-fej">
+                <h2 id="terv-menu-cim" class="ablak-cim" tabindex="-1"></h2>
+                <button type="button" class="ablak-bezar" data-katt="zardTervMenu" aria-label="Bezárás" data-i18n-attr="aria-label:close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+            </div>
+            <div class="ablak-torzs terv-menu-gombok">
+                <p data-i18n="plan_menu_question">Mit szeretnél ezzel a tervvel?</p>
+                <button type="button" id="terv-menu-valt" class="ablak-lab-gomb"></button>
+                <button type="button" id="terv-menu-torles" class="terv-menu-torles" data-i18n="delete">Törlés</button>
             </div>
         </div>
     </div>

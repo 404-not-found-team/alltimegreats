@@ -71,7 +71,9 @@
 - A web a natív Android appot követi (Zolcs, 2026-12-23): oldalanként, tervek és jóváhagyás után, külön PR-ben. Kész: közös keret (fény, lebegő sáv, Több kártya) és a Kezdőlap. A „Több” menü korábbi „nem nyúlunk” szabálya ezzel megszűnt.
 - Tartozások (2026-12-23, a natív mintájára): telefonon nincs cím; a tétel balra húzva (gépen fölé állva) Kifizettem / Törlés, a kifizetés előtt a weben marad a megerősítés; a „Ki fizette” választó is marad (a natívban mindig a felvevő fizet). Névragozás: js/segedek/ragozas.js.
 - Ranglista (2026-12-23, a natív mintájára): a többiek szavazata csak a sajátod után látszik; szavazás után az ital lapja nyitva marad. A webből maradt a szűrő, a Csoport | Saját váltó (developer kapcsoló) és a szavazat visszavonása. A „Rád vár” gomb a fejlécből kikerült, a sáv mutatja a „Nem ittam”-mal kihagyottakat is.
-- Hány napja (2026-12-23, a natív mintájára): lenyitható sorok, a nyitott állapot eszközönként megjegyezve (`goats_hn_nyitva`). Új számlálónál dátum nélkül „még sosem” lesz. A „Másik nap” nem kérdez rá, a „Ma csináltam” igen. A webes Tervek az új natív tervet várja.
+- Hány napja (2026-12-23, a natív mintájára): lenyitható sorok, a nyitott állapot eszközönként megjegyezve (`goats_hn_nyitva`). Új számlálónál dátum nélkül „még sosem” lesz. A „Másik nap” nem kérdez rá, a „Ma csináltam” igen.
+- Tervek = „Bakancslista” (2026-12-23, a natív A terve): gyűrű, számozott várakozók, zöld csempék (rábökve vissza vagy törlés), üresen hat ötlet. A webből maradtak az ötletek az Új terv lapon.
+- Tartozások nyitott tétel nélkül: ha előzmény sincs, „Kezdjük el” útmutató; ha van, „Minden rendezve” sáv és az előzmények.
 - Alulról felcsúszó lap telefonon: `.ablak-hatter.alulrol` (ablak.css) + js/segedek/lap-huzas.js.
 - Telefonon a Kezdőlapon nincs látható cím; a profil a menüsávban van, nem a fejlécben. Az „ital vár rád” csak a Ranglistán látszik.
 - Az Újdonságokhoz és a Feltételek újraelfogadásához Zolcs kérésére nem nyúlunk.
