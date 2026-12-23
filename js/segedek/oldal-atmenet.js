@@ -10,7 +10,7 @@
     function melyseg(ut) {
         const reszek = ut.replace(/index\.html$/, '').split('/').filter(Boolean);
         if (!reszek.length) return 0;
-        if (['ujdonsagok', 'tesztelok', 'jogi'].includes(reszek[0])) return 1 + reszek.length;
+        if (['ujdonsagok', 'jogi'].includes(reszek[0])) return 1 + reszek.length;
         return 1;
     }
 

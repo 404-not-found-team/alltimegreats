@@ -1,6 +1,6 @@
 // Cache verzió: minden éles kiadás után EMELD (pl. 'goats-v8'), hogy a felhasználók
 // eszközén a régi, lecserélt fájlok biztosan frissüljenek.
-const CACHE_NEV = 'goats-v246';
+const CACHE_NEV = 'goats-v247';
 
 // Az italok rétegképei (a ?v= verzióval együtt) külön, tartós tárba kerülnek: onnan azonnal jönnek,
 // nem kérjük le őket újra minden megnyitáskor, és a CACHE_NEV emelésekor sem törlődnek (az activate a
@@ -238,16 +238,10 @@ const ADMIN = [
     'js/pages/developer/developer-statisztika.js',
 ];
 
-const TESZTELOK = [
-    'tesztelok/',
-    'css/pages/tesztelok.css',
-    'js/pages/tesztelok/tesztelok.js',
-    'js/pages/tesztelok/tesztelok-ujdonsagok.js',
-];
-
 const UJDONSAGOK = [
     'ujdonsagok/',
-    'js/pages/tesztelok/ujdonsagok.js',
+    'js/pages/ujdonsagok/ujdonsagok.js',
+    'js/pages/ujdonsagok/ujdonsagok-lista.js',
 ];
 
 const JOGI = [
@@ -275,7 +269,6 @@ const ELOGYORSITOTT = [
     ...GOATSGAME,
     ...JATEKSZABALYOK,
     ...ADMIN,
-    ...TESZTELOK,
     ...UJDONSAGOK,
     ...JOGI,
 ];

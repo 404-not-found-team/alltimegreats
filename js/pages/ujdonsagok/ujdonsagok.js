@@ -1,11 +1,11 @@
 // Nyilvános Újdonságok oldal (ujdonsagok.html): idővonal, kiadásonként a változások területenként
 // (Ranglista, Tartozások, Főoldal…) csoportosítva, a menü saját (filled) ikonjaival. A legfrissebb kiadás
-// nyitva van, a régebbiek összecsukva (<details>). Az adat ugyanaz, mint a tesztelőoldalé
-// (js/pages/tesztelok/tesztelok-ujdonsagok.js); ha egy bejegyzésből hiányzik a választott nyelv,
+// nyitva van, a régebbiek összecsukva (<details>). Az adat a mellette lévő
+// ujdonsagok-lista.js-ből jön; ha egy bejegyzésből hiányzik a választott nyelv,
 // az angol, végül a magyar jelenik meg.
 // A terület a bejegyzés elejéből jön ("Ranglista: …"): ha az előtag maga a terület neve, levágjuk
 // (", Egyenleg"-szerű pontosítás marad), egyébként a teljes szöveg megmarad, csak a csoportja más.
-import { UJDONSAGOK } from './tesztelok-ujdonsagok.js';
+import { UJDONSAGOK } from './ujdonsagok-lista.js';
 
 // sorrend = a csoportok sorrendje egy kiadáson belül; minta: az előtagban keresett szavak (3 nyelven)
 const TERULETEK = [
@@ -120,7 +120,7 @@ function kirajzol() {
         if (i === 0) {
             const jel = document.createElement('span');
             jel.className = 'ujdonsag-uj-jel';
-            jel.textContent = tr('tst_new_badge', 'Új');
+            jel.textContent = tr('news_new_badge', 'Új');
             cim.append(jel);
         }
         // nyíl, mint a Ranglista sávjainál: jobbra = csukva, lefelé (CSS forgatja) = nyitva

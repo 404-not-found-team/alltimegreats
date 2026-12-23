@@ -285,7 +285,7 @@ body.csoport-nelkul :is(.container-tartozasok, .tervek-oldal-tartalom, .hn-oldal
     height: 30px;
 }
 
-/* Egységes vissza gomb (jogi oldalak, Újdonságok, Tesztelők, 404): kapszula, nyíl + felirat.
+/* Egységes vissza gomb (jogi oldalak, Újdonságok, 404): kapszula, nyíl + felirat.
    Használat: <a class="vissza-gomb" href="…"><svg …/><span data-i18n="…">…</span></a> */
 .vissza-gomb {
     display: inline-flex;

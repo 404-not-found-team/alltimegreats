@@ -91,7 +91,6 @@ async function meghivoMegjelenites() {
 
 // PWA telepítés: lapfüles útmutató (Android / iPhone / Számítógép). A felismert eszköz füle nyílik meg,
 // és ha a böngésző felkínálja (beforeinstallprompt), megjelenik az egy koppintásos telepítés gomb.
-// Androidon alul a Play Áruházas tesztelésre hívjuk fel a figyelmet (tesztelok.html).
 let deferredPrompt;
 
 function felismertPlatform() {
@@ -114,7 +113,6 @@ function kezelPWATelepitest() {
 
     const platform = felismertPlatform();
     const fulek = [...installCard.querySelectorAll('[role="tab"]')];
-    const tesztelo = document.getElementById('telepito-tesztelo');
 
     const valaszt = (kod) => {
         fulek.forEach((ful) => {
@@ -124,7 +122,6 @@ function kezelPWATelepitest() {
             const panel = document.getElementById(ful.getAttribute('aria-controls'));
             if (panel) panel.hidden = !aktiv;
         });
-        if (tesztelo) tesztelo.hidden = kod !== 'android';
     };
 
     fulek.forEach((ful, i) => {

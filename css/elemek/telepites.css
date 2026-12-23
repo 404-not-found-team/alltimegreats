@@ -1,6 +1,5 @@
-/* Telepítési útmutató: a kezdőoldali telepítő kártya (index.html) és a tesztelőoldal (tesztelok.html)
-   közös elemei. A kis telefon- és böngésző-illusztrációk szándékosan sötétek minden témában
-   (egy telefon kijelzőjét ábrázolják), a kiemelés viszont a téma akcentusszínét követi. */
+/* Telepítési útmutató: a kezdőoldali telepítő kártya (index.html).
+   A kis telefon- és böngésző-illusztrációk szándékosan sötétek minden témában (egy telefon kijelzőjét ábrázolják), a kiemelés viszont a téma akcentusszínét követi. */
 
 /* ---------- Közös apró elemek ---------- */
 .tl-cimke {
@@ -47,51 +46,6 @@
     box-shadow: var(--install-btn-shadow-hover);
 }
 
-.tl-masod-gomb {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    min-height: 44px;
-    padding: 0 18px;
-    border: 1px solid var(--accent-color);
-    border-radius: 12px;
-    background: transparent;
-    color: var(--accent-text);
-    font: inherit;
-    font-weight: 700;
-    white-space: nowrap;
-    text-decoration: none;
-    cursor: pointer;
-}
-
-.tl-masod-gomb:hover {
-    background: color-mix(in srgb, var(--accent-color) 14%, transparent);
-}
-
-.tl-kis-gomb {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    margin-top: 12px;
-    height: 38px;
-    padding: 0 14px;
-    border-radius: 10px;
-    background: var(--accent-color);
-    color: var(--on-accent);
-    font-size: var(--fs-sm);
-    font-weight: 700;
-    text-decoration: none;
-}
-
-.tl-kis-gomb:hover {
-    background: var(--accent-hover);
-}
-
-.tl-kis-gomb i {
-    font-size: var(--fs-xs);
-}
-
 .tl-szam {
     display: inline-grid;
     place-items: center;
@@ -103,28 +57,6 @@
     color: var(--on-accent);
     font-weight: 800;
     font-size: var(--fs-sm);
-}
-
-.tl-sav {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 10px 14px;
-    border-radius: 12px;
-    border: 1px dashed var(--border-color);
-    background: var(--inner-bg);
-    color: var(--text-secondary);
-    font-size: var(--fs-sm);
-    line-height: 1.45;
-}
-
-.tl-sav > i {
-    color: var(--accent-text);
-    font-size: var(--fs-lg);
-}
-
-.tl-sav b {
-    color: var(--text-primary);
 }
 
 /* ---------- Lépés-kártya (illusztráció + szöveg) ---------- */
@@ -359,77 +291,6 @@
     background: var(--inner-bg);
 }
 
-/* tesztelés: csoport, meghívó, Áruház-oldal */
-.tl-csoport,
-.tl-meghivo {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-    padding: 12px 8px;
-    border-radius: 10px;
-    background: var(--card-bg);
-    text-align: center;
-}
-
-.tl-csoport small,
-.tl-meghivo small,
-.tl-aruhaz small {
-    opacity: 0.7;
-    font-size: 7.5px;
-}
-
-.tl-csoport-ikon {
-    display: grid;
-    place-items: center;
-    width: 26px;
-    height: 26px;
-    border-radius: 50%;
-    background: var(--border-color);
-}
-
-.tl-meghivo {
-    flex: 1;
-    justify-content: center;
-}
-
-.tl-meghivo .tl-ikon-kep {
-    width: 34px;
-    height: 34px;
-}
-
-.tl-csoport .tl-gomb,
-.tl-meghivo .tl-gomb {
-    margin-top: 4px;
-}
-
-.tl-aruhaz {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-.tl-aruhaz-fej {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-}
-
-.tl-aruhaz-fej .tl-ikon-kep {
-    width: 36px;
-    height: 36px;
-}
-
-.tl-aruhaz-fej div {
-    display: flex;
-    flex-direction: column;
-}
-
-.tl-szeles {
-    text-align: center;
-    padding: 5px;
-}
-
 /* ---------- Böngészőablak-illusztráció (számítógép) ---------- */
 .tl-bongeszo {
     width: 230px;
@@ -584,17 +445,6 @@
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
 }
 
-.telepito-also {
-    display: flex;
-    align-items: stretch;
-    gap: 12px;
-    margin-top: 18px;
-}
-
-.telepito-also .tl-sav {
-    flex: 1;
-}
-
 /* ---------- Telefon ---------- */
 @media (max-width: 700px) {
     .telepito-kartya {
@@ -619,10 +469,6 @@
 
     .telepito-fulek button i {
         display: none;
-    }
-
-    .telepito-also {
-        flex-direction: column;
     }
 
     .tl-lepesek {

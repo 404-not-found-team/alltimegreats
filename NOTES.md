@@ -1,12 +1,13 @@
 # Projekt röviden
 - Goats-app: baráti kör PWA (tartozások, ital-ranglista, tervek, játékok, képek, Hány napja). Statikus HTML + CSS + vanilla JS (ES modulok), Supabase (auth, adatbázis, RPC-k; projekt: goatsapp, bvositlxbeqztnhdembx), service worker, i18n hu/en/de. Repó: 404-not-found-team/Goats-app (main); helyi mappa: D:\02_Dev\Goats-app.
-- Oldalak a saját mappájukban a gyökérben (app = Kezdőlap, tartozasok, ranglista, tervek, jatekszabalyok, goatsgame, hanynapja, kepek, admin, tesztelok, ujdonsagok), jogi oldalak: `jogi/`. Élő cím: https://alltimegreats.me/
+- Oldalak a saját mappájukban a gyökérben (app = Kezdőlap, tartozasok, ranglista, tervek, jatekszabalyok, goatsgame, hanynapja, kepek, developer, ujdonsagok), jogi oldalak: `jogi/`. Élő cím: https://alltimegreats.me/
 - `js/pages/<oldal>/` – oldalankénti JS (pl. tartozasok.js, tartozasok-adat.js, tartozasok-egyenlites.js; ranglista-szuro.js, ranglista-kartyak.js, ranglista-urlap.js, ranglista-naplo.js, ital-kep.js)
 - `js/segedek/` – közös segédek: ablakok.js (goatsAblak: toast, megerosites, begepeloMegerosites, pontBekeres, nyit, zar, lenyilo, lenyiloFrissit), nyelv.js (tr), html-esemenyek.js (data-katt / data-valtozas / data-bevitel kötés), funkcio-kapcsolo.js, szin-osztaly.js
 - `js/settings/`, `js/beallitasok-modal.js` – profil és beállítások ablakai (beallitasok-sablonok.js: injectUserNavHTML, profilHelyeTelefonon)
 - `js/nav-bar.js` – menü (NAV_IKON, img/nav/*.webp, „Több” fiók)
 - `css/elemek/` – közös stílusok: ablak.css (új ablak-alap + görgetés-tiltás), ablakok.css, oldal-fejlec.css, navbar.css, tartozasok-egyenlitese.css (pár-panel); `css/base/valtozok.css` – témák
-- `nyelvek/*.json` – fordítások; `sw.js` – gyorsítótár (CACHE_NEV, ALAP lista); `js/pages/tesztelok/tesztelok-ujdonsagok.js` – Újdonságok
+- `nyelvek/*.json` – fordítások; `sw.js` – gyorsítótár (CACHE_NEV, ALAP lista); `js/pages/ujdonsagok/ujdonsagok-lista.js` – Újdonságok
+- Android: a Play-ben natív app van (külön repó); a TWA és a `tesztelok/` oldal 2026-12-23-án kikerült innen. A `.well-known/assetlinks.json` a natív app meghívó linkjeihez kell.
 
 # Kész
 - Ital-ranglista adatbázis: az `ital_ranglista` („ital-316” szöveges azonosító, meghívókód) helyett `ital_csoport_szintek` (igazi hivatkozás italra és csoportra, csak az adatbázis írja). Az `ital_ranglista` átmenetileg nézet a régi appoknak, később törölhető. SQL: projektmappa sql/ranglista-es-jogosultsagok.sql.

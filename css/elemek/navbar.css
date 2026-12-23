@@ -285,14 +285,6 @@ ul#navBar .teljes-szoveg {
     --ikon: url("../../img/nav/games_filled.webp");
 }
 
-.nav-ikon-testers {
-    --ikon: url("../../img/nav/testers.webp");
-}
-
-.active .nav-ikon-testers {
-    --ikon: url("../../img/nav/testers_filled.webp");
-}
-
 .nav-ikon-developer {
     --ikon: url("../../img/nav/developer.webp");
 }

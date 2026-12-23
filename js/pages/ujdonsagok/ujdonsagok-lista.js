@@ -1,7 +1,7 @@
-// A tesztelőoldal "Újdonságok" listája. Új kiadásnál a LISTA ELEJÉRE írj egy új bejegyzést
+// Az Újdonságok oldal (ujdonsagok/) listája. Új kiadásnál a LISTA ELEJÉRE írj egy új bejegyzést
 // (a legfrissebb kerül felülre, és az kapja az "Új" jelet). A dátum ÉÉÉÉ-HH-NN formátumú,
 // a szövegek magyarul (hu), angolul (en) és németül (de) kellenek. Csak sima szöveg, HTML nélkül.
-// Ugyanezt a listát mutatja a nyilvános Újdonságok oldal is (ujdonsagok.html, js/pages/tesztelok/ujdonsagok.js).
+// A kirajzolás az ujdonsagok.js-ben van.
 export const UJDONSAGOK = [
     {
         datum: '2026-12-18',
