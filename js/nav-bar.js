@@ -445,7 +445,7 @@ let lapozhatoOldalak = [];
 let lapozasBekotve = false;
 
 const LAPOZAS_KIVETEL = 'input, textarea, select, [contenteditable="true"], .ital-kartya, [data-nem-lapoz]';
-const NYITOTT_ABLAK = '.ablak-hatter:not([hidden]), .sm-overlay:not([hidden]), #modal-hatter:not([hidden]), .hn-uj-hatter.nyitva, .nav-more-drawer.open, dialog[open]';
+const NYITOTT_ABLAK = '.ablak-hatter:not([hidden]), .sm-overlay:not([hidden]), #modal-hatter:not([hidden]), .hn-uj-hatter.nyitva, .nav-more-drawer.open, .par-hatter:not([hidden]), dialog[open]';
 const LAPOZAS_ELEG = 70;        // ennyi px húzás után vált oldalt
 const JELZO_SIKLAS_MS = 140;    // a jelző ennyi idő alatt ér a cél fülre, utána nyílik az új oldal
 const csokkentettMozgas = window.matchMedia('(prefers-reduced-motion: reduce)');

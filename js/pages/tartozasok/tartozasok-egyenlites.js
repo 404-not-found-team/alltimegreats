@@ -4,6 +4,7 @@
 // amikor a felhasználó először megnyit egy párt.
 // Az adatbázis-hívások a tartozasok-adat.js-ben vannak.
 import { reszletekLekerese, tartozasokEgyenlitese, zaradekNelkul } from './tartozasok-adat.js';
+import { elem, rovidDatum } from './tartozasok-tagok.js';
 
 function fmt(szam) {
   return window.formatFt ? window.formatFt(szam) : `${szam} Ft`;
@@ -17,13 +18,6 @@ function nev(id) {
 const KUKA = '<span class="rajz-ikon rajz-kuka" aria-hidden="true"></span>' // a haver rajza (img/nav/bin.webp), css/base/segedosztalyok.css;
 const NYIL = '<svg class="par-nyil" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>';
 
-function elem(tag, osztaly, szoveg) {
-  const e = document.createElement(tag);
-  if (osztaly) e.className = osztaly;
-  if (szoveg !== undefined) e.textContent = szoveg;
-  return e;
-}
-
 // ikonSvg: csak saját, statikus SVG (pl. KUKA), soha nem felhasználói adat
 function ikonGomb(osztaly, ikonSvg, cimke) {
   const g = elem('button', osztaly);
@@ -32,15 +26,6 @@ function ikonGomb(osztaly, ikonSvg, cimke) {
   g.setAttribute('aria-label', cimke);
   g.title = cimke;
   return g;
-}
-
-// Rövid dátum: "dec. 1.", más évben évszámmal ("2025. dec. 1.")
-function rovidDatum(iso) {
-  if (!iso) return '';
-  const d = new Date(iso);
-  const opciok = { month: 'short', day: 'numeric' };
-  if (d.getFullYear() !== new Date().getFullYear()) opciok.year = 'numeric';
-  return d.toLocaleDateString(goatsNyelv.locale(), opciok);
 }
 
 // A régi sorok leírásán még "(3 660 Ft / 2 fő)"-szerű záradék lehet: itt, az egyénre bontott összeg mellett

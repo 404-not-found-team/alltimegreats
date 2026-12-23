@@ -50,7 +50,10 @@ Néhány külön fájl:
 | `ranglista/ranglista-adat.js` | Adatréteg: minden Supabase-hívás |
 | `ranglista/ital-kep.js` | Italkép egy helyen: színezett forma (rétegek), márkakép, kategória-ikon. Itt van a `FORMAK`, `MINTAK` lista és a `KEP_VERZIO` (lásd `img/README.md`) |
 | `tartozasok/tartozasok-egyenlites.js` | Egy pár tételei, kölcsönös egyenlítés |
-| `tartozasok/tartozasok-elosztas.js` | Közös költség elosztása az Új tartozás ablakban (egyenlő / egyedi összegek, előnézet) |
+| `tartozasok/tartozasok-lista.js` | A nyitott tételek kártyái (húzás, Mind / Saját), egy tétel részletei, előzmények |
+| `tartozasok/tartozasok-uj.js` | Az Új tartozás ablak |
+| `tartozasok/tartozasok-elosztas.js` | Közös költség elosztásának számolása és ellenőrzése, `formatFt` |
+| `tartozasok/tartozasok-tagok.js` | A tagok neve, színe, monogramja |
 | `jatekszabalyok/jatekszabalyok-szoveg.js` | A lépések szövegének felbontása, visszaépítése, HTML-be írása; keresés |
 | `hanynapja/hanynapja-fooldal.js` | Kezdőlap: a saját számlálók sora |
 | `kepek/kepek-kivago.js` | Négyzetes kivágás feltöltés előtt |

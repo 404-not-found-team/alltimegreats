@@ -66,9 +66,11 @@
 - Helyi fájlok CRLF, repó LF. A VS Code nyitva hagyott fájljai felülírhatják a változtatást.
 - CSP: semmi inline stílus vagy szkript (style-src-attr 'none'); csak .css fájlok, !important nélkül; dinamikus szín: szinOsztaly(), dinamikus méret: adoptedStyleSheets; gombok: data-katt.
 - Minden változásnál emelni a sw.js CACHE_NEV-et; új fájl az ALAP listába.
-- Minden új szöveg hu/en/de-ben; névragozás: getNakNek / getTolTol.
+- Minden új szöveg hu/en/de-ben; névragozás: nakNek (js/segedek/ragozas.js).
 - Ablakok („C terv”): telefonon teljes képernyő (× · cím · fő gomb), gépen középső kártya; igen/nem kérdés → kis középső ablak; választás lenyíló sorral (.ablak-lenyilo / goatsAblak.lenyilo), NEM chipekkel; „Több” menü és Profil menü lebegő kártya a sáv mellett, Játékmód marad.
 - A web a natív Android appot követi (Zolcs, 2026-12-23): oldalanként, tervek és jóváhagyás után, külön PR-ben. Kész: közös keret (fény, lebegő sáv, Több kártya) és a Kezdőlap. A „Több” menü korábbi „nem nyúlunk” szabálya ezzel megszűnt.
+- Tartozások (2026-12-23, a natív mintájára): telefonon nincs cím; a tétel balra húzva (gépen fölé állva) Kifizettem / Törlés, a kifizetés előtt a weben marad a megerősítés; a „Ki fizette” választó is marad (a natívban mindig a felvevő fizet). Névragozás: js/segedek/ragozas.js.
+- Alulról felcsúszó lap telefonon: `.ablak-hatter.alulrol` (ablak.css) + js/segedek/lap-huzas.js.
 - Telefonon a Kezdőlapon nincs látható cím; a profil a menüsávban van, nem a fejlécben. Az „ital vár rád” csak a Ranglistán látszik.
 - Az Újdonságokhoz és a Feltételek újraelfogadásához Zolcs kérésére nem nyúlunk.
 - Tartozásoknál a kifizetés és az egyenlítés nem vonható vissza; az előzmények maradnak.
