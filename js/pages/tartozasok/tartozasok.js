@@ -9,6 +9,7 @@ import { tartozasokLekerese, tartozasTorlese, tartozasKifizetese, zaradekNelkul 
 import { formatFt, formatSzam } from './tartozasok-elosztas.js';
 import { aktualisTagok, elem, sajatAzonosito, szinekBeallit, tagAvatar, tagNev } from './tartozasok-tagok.js';
 import { listaBeallit, rajzolElozmenyeket, rajzolTeteleket } from './tartozasok-lista.js';
+import { rajzolKezdest } from './tartozasok-kezdes.js';
 import { ujTartozasBeallit } from './tartozasok-uj.js';
 import { kezdoLepesKesz } from '../../segedek/kezdo-lepesek.js';
 import { nakNek } from '../../segedek/ragozas.js';
@@ -71,7 +72,16 @@ function megjelenitTartozasok(adat) {
     rajzolTeteleket(adat.tetelek);
     rajzolRegiTeteleket(adat.legacy);
     rajzolElozmenyeket(adat.egyenlitesek);
-    document.querySelector('.tartozas-elrendezes').hidden = false;
+
+    // nincs nyitott tétel: ha még sosem volt, útmutató; ha volt, "Minden rendezve" és az előzmények
+    const nincsNyitott = !adat.tetelek.length && !adat.legacy.length;
+    const ujCsoport = nincsNyitott && !adat.egyenlitesek.length;
+    rajzolKezdest(ujCsoport);
+    document.querySelector('.tartozas-elrendezes').hidden = ujCsoport;
+    document.getElementById('minden-rendezve').hidden = !nincsNyitott;
+    if (nincsNyitott) document.getElementById('egyenleg-netto').classList.add('plusz'); // a 0 Ft is zöld
+    document.getElementById('csoport-szakasz').hidden = nincsNyitott;
+    document.getElementById('tetelek-szakasz').hidden = nincsNyitott;
 
     // A nyitott panel a friss számokat mutassa (kifizetés, törlés, egyenlítés után)
     if (nyitottPar) nyisdPart(nyitottPar.ados, nyitottPar.hitelezo, { frissites: true });
@@ -92,7 +102,9 @@ function rajzolEgyenleget() {
     document.getElementById('egyenleg-reszek').textContent = [
         jar > 0 && tr('sum_owed_to_you', '{amount} jár neked', { amount: formatFt(jar) }),
         tartozom > 0 && tr('sum_you_owe', '{amount}-tal tartozol', { amount: formatFt(tartozom) }),
-    ].filter(Boolean).join(' · ') || tr('no_open_debts', 'Nincs tartozásod, és neked sem tartozik senki.');
+    ].filter(Boolean).join(' · ')
+        // ha másnak sincs, a "Minden rendezve" sáv írja ki
+        || (osszesitesAdatok.length ? tr('no_open_debts', 'Nincs tartozásod, és neked sem tartozik senki.') : '');
 }
 
 // Javaslatkártya: ha valakivel egymásnak is tartoztok, egy gombbal beszámítható

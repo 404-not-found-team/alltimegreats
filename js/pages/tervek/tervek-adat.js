@@ -1,16 +1,20 @@
 import { client } from '../../supabase-client.js';
 import { hibaVan } from '../../supabase_hibakezeles.js';
 
+// A csoport tervei (a legújabb elöl) és a tagok saját színe a felvevők monogramjához
 export async function tervekLekerese(groupId) {
-    const { data, error } = await client
-        .from('tervek')
-        .select('*')
-        .eq('group_id', groupId)
-        .order('id', { ascending: false });
+    const [tervek, szinek] = await Promise.all([
+        client.from('tervek')
+            .select('id, text, completed, felvette_id, created_at')
+            .eq('group_id', groupId)
+            .order('id', { ascending: false }),
+        client.from('goatgame_szinek').select('user_id, szin').eq('group_id', groupId),
+    ]);
 
-    if (hibaVan(error, 'betöltéskor')) return;
+    if (hibaVan(tervek.error, 'betöltéskor')) return;
+    hibaVan(szinek.error, 'a színek betöltésekor');
 
-    return data || [];
+    return { tervek: tervek.data || [], szinek: szinek.data || [] };
 }
 
 export async function tervHozzaadasa(groupId, szoveg) {

@@ -1,128 +1,405 @@
 /* ==========================================================================
-   TERVEK: a lista egy csoportban, mint az ablakok sorai (css/elemek/ablak.css, .ablak-csoport)
+   TERVEK (tervek/index.html), „Bakancslista” a natív app mintájára: felül a haladás gyűrűje, alatta számozva, ami még
+   vár, és zöld csempéken a megvalósultak; üresen ötletek. Gépen (960px fölött) a két lista egymás mellett.
    ========================================================================== */
 
-/* az oldal "kártyája" nem kell: a lista csoportja maga a doboz */
-.container {
+.tervek-oldal-tartalom {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 24px;
     width: 100%;
-    max-width: 680px;
-    grid-column: 1;
+    padding-bottom: 40px;
+    box-sizing: border-box;
 }
 
-.tervek {
+/* az első adatig ne villanjon fel üres gyűrű */
+.tervek-oldal-tartalom:not(.betoltve) {
+    visibility: hidden;
+}
+
+.terv-szakcim {
+    margin: 0 2px 10px;
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+/* ---------- Haladás ---------- */
+.haladas {
     display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    border-radius: 16px;
-    border: 1px solid var(--border-color);
-    background: var(--card-bg);
+    align-items: center;
+    gap: 16px;
+    padding: 16px;
+    border: 1px solid var(--uveg-keret);
+    border-radius: 22px;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--accent-color) 45%, transparent), transparent), var(--card-bg);
 }
 
-.tervek[hidden] {
+.gyuru {
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 76px;
+    height: 76px;
+}
+
+.gyuru svg {
+    position: absolute;
+    inset: 0;
+    transform: rotate(-90deg);
+}
+
+.gyuru circle {
+    stroke: color-mix(in srgb, var(--text-primary) 12%, transparent);
+}
+
+.gyuru #gyuru-iv {
+    stroke: var(--accent-text);
+    transition: stroke-dasharray 0.4s ease;
+}
+
+.gyuru #gyuru-iv[hidden] {
     display: none;
 }
 
-/* egy terv: pipa · szöveg (+ ki vette fel) · törlés */
-.terv-item {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    min-height: 60px;
-    padding: 10px 8px 10px 16px;
-    box-sizing: border-box;
-    border-bottom: 1px solid var(--border-color);
+.gyuru b {
+    font-weight: 800;
 }
 
-.terv-item:last-child {
-    border-bottom: 0;
-}
-
-/* a pipa: a jelölőnégyzet láthatatlan, a kerek jel látszik (mint az ablakok választó-sorain) */
-.terv-pipa {
-    position: relative;
-    flex-shrink: 0;
-    display: grid;
-    place-items: center;
-    width: 26px;
-    height: 26px;
-    cursor: pointer;
-}
-
-.terv-pipa input {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
+.haladas h2 {
     margin: 0;
-    opacity: 0;
-    cursor: pointer;
+    font-size: 1.25rem;
+    font-weight: 800;
 }
 
-.terv-pipa .ablak-pipa {
-    pointer-events: none;
+/* a lila átmeneten a másodlagos szöveg is olvasható maradjon */
+.haladas p {
+    margin: 3px 0 0;
+    color: color-mix(in srgb, var(--text-primary) 80%, transparent);
+    font-size: var(--fs-sm);
 }
 
-.terv-pipa input:checked + .ablak-pipa {
-    border-color: var(--accent-color);
-    background: var(--accent-color);
-    color: var(--on-accent);
+/* ---------- Ezek várnak: egy sor vízszintesen görgethető, balra húzva előjön a Törlés ---------- */
+.terv-lista,
+.kesz-lista {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    list-style: none;
 }
 
-.terv-pipa input:focus-visible + .ablak-pipa {
-    outline: 2px solid var(--accent-text);
-    outline-offset: 2px;
-}
-
-.terv-szoveg-sor {
-    flex: 1;
-    min-width: 0;
+.terv-sor {
+    position: relative;
     display: flex;
-    flex-direction: column;
-    gap: 2px;
+    overflow-x: auto;
+    border-radius: 16px;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+}
+
+.terv-sor::-webkit-scrollbar {
+    display: none;
+}
+
+.terv-kartya {
+    display: flex;
+    flex: 0 0 100%;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    min-height: 62px;
+    padding: 9px 4px 9px 12px;
+    box-sizing: border-box;
+    border: 1px solid var(--uveg-keret);
+    border-radius: 16px;
+    background: var(--card-bg);
+    scroll-snap-align: start;
+}
+
+.terv-szam {
+    flex: none;
+    min-width: 32px;
+    color: var(--accent-text);
+    font-size: 1.375rem;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
 }
 
 .terv-szoveg {
-    color: var(--text-primary);
-    font-size: var(--fs-base);
+    display: grid;
+    flex: 1;
+    min-width: 0;
+}
+
+.terv-szoveg b {
+    font-weight: 600;
     overflow-wrap: anywhere;
 }
 
-.terv-szoveg-sor .meta-szoveg {
-    margin-top: 0;
+.terv-szoveg span {
     color: var(--text-secondary);
-    opacity: 1;
+    font-size: 13px;
 }
 
-/* törlés: halvány kuka, rámutatva / fókuszban piros */
-.terv-torles {
-    flex-shrink: 0;
+.terv-kartya .tag-avatar {
+    width: 26px;
+    height: 26px;
+    font-size: var(--fs-xs);
+}
+
+/* csak a képernyőolvasónak: ki vette fel */
+.csak-olvasonak {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* négyzetes jelölő; a rajza 26px, de 40px-es a bökhető felülete */
+.terv-jelolo,
+.terv-menu-gomb {
     display: grid;
+    flex: none;
     place-items: center;
     width: 40px;
     height: 40px;
+    padding: 0;
     border: 0;
-    border-radius: 50%;
+    border-radius: 12px;
     background: transparent;
     color: var(--text-secondary);
     cursor: pointer;
-    transition: color 0.15s ease, background-color 0.15s ease;
 }
 
-.terv-torles:hover {
+.terv-jelolo {
+    margin: 0 -8px 0 -4px;
+}
+
+.terv-jelolo svg {
+    box-sizing: border-box;
+    width: 26px;
+    height: 26px;
+    padding: 3px;
+    border: 2px solid color-mix(in srgb, var(--text-secondary) 80%, transparent);
+    border-radius: 8px;
+    color: transparent;
+}
+
+.terv-jelolo:active svg {
+    border-color: var(--ok-color);
+    background: var(--ok-color);
+    color: var(--on-ok);
+}
+
+.terv-menu-gomb:hover {
+    background: var(--inner-bg);
+    color: var(--text-primary);
+}
+
+.terv-huzott-torles {
+    display: grid;
+    flex: none;
+    align-content: center;
+    justify-items: center;
+    gap: 3px;
+    width: 80px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--text-primary);
+    font: inherit;
+    font-size: var(--fs-xs);
+    cursor: pointer;
+    scroll-snap-align: end;
+}
+
+.terv-huzott-torles svg {
+    box-sizing: border-box;
+    width: 36px;
+    height: 36px;
+    padding: 8px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--hiba-color) 15%, transparent);
     color: var(--hiba-color);
+}
+
+/* egérrel nincs húzás: a törlés a ⋮ menüben van */
+@media (hover: hover) and (pointer: fine) {
+    .terv-sor {
+        overflow: visible;
+    }
+
+    .terv-huzott-torles {
+        display: none;
+    }
+
+    .terv-jelolo:hover svg {
+        border-color: var(--ok-color);
+        color: var(--ok-color);
+    }
+}
+
+/* ---------- Megvalósult: zöld csempék ---------- */
+.kesz-lista {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.kesz-csempe {
+    display: grid;
+    align-content: start;
+    justify-items: center;
+    gap: 6px;
+    width: 100%;
+    height: 100%;
+    min-height: 76px;
+    padding: 10px 8px;
+    border: 1px solid color-mix(in srgb, var(--ok-color) 35%, transparent);
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--ok-color) 12%, transparent);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+    cursor: pointer;
+}
+
+.kesz-csempe:hover {
+    background: color-mix(in srgb, var(--ok-color) 20%, transparent);
+}
+
+.kesz-jel {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--ok-color);
+    color: var(--on-ok);
+}
+
+.kesz-nev {
+    display: -webkit-box;
+    max-width: 100%;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+/* ---------- Üres állapot: ötletek ---------- */
+.terv-otletek {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.terv-otlet {
+    min-height: 40px;
+    padding: 0 14px;
+    border: 1px solid color-mix(in srgb, var(--accent-color) 50%, transparent);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--accent-text);
+    font: inherit;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.terv-otlet::before {
+    content: "+ ";
+}
+
+.terv-otlet:hover {
+    background: color-mix(in srgb, var(--accent-color) 14%, transparent);
+}
+
+/* ---------- ⋮ menü ---------- */
+.terv-menu-gombok p {
+    margin: 0 2px 8px;
+    color: var(--text-secondary);
+}
+
+#terv-menu-cim {
+    overflow-wrap: anywhere;
+    outline: none;
+}
+
+.terv-menu-torles {
+    min-height: 48px;
+    border: 0;
+    border-radius: 14px;
+    background: transparent;
+    color: var(--hiba-color);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.terv-menu-torles:hover {
     background: color-mix(in srgb, var(--hiba-color) 12%, transparent);
 }
 
-.terv-torles:focus-visible {
-    outline: 2px solid var(--accent-text);
-    outline-offset: 2px;
-    color: var(--hiba-color);
+.terv-jelolo:focus-visible,
+.terv-menu-gomb:focus-visible,
+.kesz-csempe:focus-visible,
+.terv-otlet:focus-visible,
+.terv-menu-torles:focus-visible {
+    outline: 3px solid var(--accent-color);
+    outline-offset: 1px;
 }
 
-/* kész terv: áthúzva, halványan, a lista alján */
-.terv-item.completed .terv-szoveg {
-    color: var(--text-secondary);
-    text-decoration: line-through;
+/* ---------- Telefon: nincs oldalcím (a sávban látszik), a + gomb a sáv mellett van ---------- */
+@media (max-width: 959.98px) {
+    .fejlec-gombok-tarolo {
+        padding: 0;
+    }
+
+    .fejlec-gombok-tarolo h1 {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
 }
 
-/* a kész terv alcíme nem halványabb a többinél: átlátszósággal 4,5:1 alá esett (a kész állapotot az áthúzás jelzi) */
+/* ---------- Gép: a haladás alatt balra ami vár, jobbra ami megvalósult ---------- */
+@media (min-width: 960px) {
+    .jobb-sav:has(.tervek-oldal-tartalom) {
+        max-width: 1040px;
+    }
+
+    .tervek-oldal-tartalom:has(#varnak:not([hidden])):has(#kesz-tervek:not([hidden])) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 28px;
+    }
+
+    .haladas {
+        grid-column: 1 / -1;
+    }
+
+    #terv-otletek .ablak-lab-gomb {
+        max-width: 360px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .gyuru #gyuru-iv {
+        transition: none;
+    }
+}
