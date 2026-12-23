@@ -3,7 +3,7 @@
 Egy 18–24 éves baráti társaság vagyunk, és ugyanazok a dolgok mentek el a csoportchatben újra meg újra: ki kinek tartozik a múltkori vacsoráért, melyik ital a jobb, mikor megyünk legközelebb, és hova tűntek a képek. Ezekre csináltunk megoldást, egy helyre, a saját csoportunknak. Most más társaságok is kipróbálhatják.
 
 - **Élő oldal:** https://alltimegreats.me/
-- **Android (Play Áruház, zárt teszt):** `hu.goatsapp.app`, tesztelőknek: [alltimegreats.me/tesztelok](https://alltimegreats.me/tesztelok/)
+- **Android (Play Áruház, zárt teszt):** `hu.goatsapp.app`, natív app, saját repóban
 
 <p>
   <img src="img/bemutato/tartozasok.webp" alt="Tartozások" width="220">
@@ -23,7 +23,7 @@ Mindez csoportonként: Google-fiókkal lépsz be, kóddal csatlakozol egy csopor
 
 ## Hogyan készült
 
-Statikus PWA: HTML, CSS és vanilla JS, build lépés nélkül. A háttér Supabase (adatbázis, bejelentkezés, tárhely). Androidon TWA-ként fut.
+Statikus PWA: HTML, CSS és vanilla JS, build lépés nélkül. A háttér Supabase (adatbázis, bejelentkezés, tárhely). Az androidos app külön, natív (Kotlin) kód, nem ebből a repóból épül.
 
 ### Dokumentáció
 - [Áttekintés](dokumentacio/attekintes.md): mi miért van, hol mit találsz
@@ -67,11 +67,11 @@ Helyben (egyszer `npm install`, utána): `npm run ellenorzes`
   `git config core.hooksPath .githooks`
 - A `nyelvek/hu.json`, `en.json` és `de.json` kulcsai legyenek szinkronban (az ellenőrzés szól, ha nem).
 - Új vagy átrajzolt italkép: `python eszkozok/kepek_kicsinyitese.py`, és a `KEP_VERZIO` emelése a `js/pages/ranglista/ital-kep.js`-ben (lásd [`img/README.md`](img/README.md)).
-- Újdonság a tesztelőknek: `js/pages/tesztelok/tesztelok-ujdonsagok.js` (a lista elejére).
+- Újdonság a felhasználóknak: `js/pages/ujdonsagok/ujdonsagok-lista.js` (a lista elejére).
 
-### Android (TWA)
-Csomagnév `hu.goatsapp.app`, host `alltimegreats.me`, start URL `/`. Az `assetlinks.json` a `.well-known/` mappában van
-(a `.nojekyll` miatt szolgálja ki a GitHub Pages). A domain a Namecheapen van (GitHub Student Pack, 1 év), a `CNAME` fájl
+### Android és domain
+A natív app csomagneve `hu.goatsapp.app`. A `.well-known/assetlinks.json` miatt nyílnak meg benne a meghívó linkek, ezért
+maradnia kell (a `.nojekyll` miatt szolgálja ki a GitHub Pages). A domain a Namecheapen van (GitHub Student Pack, 1 év), a `CNAME` fájl
 köti a GitHub Pages-hez.
 
 ## Csapat

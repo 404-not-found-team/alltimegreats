@@ -39,7 +39,7 @@ Kétnyelvű (magyar és angol), öt témával, push-értesítésekkel.
 |---|---|
 | Weboldal (PWA) | GitHub Pages: `https://alltimegreats.me/` – a `main` ág tartalma élesben |
 | Adatbázis, bejelentkezés, fájlok, szerverfüggvények | Supabase, projekt: `bvositlxbeqztnhdembx` (EU, Írország) |
-| Android-app | Google Play, csomagnév `hu.goatsapp.app` – a weboldalt mutató keret (TWA), PWABuilderrel készül |
+| Android-app | Google Play, csomagnév `hu.goatsapp.app` – natív (Kotlin) app külön repóban |
 | iPhone | nincs App Store-os app; Safariból a kezdőképernyőre tett PWA |
 
 Nincs build lépés, nincs keretrendszer, nincs npm a weboldalhoz: sima HTML, CSS és JavaScript fájlok, ahogy a repóban vannak.

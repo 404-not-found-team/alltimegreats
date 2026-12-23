@@ -231,7 +231,7 @@
 }
 
 /* Újdonságok oldal (ujdonsagok.html): idővonal, kiadásonként (<details>) a változások területenként,
-   a menü saját (filled) ikonjaival; a legfrissebb nyitva, "Új" jellel (js/pages/tesztelok/ujdonsagok.js) */
+   a menü saját (filled) ikonjaival; a legfrissebb nyitva, "Új" jellel (js/pages/ujdonsagok/ujdonsagok.js) */
 .ujdonsag-lista {
     position: relative;
     margin-top: 18px;

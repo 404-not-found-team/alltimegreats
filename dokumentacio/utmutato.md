@@ -34,7 +34,6 @@ A repó felépítését az [áttekintés](attekintes.md) írja le.
 
 **Kiadás**
 - [Kiadás, élesítés](#kiadás-élesítés)
-- [Mikor kell új Android-build?](#mikor-kell-új-android-build)
 - [Külső könyvtár frissítése](#külső-könyvtár-frissítése)
 - [Ha új adatot gyűjtünk](#ha-új-adatot-gyűjtünk)
 - [Felhasználási feltételek új verziója](#felhasználási-feltételek-új-verziója)
@@ -462,24 +461,9 @@ A `main` ág tartalma a GitHub Pagesen azonnal élesbe kerül (pár perc).
 1. **`sw.js` → `CACHE_NEV`** emelése (`'goats-v53'` → `'goats-v54'`). Enélkül a telepített appok a régi fájlokat mutatják. A fájl első sorában lévő kommentben is van egy `goats-v…` példa: azt ne írd át, csak a `const CACHE_NEV` sort.
 2. Új fájl → az **`ELOGYORSITOTT`** listába, hogy offline is meglegyen.
    Italkép (`img/formak/`, `img/mintak/`) nem kell bele: azokat a kicsinyítő script és a `KEP_VERZIO` kezeli.
-   Újdonság a felhasználóknak: a `js/pages/tesztelok/tesztelok-ujdonsagok.js` lista elejére (magyarul, angolul, németül).
+   Újdonság a felhasználóknak: a `js/pages/ujdonsagok/ujdonsagok-lista.js` lista elejére (magyarul, angolul, németül).
 3. Munka külön ágon, a `main`-be pull requesttel.
 4. Élesítés után egy telefonon nyisd meg az appot kétszer (az első megnyitás tölti le az új verziót), és nézd meg a változást.
-
----
-
-## Mikor kell új Android-build?
-
-A Play-es app egy keret a weboldal körül, így a kód, a szövegek, a stílusok változásához **nem** kell új build.
-Új build csak akkor kell, ha a keret változik:
-
-- az app neve, ikonja, színei (a `manifest.json` telepítéskori adatai),
-- új Android-engedély (pl. értesítés, hely),
-- a start URL vagy a domain.
-
-Menete: PWABuilder → a weboldal címe (`https://alltimegreats.me/`) → Android →
-ugyanaz a csomagnév (`hu.goatsapp.app`), **eggyel nagyobb verziókód**, **a régi aláíró kulcs** (`signing.keystore`) →
-az `.aab` fájl a Play Console-ba új kiadásként. Új kulccsal a Play nem fogadja el frissítésként.
 
 ---
 
