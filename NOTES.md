@@ -1,9 +1,9 @@
 # Projekt röviden
 - Goats-app: baráti kör PWA (tartozások, ital-ranglista, tervek, játékok, képek, Hány napja). Statikus HTML + CSS + vanilla JS (ES modulok), Supabase (auth, adatbázis, RPC-k; projekt: goatsapp, bvositlxbeqztnhdembx), service worker, i18n hu/en/de. Repó: 404-not-found-team/Goats-app (main); helyi mappa: D:\02_Dev\Goats-app.
-- Oldalak a saját mappájukban a gyökérben (app = Kezdőlap, tartozasok, ranglista, tervek, goatsgame, hanynapja, kepek, developer, ujdonsagok), jogi oldalak: `jogi/`. Élő cím: https://alltimegreats.me/
+- Oldalak a saját mappájukban a gyökérben (app = Kezdőlap, tartozasok, ranglista, tervek, goatsgame, hanynapja, kepek, profil, developer, ujdonsagok), jogi oldalak: `jogi/`. Élő cím: https://alltimegreats.me/
 - `js/pages/<oldal>/` – oldalankénti JS (pl. tartozasok.js, tartozasok-adat.js, tartozasok-egyenlites.js; ranglista-szuro.js, ranglista-kartyak.js, ranglista-urlap.js, ital-lap.js, ital-adatok.js, ital-kep.js)
 - `js/segedek/` – közös segédek: ablakok.js (goatsAblak: toast, megerosites, begepeloMegerosites, nyit, zar, lenyilo, lenyiloFrissit), nyelv.js (tr), html-esemenyek.js (data-katt / data-valtozas / data-bevitel kötés), funkcio-kapcsolo.js, szin-osztaly.js
-- `js/settings/`, `js/beallitasok-modal.js` – profil és beállítások ablakai (beallitasok-sablonok.js: injectUserNavHTML, profilHelyeTelefonon)
+- `js/settings/`, `js/beallitasok-modal.js` – belépés / csoport ablak, feltételek, nyelv, értesítés, saját szín; a beállítások a Profil oldalon vannak (`js/pages/profil/`)
 - `js/nav-bar.js` – lebegő menüsáv (telefonon alul, 960px fölött felül), „Több” kártya, + gomb a sáv mellett ([data-sav-plusz])
 - `css/elemek/` – közös stílusok: ablak.css (új ablak-alap + görgetés-tiltás), ablakok.css, oldal-fejlec.css, navbar.css, tartozasok-egyenlitese.css (pár-panel); `css/base/valtozok.css` – témák
 - `nyelvek/*.json` – fordítások; `sw.js` – gyorsítótár (CACHE_NEV, ALAP lista); `js/pages/ujdonsagok/ujdonsagok-lista.js` – Újdonságok
@@ -67,7 +67,7 @@
 - CSP: semmi inline stílus vagy szkript (style-src-attr 'none'); csak .css fájlok, !important nélkül; dinamikus szín: szinOsztaly(), dinamikus méret: adoptedStyleSheets; gombok: data-katt.
 - Minden változásnál emelni a sw.js CACHE_NEV-et; új fájl az ALAP listába.
 - Minden új szöveg hu/en/de-ben; névragozás: nakNek (js/segedek/ragozas.js).
-- Ablakok („C terv”): telefonon teljes képernyő (× · cím · fő gomb), gépen középső kártya; igen/nem kérdés → kis középső ablak; választás lenyíló sorral (.ablak-lenyilo / goatsAblak.lenyilo), NEM chipekkel; „Több” menü és Profil menü lebegő kártya a sáv mellett, Játékmód marad.
+- Ablakok („C terv”): telefonon teljes képernyő (× · cím · fő gomb), gépen középső kártya; igen/nem kérdés → kis középső ablak; választás lenyíló sorral (.ablak-lenyilo / goatsAblak.lenyilo), NEM chipekkel; „Több” menü lebegő kártya a sáv mellett, Játékmód marad.
 - A Játékszabályok oldal 2026-12-23-án kikerült a webből (Zolcs kérése); a régi linkjei a kezdőlapra visznek (js/segedek/regi-cim.js).
 - A web a natív Android appot követi (Zolcs, 2026-12-23): oldalanként, tervek és jóváhagyás után, külön PR-ben. Kész: közös keret (fény, lebegő sáv, Több kártya) és a Kezdőlap. A „Több” menü korábbi „nem nyúlunk” szabálya ezzel megszűnt.
 - Tartozások (2026-12-23, a natív mintájára): telefonon nincs cím; a tétel balra húzva (gépen fölé állva) Kifizettem / Törlés, a kifizetés előtt a weben marad a megerősítés; a „Ki fizette” választó is marad (a natívban mindig a felvevő fizet). Névragozás: js/segedek/ragozas.js.
@@ -76,6 +76,7 @@
 - Tervek = „Bakancslista” (2026-12-23, a natív A terve): gyűrű, számozott várakozók, zöld csempék (rábökve vissza vagy törlés), üresen hat ötlet. A webből maradtak az ötletek az Új terv lapon.
 - Képek (2026-12-23, a natív mintájára): hónaponként mozaik, a méreteket a kepek-megjelenites.js osztja ki (telefonon hetesével, gépen tizennégyesével). Képre bökve menü: nagyban, mentés (iPhone-on megosztó lap), jelentés, törlés. A régi „nincs nagyítás” (FELADAT12) szabály ezzel megszűnt.
 - Tabella (2026-12-23, a natív mintájára): minden felvétel a + gomb alatt; egy játékhoz bármennyi meccs rögzíthető. A webből maradt a névre bökős játékonkénti bontás és a beírható pontszám.
+- Profil (2026-12-23, a natív mintájára): külön oldal (profil/) a korábbi profilmenü, Csoport adatok és Beállítások ablak helyett; a sorok `<details name="profil">`, gépen a csoport mindig nyitva. A webből maradt az öt téma és a név automatikus mentése; a hibajelentő csak a natívban van. A körökben névbetű van, nem fénykép (előbb az adatvédelmi szöveg kellene).
 - Üres oldalak: közös lila kártya ötletekkel (js/segedek/ures-kartya.js), Képek, Tabella, Ranglista, Hány napja. A Tartozások és a Tervek a saját mintáját tartja.
 - Tartozások nyitott tétel nélkül: ha előzmény sincs, „Kezdjük el” útmutató; ha van, „Minden rendezve” sáv és az előzmények.
 - Alulról felcsúszó lap telefonon: `.ablak-hatter.alulrol` (ablak.css) + js/segedek/lap-huzas.js.

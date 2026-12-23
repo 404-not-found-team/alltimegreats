@@ -1,4 +1,4 @@
-// Nyelvválasztó a beállításokban (zászlós kártyák) + a választás szinkronizálása a fiókkal (public.profiles.language).
+// Nyelvválasztó a Profil oldalon (zászlós kártyák) + a választás szinkronizálása a fiókkal (public.profiles.language).
 // Maga a nyelvváltás a js/segedek/nyelv.js-ben van (window.goatsNyelv), ami minden oldalon fut.
 // - Amíg senki nem választott, a nyelvet a készülék (böngésző/telefon) beállítása adja magától, és az a
 //   kártya látszik kiválasztottnak; a fiókban ilyenkor nincs nyelv (null).
@@ -78,6 +78,8 @@ export function initLangPicker() {
         const aktualis = nyelv()?.aktualis() || 'hu';
         racs?.querySelectorAll('.nyelv-kartya').forEach(k =>
             k.setAttribute('aria-checked', String(k.dataset.nyelv === aktualis)));
+        const ertek = document.getElementById('pr-nyelv-ertek');
+        if (ertek) ertek.textContent = NYELVEK.find(n => n.id === aktualis)?.name || '';
     }
 
     async function valaszt(id) {
@@ -99,7 +101,7 @@ export function initLangPicker() {
         }));
     }
 
-    // a beállítások ablak is tartalmazhat fordítandó szöveget, és a választónak a mostani nyelvet kell mutatnia
+    // a beillesztett ablakok is tartalmazhatnak fordítandó szöveget, és a választónak a mostani nyelvet kell mutatnia
     nyelv()?.alkalmaz();
     jelol();
     nyelv()?.onValtozas(jelol);

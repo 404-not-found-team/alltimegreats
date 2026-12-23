@@ -228,7 +228,7 @@ ul#navBar > .nav-profil {
     text-align: center;
 }
 
-/* a saját kör (a név első betűje; a saját szín a js/settings/csoport-adatok.js-ből) */
+/* a saját kör (a név első betűje; a saját szín a js/settings/sajat-avatar.js-ből) */
 .sajat-avatar {
     display: grid;
     flex: none;

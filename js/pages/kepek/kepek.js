@@ -150,7 +150,7 @@ async function feltoltKepek(event) {
     event.target.value = '';
     if (fajlok.length === 0) return;
     if (!csoport) {
-        goatsAblak.toast(tr('err_join_group_settings', 'Előbb lépj be egy csoportba a Beállításokban.'), 'hiba');
+        goatsAblak.toast(tr('err_join_group_settings', 'Előbb lépj be egy csoportba a Profil oldalon.'), 'hiba');
         return;
     }
 

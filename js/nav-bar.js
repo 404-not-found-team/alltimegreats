@@ -23,6 +23,8 @@ const NAV_IKON = {
     developer: 'developer',
 };
 
+const PROFIL = 'profil/';
+
 // Az utoljára kirajzolt menü azonosítója: a háttérfrissítés (onChange) csak változáskor rajzol újra
 let kirajzoltMenu = null;
 
@@ -134,7 +136,7 @@ function navIkon(o) {
     return ikon;
 }
 
-// A saját kör: a név első betűje a saját színeddel. A színt a js/settings/csoport-adatok.js frissíti
+// A saját kör: a név első betűje a saját színeddel. A színt a js/settings/sajat-avatar.js frissíti
 // (.sajat-avatar), itt az utoljára látott kerül rá azonnal.
 function sajatAvatar(nev) {
     const kor = document.createElement('span');
@@ -172,18 +174,19 @@ function tobbGomb(aktivOldal, nev) {
     return li;
 }
 
-// Gépen a sáv végén a profil (a menüjét a js/settings/profil-modal.js nyitja)
+// Gépen a sáv végén a saját kör, a Profil oldalra visz
 function profilGomb(nev) {
     const li = document.createElement('li');
     li.className = 'nav-profil';
-    const gomb = document.createElement('button');
-    gomb.type = 'button';
-    gomb.id = 'open-profile-modal-btn';
-    gomb.className = 'nav-profile-btn';
-    gomb.title = tr('profile', 'Profil');
-    gomb.setAttribute('aria-label', tr('profile', 'Profil'));
-    gomb.appendChild(sajatAvatar(nev));
-    li.appendChild(gomb);
+    const link = document.createElement('a');
+    link.className = 'nav-profile-btn';
+    link.href = ut(PROFIL);
+    link.draggable = false;
+    link.title = tr('profile', 'Profil');
+    link.setAttribute('aria-label', tr('profile', 'Profil'));
+    if (aktualisOldal() === PROFIL) link.setAttribute('aria-current', 'page');
+    link.appendChild(sajatAvatar(nev));
+    li.appendChild(link);
     return li;
 }
 
@@ -256,10 +259,10 @@ function profilSorKirajzolasa(drawer, user, nev) {
     const hely = drawer.querySelector('.drawer-profil-hely');
     hely.replaceChildren();
     if (!user) return;
-    const gomb = document.createElement('button');
-    gomb.type = 'button';
-    gomb.className = 'drawer-profil';
-    gomb.dataset.profilNyitas = '';
+    const link = document.createElement('a');
+    link.className = 'drawer-profil';
+    link.href = ut(PROFIL);
+    link.draggable = false;
     const szoveg = document.createElement('span');
     szoveg.className = 'drawer-profil-szoveg';
     const nevElem = document.createElement('b');
@@ -272,8 +275,8 @@ function profilSorKirajzolasa(drawer, user, nev) {
     nyil.className = 'drawer-nyil';
     nyil.setAttribute('aria-hidden', 'true');
     nyil.textContent = '›';
-    gomb.append(sajatAvatar(nev), szoveg, nyil);
-    hely.appendChild(gomb);
+    link.append(sajatAvatar(nev), szoveg, nyil);
+    hely.appendChild(link);
 }
 
 // ---------- A "Több" kártya nyitása, zárása, lehúzása ----------
@@ -345,11 +348,7 @@ function fiokBekotese(drawer) {
             e.stopPropagation();
             return;
         }
-        if (e.target.closest('[data-profil-nyitas]')) {
-            fiokBezar();
-            return;
-        }
-        const link = e.target.closest('.drawer-list a');
+        const link = e.target.closest('.drawer-list a, .drawer-profil');
         if (!link || !fiokBejegyzes || history.state?.[FIOK_ALLAPOT] !== fiokBejegyzes || e.ctrlKey || e.metaKey || e.shiftKey) return;
         e.preventDefault();
         location.replace(link.href);

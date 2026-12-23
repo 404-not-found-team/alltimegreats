@@ -23,6 +23,7 @@ export const UJDONSAGOK = [
             'Tartozások: új csoportnál lépésről lépésre útmutató, és ha mindenki fizetett, „Minden rendezve” jelzés',
             'Képek: hónapok szerinti mozaik; egy képre bökve megnézheted nagyban és el is mentheted',
             'Tabella: új kinézet, a + gombbal vehetsz fel meccset és játékot, és egy játékhoz bármennyi meccset rögzíthettek',
+            'Profil: minden beállítás egy oldalon, lenyitható sorokkal: a csoportod, a neved, a színed, a téma, a nyelv és az értesítések',
             'Üres oldalak: egy kártya megmutatja, mivel kezdhettek; a népszerű számlálók és játékok egy bökéssel felvehetők',
         ],
         en: [
@@ -43,6 +44,7 @@ export const UJDONSAGOK = [
             'Debts: a step-by-step guide for new groups, and an “All settled” banner when nobody owes anything',
             'Pictures: a mosaic for each month; tap a picture to view it large or save it',
             'Standings: a new look; add matches and games with the + button, and record as many matches per game as you like',
+            'Profile: every setting on one page with rows that open in place: your group, name, colour, theme, language and notifications',
             'Empty pages: a card shows how to start, and popular counters and games can be added with one tap',
         ],
         de: [
@@ -63,6 +65,7 @@ export const UJDONSAGOK = [
             'Schulden: eine Schritt-für-Schritt-Anleitung für neue Gruppen und „Alles beglichen“, wenn niemand etwas schuldet',
             'Bilder: ein Mosaik für jeden Monat; tippe auf ein Bild, um es groß zu sehen oder zu speichern',
             'Tabelle: neues Aussehen; Partien und Spiele fügst du mit + hinzu, und pro Spiel sind beliebig viele Partien möglich',
+            'Profil: alle Einstellungen auf einer Seite mit aufklappbaren Zeilen: Gruppe, Name, Farbe, Design, Sprache und Benachrichtigungen',
             'Leere Seiten: eine Karte zeigt, wie ihr anfangt; beliebte Zähler und Spiele sind mit einem Tipp hinzugefügt',
         ],
     },

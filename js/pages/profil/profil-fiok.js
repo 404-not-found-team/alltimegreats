@@ -1,44 +1,33 @@
-import { getState, onChange, signOut, deleteMyAccount, callRpc } from '../hitelesites.js';
-import { torolCsoportKepei } from '../segedek/csoport-kepek.js';
-import { updateMyDisplayName } from '../admin-muveletek.js';
-import { debounce } from '../segedek/keslelteto.js';
-import { fokuszAllit } from '../segedek/modal-fokusz.js';
-import { leiratkozas } from './ertesitesek.js';
-import { ut } from '../segedek/utvonal.js';
+// Profil oldal: a fejléc (név, e-mail, csoport), a Név sor, a csatlakozás, a kijelentkezés és a fiók törlése.
+import { getState, onChange, signOut, deleteMyAccount, callRpc } from '../../hitelesites.js';
+import { torolCsoportKepei } from '../../segedek/csoport-kepek.js';
+import { updateMyDisplayName } from '../../admin-muveletek.js';
+import { debounce } from '../../segedek/keslelteto.js';
+import { fokuszAllit } from '../../segedek/modal-fokusz.js';
+import { leiratkozas } from '../../settings/ertesitesek.js';
+import { ut } from '../../segedek/utvonal.js';
 
-// A profil menü kis kártya: gépen a menüsáv profilgombja alatt nyílik le, telefonon a "Több" kártya
-// helyén, a sáv fölött (modals.css .profil-lenyilo). A Beállítások / Csoport adatok ‹ gombja is ezzel
-// nyitja vissza (beallitasok-modal.js).
-export function profilMenuNyitas() {
-  const modal = document.getElementById('profile-modal');
-  if (!modal) return;
-  modal.hidden = false;
-  fokuszAllit(modal);
-}
-
-export function initProfileModal() {
+export function initFiok() {
   const get = id => document.getElementById(id);
-
-  const profileModal = get('profile-modal');
-  const groupDetailsModal = get('group-details-modal');
-  const settingsModal = get('settings-modal');
-  const authModal = get('auth-modal');
 
   const STATUS_OSZTALY = { '#ef4444': 'status-hiba', '#10b981': 'status-ok', '#3b82f6': 'status-info' };
   const setStatus = (msg, color = '') => {
     const s = get('profile-details-status');
-    if (s) { s.textContent = msg || ''; s.className = STATUS_OSZTALY[color] || ''; }
+    if (s) { s.textContent = msg || ''; s.className = `pr-allapot ${STATUS_OSZTALY[color] || ''}`; }
   };
   const setNameStatus = (msg, color = '') => {
     const s = get('own-name-status');
     if (s) { s.textContent = msg || ''; s.className = `beall-mezo-allapot ${STATUS_OSZTALY[color] || ''}`; }
   };
 
+  let utolsoMentettNev = null;
   function fill() {
     const s = getState();
-    if (get('profile-display-name')) get('profile-display-name').textContent = s.displayName || tr('no_name', 'Nincs név');
-    if (get('profile-display-email')) get('profile-display-email').textContent = s.user?.email || '';
-    if (get('profile-group-name')) get('profile-group-name').textContent = s.group?.group_name || '';
+    const nev = s.displayName || tr('no_name', 'Nincs név');
+    get('pr-avatar').textContent = nev.charAt(0).toUpperCase();
+    get('pr-nev').textContent = nev;
+    get('pr-nev-ertek').textContent = nev;
+    get('pr-adatok').textContent = [s.user?.email, s.group?.group_name].filter(Boolean).join(' · ');
 
     // A saját név mezőt csak akkor írjuk felül, ha épp nem gépelünk bele (pl. egy másik fülön módosult)
     const ownName = get('own-name-input');
@@ -46,43 +35,17 @@ export function initProfileModal() {
       ownName.value = s.displayName || '';
       utolsoMentettNev = s.displayName || '';
     }
-
-    // Csoportfüggő menüpontok
-    const hasGroup = !!s.group;
-    if (get('open-group-details-btn')) get('open-group-details-btn').hidden = !hasGroup;
-    if (get('open-join-group-btn')) get('open-join-group-btn').hidden = hasGroup;
   }
 
   onChange(fill);
+  fill();
 
-  // Profil megnyitása
-  document.addEventListener('click', (e) => {
-    if (e.target.closest?.('#open-profile-modal-btn, [data-profil-nyitas]')) {
-      fill();
-      profilMenuNyitas();
-    }
+  get('open-join-group-btn').addEventListener('click', () => {
+    const ablak = get('auth-modal');
+    ablak.hidden = false;
+    fokuszAllit(ablak);
   });
 
-  // Navigáció az al-ablakokba
-  get('open-group-details-btn')?.addEventListener('click', () => {
-    profileModal.hidden = true;
-    groupDetailsModal.hidden = false;
-    fokuszAllit(groupDetailsModal);
-  });
-  get('open-join-group-btn')?.addEventListener('click', () => {
-    profileModal.hidden = true;
-    authModal.hidden = false;
-    fokuszAllit(authModal);
-  });
-  // A Beállításokban van a Fiók rész is (név, e-mail, fiók törlése)
-  get('open-settings-btn')?.addEventListener('click', () => {
-    fill();
-    setStatus('');
-    setNameStatus('');
-    profileModal.hidden = true;
-    settingsModal.hidden = false;
-    fokuszAllit(settingsModal);
-  });
   // Kijelentkezés
   get('logout-btn')?.addEventListener('click', async () => {
     if (!await goatsAblak.megerosites(tr('confirm_logout', 'Biztosan ki szeretnél jelentkezni?'), { gomb: tr('logout', 'Kijelentkezés') })) return;
@@ -96,7 +59,6 @@ export function initProfileModal() {
   // Mentés előtt egy gyors (kb. 400 ms) kényelmi ellenőrzés fut az is_display_name_available
   // RPC-vel ("van-e már ilyen nevű tag a csoportomban?") — a valódi védelem a szerveren (trigger)
   // van, ez csak előre jelez, hogy ne kelljen a trigger hibájára (alert) várni.
-  let utolsoMentettNev = null;
   let ellenorzesSorszam = 0;
   async function mentNevet() {
     const input = get('own-name-input');

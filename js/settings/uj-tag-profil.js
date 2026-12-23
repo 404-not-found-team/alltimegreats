@@ -97,7 +97,7 @@ export function ujTagProfilFelajanlas(state) {
 
     setTimeout(() => {
         if (document.getElementById('tos-ujraelfogadas-modal')?.hidden === false) return;
-        jelolesTorles(); // egyszer jelenik meg; a nevet és a színt később a Beállításokban / a Tabellán is állíthatja
+        jelolesTorles(); // egyszer jelenik meg; a nevet és a színt később a Profil oldalon is állíthatja
         ablak.hidden = false;
         document.body.classList.add('utp-nyitva');
         fokuszAllit(ablak);

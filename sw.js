@@ -1,6 +1,6 @@
 // Cache verzió: minden éles kiadás után EMELD (pl. 'goats-v8'), hogy a felhasználók
 // eszközén a régi, lecserélt fájlok biztosan frissüljenek.
-const CACHE_NEV = 'goats-v255';
+const CACHE_NEV = 'goats-v256';
 
 // Az italok rétegképei (a ?v= verzióval együtt) külön, tartós tárba kerülnek: onnan azonnal jönnek,
 // nem kérjük le őket újra minden megnyitáskor, és a CACHE_NEV emelésekor sem törlődnek (az activate a
@@ -124,22 +124,18 @@ const KOZOS_JS = [
     'js/segedek/utvonal.js',
 ];
 
-// Közös felületelemek: menü és a beállítások ablak (js/settings/)
+// Közös felületelemek: menü, belépés, értesítés, nyelv (js/settings/)
 const KOZOS_ELEMEK = [
     'js/nav-bar.js',
     'js/beallitasok-modal.js',
     'js/settings/beallitasok-sablonok.js',
     'js/settings/belepes-modal.js',
-    'js/settings/csoport-adatok.js',
+    'js/settings/sajat-avatar.js',
     'js/settings/ertesites-felajanlas.js',
     'js/settings/uj-tag-profil.js',
-    'js/settings/sajat-szin.js',
     'js/segedek/szin-pottyok.js',
     'js/settings/ertesitesek.js',
-    'js/settings/google-naptar.js',
     'js/settings/nyelv-valaszto.js',
-    'js/settings/profil-modal.js',
-    'js/settings/tema-valaszto.js',
     'js/settings/tos-ujraelfogadas.js',
 ];
 
@@ -188,6 +184,17 @@ const TARTOZASOK = [
     'js/pages/tartozasok/tartozasok-elosztas.js',
     'js/pages/tartozasok/tartozasok-adat.js',
     'js/pages/tartozasok/tartozasok-egyenlites.js',
+];
+
+const PROFIL = [
+    'profil/',
+    'css/pages/profil.css',
+    'js/pages/profil/profil.js',
+    'js/pages/profil/profil-fiok.js',
+    'js/pages/profil/profil-csoport.js',
+    'js/pages/profil/profil-szin.js',
+    'js/pages/profil/profil-tema.js',
+    'js/pages/profil/profil-naptar.js',
 ];
 
 const TERVEK = [
@@ -263,6 +270,7 @@ const ELOGYORSITOTT = [
     ...FOOLDAL,
     ...RANGLISTA,
     ...TARTOZASOK,
+    ...PROFIL,
     ...TERVEK,
     ...KEPEK,
     ...HANYNAPJA,

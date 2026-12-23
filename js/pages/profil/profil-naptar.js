@@ -1,4 +1,4 @@
-// A csoport eseményeinek szinkronja a Google Naptárba (be/ki kapcsoló a beállításokban).
+// A csoport eseményeinek szinkronja a Google Naptárba (be/ki kapcsoló a Profil oldalon).
 // - Bekapcsoláskor egy sor kerül a naptar_szinkron táblába (csak a saját sorát látja és kezeli mindenki).
 // - A többit a szerver végzi: egy adatbázis-trigger meghívja a supabase/functions/naptar-szinkron függvényt,
 //   ami megosztja a csoport Google-naptárát a felhasználó (Google-fiókos) e-mail címével. A Google e-mailt küld,
@@ -6,8 +6,8 @@
 // - Kikapcsoláskor a sor törlődik, a szerver visszavonja a megosztást.
 // - Globálisan kapcsolható (admin oldal: funkcio_google_naptar). Kikapcsolva csak az látja a kapcsolót, akinél
 //   már be van kapcsolva (hogy ki tudja kapcsolni); az új bekapcsolást a szerver is tiltja. A developerre nem vonatkozik.
-import { funkcioEngedelyezett } from '../hitelesites.js';
-import { hibaVan } from '../supabase_hibakezeles.js';
+import { funkcioEngedelyezett } from '../../hitelesites.js';
+import { hibaVan } from '../../supabase_hibakezeles.js';
 
 const kliens = () => window._supabase || null;
 
