@@ -38,7 +38,7 @@
     // A nyers sorok lekérése (beállítás nélkül), hogy más lekérdezésekkel párhuzamosan futhasson
     async function lekeres(client) {
         const { data, error } = await client
-            .from('ital_kategoriak')
+            .schema('ital').from('kategoriak')
             .select('id, kod, nev, szulo_id, sorrend, szabaly_marka, szabaly_nev, ikon, recept, kiszereles, alkoholos, zero_szuro');
         if (error) throw error;
         return data || [];

@@ -26,7 +26,7 @@ const blank = () => ({
   group: null,       // { id, group_code, group_name }
   groupRole: null,   // 'admin' | 'member'
   members: [],       // [{ user_id, display_name, group_role, avatar_url }]
-  beallitasok: {},   // globális kapcsolók (public.app_kapcsolok): { kulcs: boolean }, FELADAT15
+  beallitasok: {},   // globális kapcsolók (rendszer.kapcsolok): { kulcs: boolean }, FELADAT15
   allapotHiba: false, // igaz, ha a profil/csoport lekérdezése hibázott: a group=null ekkor NEM jelenti biztosan, hogy nincs csoportja
   offline: false,     // igaz, ha a legutóbbi frissítés hálózati hiba miatt nem sikerült (az utoljára látott adatok látszanak)
 });
@@ -138,7 +138,7 @@ async function applyPendingTos() {
 // vesszük át), így az admin oldalon végzett változás a következő oldalbetöltéskor már érvényes.
 // Hiba esetén null: a korábbi (vagy üres = minden engedélyezett) állapot marad, a szerver úgyis dönt.
 async function kapcsolokBetoltese() {
-  const { data, error } = await client.from('app_kapcsolok').select('kulcs, ertek');
+  const { data, error } = await client.schema('rendszer').from('kapcsolok').select('kulcs, ertek');
   if (error) {
     console.warn('A globális kapcsolók nem tölthetők be:', error.message);
     return null;
@@ -164,12 +164,13 @@ function taroltSession() {
   }
 }
 
-// A tagok profilképének címe (profiles.avatar_url, belépéskor a Google-fiókból). Nem várunk rá: addig a
+// A tagok profilképének címe (fiok.profilok.kep_url, belépéskor a Google-fiókból). Nem várunk rá: addig a
 // nevek kezdőbetűje látszik, és csak akkor szólunk az oldalnak, ha változott valami.
 async function profilkepekFrissitese() {
   const tagok = state.members;
   if (!tagok?.length) return;
-  const { data, error } = await client.from('profiles').select('id, avatar_url').in('id', tagok.map(m => m.user_id));
+  const { data, error } = await client.schema('fiok').from('profilok')
+    .select('id, avatar_url:kep_url').in('id', tagok.map(m => m.user_id));
   if (error || state.members !== tagok) return; // közben új taglista jött, vagy kijelentkezett
   const kepek = new Map(data.map(p => [p.id, p.avatar_url]));
   if (tagok.every(m => (kepek.get(m.user_id) ?? null) === m.avatar_url)) return;
@@ -203,13 +204,13 @@ export async function refresh() {
   // A taglista (list_group_members a hívó saját csoportját adja) a csoport lekérdezésével párhuzamosan
   // fut, nem utána: első belépéskor ez egy teljes hálózati kört spórol meg
   const [profileRes, memberRes, kapcsoloRes, tagokRes] = await Promise.all([
-    client.from('profiles')
-      .select('id, display_name, system_role, tos_version')
+    client.schema('fiok').from('profilok')
+      .select('id, display_name:nev, system_role:rendszer_szerep, tos_version:aszf_verzio')
       .eq('id', session.user.id)
       .maybeSingle(),
-    client.from('group_members')
-      .select('group_role, groups(id, group_code, group_name)')
-      .eq('user_id', session.user.id)
+    client.schema('csoport').from('tagok')
+      .select('group_role:szerep, groups:csoportok(id, group_code:meghivo_kod, group_name:nev)')
+      .eq('felhasznalo_id', session.user.id)
       .maybeSingle(),
     kapcsolokBetoltese(),
     client.rpc('list_group_members'),

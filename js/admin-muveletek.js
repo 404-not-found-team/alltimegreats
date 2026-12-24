@@ -16,7 +16,7 @@ async function run(fn) {
 }
 
 // 1. Saját becenév frissítése. A hossz 2–30 karakter (lásd FELADAT8 2. pont); a tényleges
-// egyediség-védelem a profiles táblán lévő trigger, ez a hívás attól még elbukhat (ha ütközik).
+// egyediség-védelem a fiok.profilok táblán lévő trigger, ez a hívás attól még elbukhat (ha ütközik).
 export function updateMyDisplayName(newDisplayName) {
   const name = (newDisplayName || '').trim();
   if (name.length < 2 || name.length > 30) {
@@ -27,8 +27,8 @@ export function updateMyDisplayName(newDisplayName) {
   if (!userId) return Promise.resolve(false);
 
   return run(async () => {
-    // Csak a display_name oszlop írható (oszlopszintű jog), az RLS csak a saját sort engedi
-    const { error } = await client.from('profiles').update({ display_name: name }).eq('id', userId);
+    // Csak a nev és a nyelv oszlop írható (oszlopszintű jog), az RLS csak a saját sort engedi
+    const { error } = await client.schema('fiok').from('profilok').update({ nev: name }).eq('id', userId);
     if (error) throw error;
   });
 }

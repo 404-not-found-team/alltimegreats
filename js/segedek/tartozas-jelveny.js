@@ -7,9 +7,9 @@ import { hibaVan } from '../supabase_hibakezeles.js';
 import { betolt } from './adat-gyorsitotar.js';
 
 async function nyitottTetelek(groupId, userId) {
-    const { count, error } = await client.from('tartozasok_allapot')
+    const { count, error } = await client.schema('penz').from('tartozasok_allapota')
         .select('id', { count: 'exact', head: true })
-        .eq('group_id', groupId)
+        .eq('csoport_id', groupId)
         .eq('ados_id', userId)
         .eq('rendezve', false);
     if (hibaVan(error, 'a nyitott tartozások számolásakor')) return undefined;

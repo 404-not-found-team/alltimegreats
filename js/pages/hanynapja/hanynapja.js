@@ -1,4 +1,4 @@
-// Hány napja: a saját számlálóid és a csoporttársak megosztott számlálói (public.hanynapja).
+// Hány napja: a saját számlálóid és a csoporttársak megosztott számlálói (hanynapja.szamlalok).
 // Minden számlálót a csoport is lát (lathato_csoportnak = true, ez az alapérték); a jogosultságot
 // az RLS dönti el: a sajátod módosítható, a csoporttársakéi csak olvashatók.
 //

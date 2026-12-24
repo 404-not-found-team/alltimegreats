@@ -59,12 +59,12 @@ const JELENTES_OK: Record<string, Record<Nyelv, string>> = {
 
 async function nevek(idk: string[]): Promise<Map<string, string>> {
     if (idk.length === 0) return new Map();
-    const { data } = await admin.from('profiles').select('id, display_name').in('id', idk);
+    const { data } = await admin.schema('fiok').from('profilok').select('id, display_name:nev').in('id', idk);
     return new Map((data || []).map(p => [p.id, p.display_name || '?']));
 }
 
 async function developerek(): Promise<string[]> {
-    const { data } = await admin.from('profiles').select('id').eq('system_role', 'developer');
+    const { data } = await admin.schema('fiok').from('profilok').select('id').eq('rendszer_szerep', 'developer');
     return (data || []).map(p => p.id);
 }
 
@@ -72,8 +72,8 @@ async function developerek(): Promise<string[]> {
 type Kuldendo = { userId: string; uzenet: (nyelv: Nyelv) => Uzenet };
 
 async function tartozasok(idk: number[]): Promise<Kuldendo[]> {
-    const { data, error } = await admin.from('tartozasok')
-        .select('id, miert, mennyiert, hitelezo_id, ados_id, felvette_id').in('id', idk);
+    const { data, error } = await admin.schema('penz').from('tartozasok')
+        .select('id, miert:leiras, mennyiert:osszeg, hitelezo_id, ados_id, felvette_id:letrehozo_id').in('id', idk);
     if (error) throw error;
     const sorok = (data || []).filter(t => t.ados_id && t.ados_id !== t.felvette_id);
     const nevTar = await nevek([...new Set(sorok.map(t => t.hitelezo_id).filter(Boolean))]);
@@ -96,7 +96,7 @@ async function tartozasok(idk: number[]): Promise<Kuldendo[]> {
 }
 
 async function jelentesek(idk: string[]): Promise<Kuldendo[]> {
-    const { data, error } = await admin.from('jelentesek').select('id, ok, cel_tipus').in('id', idk);
+    const { data, error } = await admin.schema('rendszer').from('jelentesek').select('id, ok, cel_tipus').in('id', idk);
     if (error) throw error;
     const cimzettek = await developerek();
     return (data || []).flatMap(j => cimzettek.map(userId => ({
@@ -114,7 +114,7 @@ async function jelentesek(idk: string[]): Promise<Kuldendo[]> {
 }
 
 async function italok(idk: number[]): Promise<Kuldendo[]> {
-    const { data, error } = await admin.from('italok').select('id, nev, jovahagyva, javasolta_id').in('id', idk);
+    const { data, error } = await admin.schema('ital').from('katalogus').select('id, nev, jovahagyva, javasolta_id:letrehozo_id').in('id', idk);
     if (error) throw error;
     const varakozok = (data || []).filter(i => !i.jovahagyva);
     if (varakozok.length === 0) return [];
@@ -135,7 +135,7 @@ type SablonNev = { nev: string; nev_en: string | null; nev_de: string | null };
 const sablonNev = (s: SablonNev, ny: Nyelv) => (ny === 'en' ? s.nev_en : ny === 'de' ? s.nev_de : null) || s.nev;
 
 async function hnSablonok(idk: string[]): Promise<Kuldendo[]> {
-    const { data, error } = await admin.from('hanynapja_sablonok').select('id, nev, nev_en, nev_de, jovahagyva, javasolta_id').in('id', idk);
+    const { data, error } = await admin.schema('hanynapja').from('sablonok').select('id, nev, nev_en, nev_de, jovahagyva, javasolta_id:letrehozo_id').in('id', idk);
     if (error) throw error;
     const sorok = data || [];
     const fuggok = sorok.filter(s => !s.jovahagyva);
@@ -190,13 +190,13 @@ function merfoldkoFelirat(nap: number): { hu: string; en: string; de: string } |
 }
 
 async function hanynapja(idk: string[]): Promise<Kuldendo[]> {
-    const { data, error } = await admin.from('hanynapja').select('id, user_id, mit, sablon_id, ertesitett_merfoldko').in('id', idk);
+    const { data, error } = await admin.schema('hanynapja').from('szamlalok').select('id, user_id:felhasznalo_id, mit:nev, sablon_id, ertesitett_merfoldko').in('id', idk);
     if (error) throw error;
     const sorok = (data || []).filter(h => merfoldkoFelirat(h.ertesitett_merfoldko));
     // a sablonos számláló neve a címzett nyelvén
     const sablonIdk = [...new Set(sorok.map(h => h.sablon_id).filter(Boolean))];
     const { data: sablonSorok } = sablonIdk.length
-        ? await admin.from('hanynapja_sablonok').select('id, nev, nev_en, nev_de').in('id', sablonIdk)
+        ? await admin.schema('hanynapja').from('sablonok').select('id, nev, nev_en, nev_de').in('id', sablonIdk)
         : { data: [] };
     const sablonTar = new Map((sablonSorok || []).map(s => [s.id, s]));
     return sorok.map(h => {
@@ -225,8 +225,8 @@ const datumSzoveg = (datum: string, nyelv: Nyelv) => {
 };
 
 async function esemenyek(idk: string[]): Promise<Kuldendo[]> {
-    const { data, error } = await admin.from('esemenyek')
-        .select('id, cim, datum, group_id, felvette_id').in('id', idk);
+    const { data, error } = await admin.schema('program').from('esemenyek')
+        .select('id, cim, datum:kezdo_datum, group_id:csoport_id, felvette_id:letrehozo_id').in('id', idk);
     if (error) throw error;
     const sorok = data || [];
     if (sorok.length === 0) return [];
@@ -234,7 +234,7 @@ async function esemenyek(idk: string[]): Promise<Kuldendo[]> {
     // csoport -> a csoport tagjai
     const csoportIdk = [...new Set(sorok.map(e => e.group_id).filter(Boolean))];
     const { data: tagsagok, error: tHiba } = csoportIdk.length
-        ? await admin.from('group_members').select('group_id, user_id').in('group_id', csoportIdk)
+        ? await admin.schema('csoport').from('tagok').select('group_id:csoport_id, user_id:felhasznalo_id').in('csoport_id', csoportIdk)
         : { data: [], error: null };
     if (tHiba) throw tHiba;
     const csoportTagjai = new Map<string, string[]>();
@@ -319,7 +319,7 @@ async function kuldes(lista: Kuldendo[]) {
     if (userIdk.length === 0) return { kuldve: 0, torolve: 0 };
     const [{ data: feliratkozasok }, { data: profilok }, { data: tokenek }] = await Promise.all([
         admin.from('push_feliratkozasok').select('id, user_id, endpoint, p256dh, auth, nyelv').in('user_id', userIdk),
-        admin.from('profiles').select('id, language').in('id', userIdk),
+        admin.schema('fiok').from('profilok').select('id, language:nyelv').in('id', userIdk),
         fcmFiok ? admin.from('push_tokenek').select('id, user_id, token, nyelv').in('user_id', userIdk) : Promise.resolve({ data: [] }),
     ]);
     const fiokNyelv = new Map((profilok || []).map(p => [p.id, p.language]));
