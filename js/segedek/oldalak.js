@@ -1,6 +1,6 @@
 // Az alkalmazás oldalai egy helyen (FELADAT15): a nav-bar és az admin oldal is ezt használja.
 // - kulcs: az oldal azonosítója (a globális kapcsolók és a nav-bar használja)
-// - kapcsolo: a globális kapcsoló kulcsa a public.app_kapcsolok táblában (null = nem kapcsolható)
+// - kapcsolo: a globális kapcsoló kulcsa a rendszer.kapcsolok táblában (null = nem kapcsolható)
 // - fo: a sávban mindig látszik (a többi telefonon a "Több" kártyán, gépen a sávban)
 // - leiras: egy rövid sor a név alatt a "Több" kártyán
 // - publikus: csoport nélkül (kijelentkezve) is látszik

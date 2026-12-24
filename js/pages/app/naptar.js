@@ -1,4 +1,4 @@
-// Kezdőlap: a csoport közös naptára (Supabase "esemenyek" tábla). Telefonon az aktuális hét látszik, a hónap
+// Kezdőlap: a csoport közös naptára (Supabase, program.esemenyek tábla). Telefonon az aktuális hét látszik, a hónap
 // nevére bökve az egész hónap nyílik ki (lapozható); gépen a hónap alapból nyitva van. Az események pöttyök
 // a napokon a saját színükkel. Egy napra bökve alatta annak a napnak az eseményei (alapból a mai); egy
 // eseményre bökve szerkeszthető vagy törölhető, a "Új esemény" a kiválasztott napra vesz fel újat.
@@ -14,6 +14,9 @@ import { szinOsztaly } from '../../segedek/szin-pottyok.js';
 // az események választható színei (a natív appéval azonosak), az első az alap
 const ESEMENY_SZINEK = ['#6366f1', '#ec4899', '#f59e0b', '#22c55e', '#ef4444', '#14b8a6'];
 const POTTYOK = 3; // egy napon legfeljebb ennyi pötty látszik
+
+// Az esemény mezői az app nevein (app neve:oszlop neve)
+const ESEMENY_MEZOK = 'id, cim, datum:kezdo_datum, szin, veg_datum, kezdo_ido, veg_ido';
 
 let esemenyekListaja = [];
 let aktivEsemeny = null;
@@ -32,7 +35,7 @@ async function indit() {
     if (!group) return;
     // előbb az utoljára látott események (azonnal), majd a friss lista a háttérben
     await betolt('esemenyek', async () => {
-        const { data, error } = await client.from('esemenyek').select('*').eq('group_id', group.id);
+        const { data, error } = await client.schema('program').from('esemenyek').select(ESEMENY_MEZOK).eq('csoport_id', group.id);
         return hibaVan(error, 'az események betöltésekor') ? undefined : data || [];
     }, (adat) => {
         esemenyekListaja = adat;
@@ -335,8 +338,8 @@ async function modositEsemeny() {
 
     try {
         const { error } = await client
-            .from('esemenyek')
-            .update({ cim: ujCim, datum: ujDatum, szin: valasztottSzin('szerkeszt-esemeny'), ...ido })
+            .schema('program').from('esemenyek')
+            .update({ cim: ujCim, kezdo_datum: ujDatum, szin: valasztottSzin('szerkeszt-esemeny'), ...ido })
             .eq('id', aktivEsemeny.id);
 
         if (hibaVan(error, 'az esemény módosításakor')) {
@@ -371,22 +374,22 @@ async function mentUjEsemeny() {
     if (ido.hiba) return goatsAblak.toast(ido.hiba, 'hiba');
 
     const ujEsemeny = {
-        group_id: groupId,
+        csoport_id: groupId,
         cim: cimInput.value.trim(),
-        datum: datumInput.value,
+        kezdo_datum: datumInput.value,
         szin: valasztottSzin('esemeny'),
         ...ido
     };
 
     const { data, error } = await client
-        .from('esemenyek')
+        .schema('program').from('esemenyek')
         .insert([ujEsemeny])
-        .select();
+        .select(ESEMENY_MEZOK);
 
     if (hibaVan(error, 'az esemény mentésekor', tr('err_saving', 'Nem sikerült menteni. Próbáld újra.'))) return;
 
     if (data) esemenyekListaja.push(data[0]);
-    napraAll(ujEsemeny.datum); // a naptár az új esemény napját mutassa
+    napraAll(ujEsemeny.kezdo_datum); // a naptár az új esemény napját mutassa
     kezdoLepesKesz('program');
 
     cimInput.value = '';
@@ -399,7 +402,7 @@ async function mentUjEsemeny() {
 
 async function torolEsemeny(id) {
     const { error } = await client
-        .from('esemenyek')
+        .schema('program').from('esemenyek')
         .delete()
         .eq('id', id);
 

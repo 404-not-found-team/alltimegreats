@@ -1,6 +1,7 @@
 // GoatsGame – adatréteg: minden Supabase-művelet itt van, a felülethez nem nyúl.
-// Táblák: goatgame_jatekok (csoport játékai), goatgame_meccsek (lejátszott meccsek, a játékhoz kötve),
-// goatgame_pontok (meccsenként és játékosonként egy pont), goatgame_szinek (játékosszínek csoportonként).
+// Táblák: tabella.jatekok (csoport játékai), tabella.meccsek (lejátszott meccsek, a játékhoz kötve),
+// tabella.pontok (meccsenként és játékosonként egy pont), public.goatgame_szinek (játékosszínek csoportonként).
+// A lekérdezés az oszlopokat az app megszokott mezőneveire fordítja (app neve:oszlop neve).
 // Hiba esetén a hibaVan naplóz; mivel a felület a hibaüzenetet (error.message) is kiírja,
 // a módosítások magát a hibát adják vissza (sikernél null), ahol új adat is jön, ott { data, error }-t.
 import { client } from '../../supabase-client.js';
@@ -11,10 +12,10 @@ import { hibaVan } from '../../supabase_hibakezeles.js';
 export async function tabellaLekerese(groupId) {
     const [szinRes, jatekRes] = await Promise.all([
         client.from('goatgame_szinek').select('user_id, szin').eq('group_id', groupId),
-        client.from('goatgame_jatekok')
-            .select('id, nev, szin, created_at, goatgame_meccsek(id, created_at, goatgame_pontok(user_id, pont))')
-            .eq('group_id', groupId)
-            .order('created_at', { ascending: true }),
+        client.schema('tabella').from('jatekok')
+            .select('id, nev, szin, created_at:letrehozva, goatgame_meccsek:meccsek(id, created_at:letrehozva, goatgame_pontok:pontok(user_id:felhasznalo_id, pont))')
+            .eq('csoport_id', groupId)
+            .order('letrehozva', { ascending: true }),
     ]);
 
     hibaVan(szinRes.error, 'a színek betöltésekor');
@@ -25,8 +26,8 @@ export async function tabellaLekerese(groupId) {
 // Az új játék sora is kell a hívónak (az id-ja), ezért az adatot és a hibát is visszaadja
 export async function jatekFelvetele(groupId, nev, szin) {
     const { data, error } = await client
-        .from('goatgame_jatekok')
-        .insert({ group_id: groupId, nev, szin })
+        .schema('tabella').from('jatekok')
+        .insert({ csoport_id: groupId, nev, szin })
         .select('id, nev, szin')
         .single();
     hibaVan(error, 'a játék mentésekor');
@@ -50,14 +51,14 @@ export async function meccsModositasa(meccsId, pontok) {
 }
 
 export async function meccsTorlese(meccsId) {
-    const { error } = await client.from('goatgame_meccsek').delete().eq('id', meccsId);
+    const { error } = await client.schema('tabella').from('meccsek').delete().eq('id', meccsId);
     hibaVan(error, 'a meccs törlésekor');
     return error;
 }
 
 // A meccsek és a pontok az adatbázisban kaszkádoltan törlődnek a játékkal együtt
 export async function jatekTorlese(jatekId) {
-    const { error } = await client.from('goatgame_jatekok').delete().eq('id', jatekId);
+    const { error } = await client.schema('tabella').from('jatekok').delete().eq('id', jatekId);
     hibaVan(error, 'a játék törlésekor');
     return error;
 }

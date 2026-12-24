@@ -1,7 +1,7 @@
 // Developer oldal (developer/), csak developernek (FELADAT15).
 // - Belépő védelem: session nélkül index.html, nem developernek app.html (location.replace),
 //   a developer oldal adatai addig nem töltődnek be. A profil későbbi változásakor (onChange) is.
-// - Globális kapcsolók: public.app_kapcsolok; mentés a developer_beallitas_mentese RPC-vel, amit a
+// - Globális kapcsolók: rendszer.kapcsolok; mentés a developer_beallitas_mentese RPC-vel, amit a
 //   szerver is ellenőriz (csak developer). Hiba esetén a kapcsoló visszaáll.
 // - Italjavaslatok: js/pages/developer-javaslatok.js; italkategóriák: js/pages/developer-kategoriak.js;
 //   statisztika: js/pages/developer/developer-statisztika.js.

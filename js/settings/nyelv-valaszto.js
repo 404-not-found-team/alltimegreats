@@ -1,4 +1,4 @@
-// Nyelvválasztó a Profil oldalon (szöveges fülek) + a választás szinkronizálása a fiókkal (public.profiles.language).
+// Nyelvválasztó a Profil oldalon (szöveges fülek) + a választás szinkronizálása a fiókkal (fiok.profilok.nyelv).
 // Maga a nyelvváltás a js/segedek/nyelv.js-ben van (window.goatsNyelv), ami minden oldalon fut.
 // - Amíg senki nem választott, a nyelvet a készülék (böngésző/telefon) beállítása adja magától, és az
 //   látszik kiválasztva; a fiókban ilyenkor nincs nyelv (null).
@@ -29,14 +29,14 @@ async function felhasznaloId() {
 async function mentesFiokba(kod) {
     const userId = await felhasznaloId();
     if (!userId) return;
-    const { error } = await kliens().from('profiles').update({ language: kod }).eq('id', userId);
+    const { error } = await kliens().schema('fiok').from('profilok').update({ nyelv: kod }).eq('id', userId);
     hibaVan(error, 'a nyelv fiókba mentésekor');
 }
 
 async function szinkronFiokkal() {
     const userId = await felhasznaloId();
     if (!userId) return;
-    const { data, error } = await kliens().from('profiles').select('language').eq('id', userId).maybeSingle();
+    const { data, error } = await kliens().schema('fiok').from('profilok').select('language:nyelv').eq('id', userId).maybeSingle();
     if (hibaVan(error, 'a fiók nyelvének lekérdezésekor')) return;
     const fiokNyelve = NYELVEK.some(n => n.id === data?.language) ? data.language : null;
     if (nyelv()?.automatikus()) {

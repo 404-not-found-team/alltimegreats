@@ -13,7 +13,7 @@ export const allapot = {
     sajatSzuro: ujSajatSzuro(), // { kategoriak_ki: [kod], zero: {fokod: 'mind'|'zero'|'nem_zero'} }
     // Pontozás: mindenki a saját szavazatát adja (S–D), a csoport szintje az átlag (az adatbázis számolja)
     nezet: 'csoport',            // 'csoport' | 'sajat' – melyik ranglista látszik (localStorage-ban megjegyezve)
-    csoportHelyek: new Map(),    // 'ital-12' -> 'A' | 'forras' (public.ital_csoport_szintek)
+    csoportHelyek: new Map(),    // 'ital-12' -> 'A' | 'forras' (ital.csoport_szintek)
     szavazatok: [],              // [{ ital_id, user_id, tier }] a csoport összes szavazata
 };
 
