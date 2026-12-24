@@ -1,34 +1,86 @@
+/* Betű: Barlow (OFL, css/kulso/barlow/OFL.txt), a saját gépünkről, két részletben: alap latin és ő, ű */
+@font-face {
+    font-family: Barlow;
+    font-weight: 400;
+    font-display: swap;
+    src: url("../kulso/barlow/barlow-latin-ext-400-normal.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+    font-family: Barlow;
+    font-weight: 400;
+    font-display: swap;
+    src: url("../kulso/barlow/barlow-latin-400-normal.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: Barlow;
+    font-weight: 500;
+    font-display: swap;
+    src: url("../kulso/barlow/barlow-latin-ext-500-normal.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+    font-family: Barlow;
+    font-weight: 500;
+    font-display: swap;
+    src: url("../kulso/barlow/barlow-latin-500-normal.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: Barlow;
+    font-weight: 600;
+    font-display: swap;
+    src: url("../kulso/barlow/barlow-latin-ext-600-normal.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+    font-family: Barlow;
+    font-weight: 600;
+    font-display: swap;
+    src: url("../kulso/barlow/barlow-latin-600-normal.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: Barlow;
+    font-weight: 700;
+    font-display: swap;
+    src: url("../kulso/barlow/barlow-latin-ext-700-normal.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+    font-family: Barlow;
+    font-weight: 700;
+    font-display: swap;
+    src: url("../kulso/barlow/barlow-latin-700-normal.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 :root {
     /* Közös betűcsalád és méretskála (minden oldal ezt használja) */
-    --font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    --font-family: Barlow, 'Segoe UI', Roboto, sans-serif;
     --fs-xs: 0.75rem;
     --fs-sm: 0.875rem;
     --fs-base: 1rem;
     --fs-lg: 1.125rem;
+    --fs-szakasz: 1.3125rem;        /* szakaszcímek */
     --fs-xl: 1.375rem;
     --fs-xxl: 1.75rem;
-
-    /* Érmek (Hány napja dobogó): minden témában ugyanazok, a sötét felirattal 9:1 fölött */
-    --arany: #f5c542;
-    --on-arany: #1a1400;
-    --ezust: #c9ced6;
-    --on-ezust: #15181d;
-    --bronz: #d08a4e;
-    --on-bronz: #1d1006;
 
     /* Témától független, szándékosan rögzített színek */
     --fenykep-szoveg: #ffffff;      /* fénykép / sötét áttetsző sáv fölötti felirat */
     --fenykep-hatter: #000000;      /* egy kép nagy nézete mögött */
+    --belepes-hatter: #ffc21a;     /* a belépő képernyő: mindkét témában sárga, fekete szöveggel */
+    --belepes-szoveg: #111111;
     --kapcsolo-gomb: #ffffff;       /* a kapcsolók (toggle) kerek fogantyúja */
     --monogram-szoveg: #ffffff;     /* a tag saját színű körén a monogram */
-    --szines-felirat: #15121f;
-    /* Újdonságok: a területek (Ranglista, Tartozások…) jelzőszínei, minden témában ugyanazok */
-    --terulet-sarga: #f59e0b;
-    --terulet-zold: #10b981;
-    --terulet-lila: #8b5cf6;
-    --terulet-kek: #3b82f6;
-    --terulet-rozsa: #ec4899;
-    --terulet-turkiz: #14b8a6;      /* sötét felirat a világosított tag-/játékszínen (Játékok: monogram) */
     --tier-szoveg: #141417;         /* felirat a ranglista szintjeinek (S–D) világos színein */
     --italreszek-1: #f3e9c6;        /* koktél összetétel-csíkja: a hozzávalók színei sorban */
     --italreszek-2: #f59e0b;
@@ -43,225 +95,51 @@
     --google-szoveg: #333333;
 }
 
-/* A natív appal közös felületek: áttetsző kártya, fény a lap tetején, a lebegő sáv árnyéka.
-   A szín a témából jön (color-mix), ezért csak az erősségük tér el a világos témában. */
-:root {
-    --uveg-hatter: color-mix(in srgb, var(--text-primary) 8%, transparent);
-    --uveg-keret: color-mix(in srgb, var(--text-primary) 15%, transparent);
-    --fejfeny-kozep: 55%;
-    --fejfeny-szel: 25%;
-    --sav-arnyek: rgba(0, 0, 0, 0.5);
-}
-
-/* Sötét: a Grafit majdnem fekete változata, ugyanazzal a lila márkaszínnel (a lila az app fő színe:
-   logó, Grafit, Világos). Tömör kártyák, a kiemelőszín csak gombokon, aktív elemeken és linkeken.
-   Kontraszt a kártyán (#161618): fő szöveg ~15:1, halvány ~7:1, kiemelő ~10:1, gombfelirat ~7:1. */
+/* "Letisztítva" stílus (2026-12-24, a natív app mintájára): semleges fehér vagy majdnem fekete háttér, kártyák,
+   keretek és fény nélkül. Egyetlen kiemelőszín, a sárga: CSAK kitöltésre való (gomb, sáv, kijelölés), rajta az
+   --on-accent felirat. Szövegnek, vonalas ikonnak és fókuszkeretnek az --accent-text kell, mert fehéren a sárga
+   nem olvasható. */
+/* Sötét (alap téma). Kontraszt a háttéren: fő szöveg ~17:1, halvány ~7:1 */
 :root,
-[data-theme="dark"] {
-    --bg-color: #0c0c0d;
-    --bg-gradient: linear-gradient(180deg, #101011 0%, #09090a 100%);
-    --card-bg: #161618;
-    --inner-bg: #1d1d20;
-    --input-bg: #1d1d20;
-    --border-color: #2a2a2e;
-    --text-primary: #ececec;
-    --text-secondary: #a3a3a3;
-    --accent-color: #a78bfa;
-    --accent-hover: #8b5cf6;
-    --accent-text: #c4b5fd;
-    --on-accent: #1a1033;
-    --hiba-color: #f87171;
-    --ok-color: #34d399;
-    --on-hiba: #1f0707;
-    --on-ok: #032018;
-    --figyel-color: #fbbf24;
-    color-scheme: dark;
-
-    --install-card-bg: linear-gradient(135deg, rgba(167, 139, 250, 0.12) 0%, rgba(22, 22, 24, 0.95) 100%);
-    --install-card-border: rgba(167, 139, 250, 0.35);
-
-    /* Gomb árnyékok */
-    --install-btn-shadow: 0 4px 12px rgba(167, 139, 250, 0.25);
-    --install-btn-shadow-hover: 0 6px 16px rgba(167, 139, 250, 0.4);
-}
-
-/* Grafit (alap téma): semleges, sötét szürke háttér, a lila csak kiemelőszín (gombok, aktív elemek, linkek).
-   Kontraszt a kártyán (#1c1c20): fő szöveg ~14:1, halvány szöveg ~7:1, kiemelő szöveg ~9:1. */
 [data-theme="graphite"] {
-    --bg-color: #111113;
-    --bg-gradient: linear-gradient(180deg, #151518 0%, #0e0e10 100%);
-    --card-bg: #1c1c20;
-    --inner-bg: #232328;
-    --input-bg: #232328;
-    --border-color: #2e2e35;
-    --text-primary: #ededf0;
-    --text-secondary: #a8a8b0;
-    --accent-color: #a78bfa;
-    --accent-hover: #8b5cf6;
-    --accent-text: #c4b5fd;
-    --on-accent: #1a1033;
-    --hiba-color: #f87171;
-    --ok-color: #34d399;
+    --bg-color: #121212;
+    --card-bg: #1c1c1c;
+    --inner-bg: #262626;
+    --input-bg: #262626;
+    --border-color: #303030;
+    --text-primary: #f2f2f2;
+    --text-secondary: #a5a5a5;
+    --accent-color: #ffc21a;
+    --accent-hover: #ffce4a;
+    --accent-text: #f2f2f2;
+    --on-accent: #111111;
+    --hiba-color: #ff8478;
+    --ok-color: #5fd08f;
     --on-hiba: #1f0707;
     --on-ok: #032018;
-    --figyel-color: #fbbf24;
+    --figyel-color: #ffc21a;
+    --sav-arnyek: rgba(0, 0, 0, 0.5);
     color-scheme: dark;
-
-    --install-card-bg: linear-gradient(135deg, rgba(167, 139, 250, 0.12) 0%, rgba(28, 28, 32, 0.95) 100%);
-    --install-card-border: rgba(167, 139, 250, 0.35);
-
-    /* Gomb árnyékok */
-    --install-btn-shadow: 0 4px 12px rgba(167, 139, 250, 0.25);
-    --install-btn-shadow-hover: 0 6px 16px rgba(167, 139, 250, 0.4);
 }
 
-[data-theme="brown"] {
-    --bg-color: #1f1b18;
-    --bg-gradient: linear-gradient(135deg, #2e1c14 0%, #120d0a 100%);
-    --card-bg: rgba(43, 37, 34, 0.85);
-    --inner-bg: #181513;
-    --input-bg: #181513;
-    --border-color: #4a3b32;
-    --text-primary: #f0e6df;
-    --text-secondary: #a3958c;
-    --accent-color: #d97706;
-    --accent-hover: #b45309;
-    --accent-text: #fbbf24;
-    --on-accent: #000000;
-    --hiba-color: #f87171;
-    --ok-color: #34d399;
-    --on-hiba: #1f0707;
-    --on-ok: #032018;
-    --figyel-color: #fbbf24;
-    color-scheme: dark;
-
-    --install-card-bg: linear-gradient(135deg, rgba(217, 119, 6, 0.18) 0%, rgba(30, 24, 21, 0.95) 100%);
-    --install-card-border: rgba(217, 119, 6, 0.4);
-
-    /* Gomb árnyékok */
-    --install-btn-shadow: 0 4px 12px rgba(217, 119, 6, 0.35);
-    --install-btn-shadow-hover: 0 6px 16px rgba(217, 119, 6, 0.5);
-}
-
-/* Mélylila: a régi lila téma megújítva. Tömör (nem áttetsző) kártyák lilás sötét háttéren, élénkebb lila
-   kiemelőszín sötét gombfelirattal, a többi témához igazított változókkal.
-   Kontraszt a kártyán (#1e1932): fő szöveg ~14:1, halvány ~7:1, kiemelő ~9:1, gombfelirat ~7:1. */
-[data-theme="deep-purple"] {
-    --bg-color: #14111f;
-    --bg-gradient: linear-gradient(180deg, #19152a 0%, #100d1a 100%);
-    --card-bg: #1e1932;
-    --inner-bg: #262040;
-    --input-bg: #262040;
-    --border-color: #362d57;
-    --text-primary: #efebfa;
-    --text-secondary: #ada5c9;
-    --accent-color: #b394ff;
-    --accent-hover: #9672f5;
-    --accent-text: #d0bcff;
-    --on-accent: #1a0f36;
-    --hiba-color: #f87171;
-    --ok-color: #34d399;
-    --on-hiba: #1f0707;
-    --on-ok: #032018;
-    --figyel-color: #fbbf24;
-    color-scheme: dark;
-
-    --install-card-bg: linear-gradient(135deg, rgba(179, 148, 255, 0.14) 0%, rgba(30, 25, 50, 0.95) 100%);
-    --install-card-border: rgba(179, 148, 255, 0.38);
-
-    /* Gomb árnyékok */
-    --install-btn-shadow: 0 4px 12px rgba(179, 148, 255, 0.28);
-    --install-btn-shadow-hover: 0 6px 16px rgba(179, 148, 255, 0.42);
-}
-
-[data-theme="neon"] {
-    --bg-color: #0d0f18;
-    --bg-gradient: linear-gradient(135deg, #1f092b 0%, #081226 100%);
-    --card-bg: rgba(21, 24, 40, 0.85);
-    --inner-bg: #090a10;
-    --input-bg: #090a10;
-    --border-color: #2b3254;
-    --text-primary: #00ffcc;
-    /* #708090 volt: ezen a háttéren 4,3:1 körüli, a címkék és másodlagos szövegek így nem érték el a 4,5:1-et */
-    --text-secondary: #94a3b8;
-    --accent-color: #ff0055;
-    --accent-hover: #cc0044;
-    --accent-text: #ff5c8a;
-    --on-accent: #000000;
-    --hiba-color: #ff3b6b;
-    --ok-color: #00ffcc;
-    --on-hiba: #1f0707;
-    --on-ok: #032018;
-    --figyel-color: #fbbf24;
-    color-scheme: dark;
-
-    --install-card-bg: linear-gradient(135deg, rgba(255, 0, 85, 0.18) 0%, rgba(13, 15, 24, 0.95) 100%);
-    --install-card-border: rgba(255, 0, 85, 0.5);
-
-    /* Gomb árnyékok */
-    --install-btn-shadow: 0 4px 12px rgba(255, 0, 85, 0.4);
-    --install-btn-shadow-hover: 0 6px 16px rgba(255, 0, 85, 0.6);
-}
-
-/* Világos: a Grafit világos párja, semleges szürke háttér fehér kártyákkal, lila kiemelőszín.
-   Kontraszt a kártyán (#ffffff): fő szöveg ~18:1, halvány ~6:1, kiemelő ~7:1, gombfelirat ~6:1. */
+/* Világos. Kontraszt a háttéren: fő szöveg ~19:1, halvány ~6:1 */
 [data-theme="light"] {
-    --bg-color: #f4f4f6;
-    --bg-gradient: linear-gradient(180deg, #f7f7f9 0%, #efeff2 100%);
+    --bg-color: #ffffff;
     --card-bg: #ffffff;
-    --inner-bg: #f1f1f4;
-    --input-bg: #f1f1f4;
-    --border-color: #e2e2e8;
-    --text-primary: #18181b;
-    --text-secondary: #5f5f6b;
-    --accent-color: #7c3aed;
-    --accent-hover: #6d28d9;
-    --accent-text: #6d28d9;
-    --on-accent: #ffffff;
-    --hiba-color: #b91c1c;
-    --ok-color: #047857;
+    --inner-bg: #efefef;
+    --input-bg: #efefef;
+    --border-color: #e2e2e2;
+    --text-primary: #0f0f0f;
+    --text-secondary: #606060;
+    --accent-color: #ffc21a;
+    --accent-hover: #f2b200;
+    --accent-text: #0f0f0f;
+    --on-accent: #111111;
+    --hiba-color: #c0281c;
+    --ok-color: #0b7a43;
     --on-hiba: #ffffff;
     --on-ok: #ffffff;
-    --figyel-color: #a16207;
-    --fejfeny-kozep: 28%;
-    --fejfeny-szel: 13%;
-    --sav-arnyek: rgba(24, 24, 27, 0.18);
+    --figyel-color: #92580a;
+    --sav-arnyek: rgba(15, 15, 15, 0.18);
     color-scheme: light;
-
-    --install-card-bg: linear-gradient(135deg, rgba(124, 58, 237, 0.07) 0%, rgba(255, 255, 255, 0.95) 100%);
-    --install-card-border: rgba(124, 58, 237, 0.25);
-
-    /* Gomb árnyékok */
-    --install-btn-shadow: 0 4px 12px rgba(124, 58, 237, 0.2);
-    --install-btn-shadow-hover: 0 6px 16px rgba(124, 58, 237, 0.32);
-}
-
-/* Naplemente: tömör éjkék kártyák, narancs kiemelőszín sötét gombfelirattal.
-   Kontraszt a kártyán (#1b2138): fő szöveg ~13:1, halvány ~7:1, kiemelő ~9:1, gombfelirat ~7:1. */
-[data-theme="sunset"] {
-    --bg-color: #12162a;
-    --bg-gradient: linear-gradient(180deg, #161b31 0%, #0f1224 100%);
-    --card-bg: #1b2138;
-    --inner-bg: #222943;
-    --input-bg: #222943;
-    --border-color: #2e3654;
-    --text-primary: #eee6db;
-    --text-secondary: #a3aecb;
-    --accent-color: #e0875a;
-    --accent-hover: #c8683b;
-    --accent-text: #f0b48a;
-    --on-accent: #2a1206;
-    --hiba-color: #f87171;
-    --ok-color: #34d399;
-    --on-hiba: #1f0707;
-    --on-ok: #032018;
-    --figyel-color: #fbbf24;
-    color-scheme: dark;
-
-    --install-card-bg: linear-gradient(135deg, rgba(224, 135, 90, 0.12) 0%, rgba(27, 33, 56, 0.95) 100%);
-    --install-card-border: rgba(224, 135, 90, 0.35);
-
-    /* Gomb árnyékok */
-    --install-btn-shadow: 0 4px 12px rgba(224, 135, 90, 0.25);
-    --install-btn-shadow-hover: 0 6px 16px rgba(224, 135, 90, 0.4);
 }

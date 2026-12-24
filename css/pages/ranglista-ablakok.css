@@ -42,7 +42,7 @@
     gap: 3px;
     min-width: 0;
     padding: 10px 6px;
-    border-radius: 14px;
+    border-radius: 8px;
     background: rgba(0, 0, 0, 0.28);
     text-align: center;
 }
@@ -51,7 +51,6 @@
     color: var(--text-secondary);
     font-size: var(--fs-xs);
     font-weight: 700;
-    text-transform: uppercase;
 }
 
 .adat-doboz b {
@@ -114,13 +113,13 @@
     height: 56px;
     padding: 0;
     border: 0;
-    border-radius: 16px;
+    border-radius: 8px;
     background: var(--tier);
     box-shadow: inset 0 -3px color-mix(in srgb, var(--tier), black 35%);
     color: var(--tier-szoveg);
     font: inherit;
     font-size: 1.375rem;
-    font-weight: 900;
+    font-weight: 700;
     cursor: pointer;
     transition: filter 0.15s ease, transform 0.1s ease;
 }
@@ -207,8 +206,6 @@
     color: var(--text-secondary);
     font-size: var(--fs-xs);
     font-weight: 400;
-    letter-spacing: 1px;
-    text-transform: uppercase;
 }
 
 #modal-osszetetel:empty {
@@ -251,7 +248,7 @@
 .ital-lap-szint {
     color: var(--tier, var(--text-primary));
     font-size: 44px;
-    font-weight: 900;
+    font-weight: 700;
     line-height: 1.2;
 }
 
@@ -279,7 +276,7 @@
 .szavazok-betu {
     flex: 0 0 20px;
     color: var(--tier);
-    font-weight: 900;
+    font-weight: 700;
 }
 
 .szavazok-korok {
@@ -324,7 +321,7 @@
     margin: 6px auto 0;
     padding: 0 16px;
     border: 0;
-    border-radius: 12px;
+    border-radius: 8px;
     background: transparent;
     color: var(--text-secondary);
     font: inherit;
@@ -369,7 +366,7 @@
 
 .uj-ital-ablak .toggle-mode-container {
     margin-bottom: 4px;
-    border-radius: 14px;
+    border-radius: 8px;
 }
 
 .uj-ital-ablak .gomb-uj-hozzavalo {
@@ -377,7 +374,7 @@
     min-height: 44px;
     margin-top: 0;
     padding: 0 16px;
-    border-radius: 12px;
+    border-radius: 8px;
 }
 
 /* ==========================================================================
@@ -387,7 +384,7 @@
 .gyors-ablak {
     height: min(760px, calc(100dvh - 40px));
     max-width: 460px;
-    background: radial-gradient(90% 45% at 50% 0, color-mix(in srgb, var(--accent-color) 30%, transparent), transparent), var(--bg-color);
+    background: var(--bg-color);
 }
 
 .gyors-ablak .ablak-fej {

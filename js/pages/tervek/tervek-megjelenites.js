@@ -1,7 +1,7 @@
-// A Tervek oldal („Bakancslista”), a natív app mintájára: felül a haladás gyűrűje, alatta számozva, ami még vár
-// (telefonon balra húzva törlés), a megvalósultak zöld csempéken; ha még nincs terv, egy bökéssel felvehető ötletek.
+// A Tervek oldal („Bakancslista”), a natív app mintájára: felül nagyban a haladás, alatta, ami még vár
+// (telefonon balra húzva törlés), majd kipipálva a megvalósultak; ha még nincs terv, egy bökéssel felvehető ötletek.
 //   muveletek = { kesz(terv), torles(terv), menu(terv) }
-import { elem, tagAvatar, tagNev } from '../tartozasok/tartozasok-tagok.js';
+import { elem, sajatAzonosito, tagAvatar, tagNev } from '../tartozasok/tartozasok-tagok.js';
 
 const PIPA = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L19 7"></path></svg>';
 const PONTOK = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="12" cy="19" r="1.8"></circle></svg>';
@@ -34,35 +34,50 @@ function mennyiIdeje(iso) {
         : new Intl.RelativeTimeFormat(goatsNyelv.locale()).format(-n, egyseg);
 }
 
+// "3 a 7-ből", "2 az 5-ből": magyarul a névelő és a rag a kimondott szám szerint változik
+function szamBol(kesz, osszes) {
+    if (goatsNyelv.aktualis() !== 'hu') return tr('bucket_n_of', '{done} / {n}', { done: kesz, n: osszes });
+    const az = osszes === 1 || osszes === 5 || (osszes >= 50 && osszes < 60) || (osszes >= 500 && osszes < 600);
+    // három, hat, nyolc; húsz, harminc, hatvan, nyolcvan; száz -> -ból
+    const bol = osszes % 10 ? [3, 6, 8].includes(osszes % 10)
+        : osszes % 100 ? [20, 30, 60, 80].includes(osszes % 100)
+            : osszes % 1000 !== 0;
+    return `${kesz} ${az ? 'az' : 'a'} ${osszes}-${bol ? 'ból' : 'ből'}`;
+}
+
 function rajzolHaladast(kesz, osszes) {
-    // a gyűrű kerülete 100 egység (pathLength a HTML-ben)
-    document.getElementById('gyuru-iv').setAttribute('stroke-dasharray', `${osszes ? (kesz / osszes) * 100 : 0} 100`);
-    document.getElementById('gyuru-iv').toggleAttribute('hidden', kesz === 0);
-    document.getElementById('gyuru-szam').textContent = osszes ? `${kesz}/${osszes}` : '0';
+    const cim = document.getElementById('haladas-cim');
+    cim.textContent = osszes ? szamBol(kesz, osszes) : tr('bucket_title', 'Bakancslista');
+    cim.classList.toggle('ures', !osszes);
+    const sav = document.getElementById('haladas-sav');
+    sav.hidden = !osszes;
+    sav.max = osszes || 1;
+    sav.value = kesz;
     document.getElementById('haladas-szoveg').textContent =
         osszes === 0 ? tr('bucket_empty', 'Még üres. Mit csinálnátok együtt legközelebb?')
             : kesz === osszes ? tr('bucket_all_done', 'Mindet megcsináltátok. Jöhet a következő?')
-                : kesz === 0 ? tr('bucket_waiting', '{n} terv vár rátok.', { n: osszes })
-                    : tr('bucket_progress', '{done} megvalósult, még {n} vár rátok.', { done: kesz, n: osszes - kesz });
+                : tr('bucket_done', 'megvalósult, még {n} vár rátok', { n: osszes - kesz });
 }
 
-function tervSor(terv, sorszam, muveletek) {
+// "Barna írta fel, 3 napja"
+function felvetelSzoveg(terv) {
+    const when = mennyiIdeje(terv.created_at);
+    if (!terv.felvette_id || !when) return when;
+    return terv.felvette_id === sajatAzonosito()
+        ? tr('plan_by_you', 'Te írtad fel, {when}', { when })
+        : tr('plan_by', '{name} írta fel, {when}', { name: tagNev(terv.felvette_id), when });
+}
+
+function tervSor(terv, muveletek) {
     const sor = elem('li', 'terv-sor');
     const kartya = elem('div', 'terv-kartya');
-    const szam = elem('span', 'terv-szam', String(sorszam).padStart(2, '0'));
-    szam.setAttribute('aria-hidden', 'true');
     const szoveg = elem('div', 'terv-szoveg');
-    szoveg.append(elem('b', '', terv.text), elem('span', '', mennyiIdeje(terv.created_at)));
-    kartya.append(szam, szoveg);
-    if (terv.felvette_id) {
-        const ki = tr('added_by', 'Felvette: {who}', { who: tagNev(terv.felvette_id) });
-        const avatar = tagAvatar(terv.felvette_id);
-        avatar.title = ki;
-        kartya.append(avatar, elem('span', 'csak-olvasonak', ki));
-    }
+    szoveg.append(elem('b', '', terv.text), elem('span', '', felvetelSzoveg(terv)));
     kartya.append(
         ikonosGomb('terv-jelolo', PIPA, `${tr('plans_done', 'Megvalósult')}: ${terv.text}`, () => muveletek.kesz(terv)),
-        ikonosGomb('terv-menu-gomb', PONTOK, `${tr('actions', 'Műveletek')}: ${terv.text}`, () => muveletek.menu(terv)));
+        szoveg);
+    if (terv.felvette_id) kartya.append(tagAvatar(terv.felvette_id));
+    kartya.append(ikonosGomb('terv-menu-gomb', PONTOK, `${tr('actions', 'Műveletek')}: ${terv.text}`, () => muveletek.menu(terv)));
 
     // telefonon balra húzva jön elő; billentyűzettel és egérrel a ⋮ menüben van ugyanez
     const torles = ikonosGomb('terv-huzott-torles', KUKA, `${tr('delete_plan', 'Terv törlése')}: ${terv.text}`, () => muveletek.torles(terv));
@@ -72,16 +87,16 @@ function tervSor(terv, sorszam, muveletek) {
     return sor;
 }
 
-function keszCsempe(terv, muveletek) {
-    const csempe = elem('button', 'kesz-csempe');
-    csempe.type = 'button';
+function keszSor(terv, muveletek) {
+    const gomb = elem('button', 'kesz-sor');
+    gomb.type = 'button';
     const jel = elem('span', 'kesz-jel');
     jel.innerHTML = PIPA;
-    csempe.append(jel, elem('span', 'kesz-nev', terv.text));
-    csempe.setAttribute('aria-haspopup', 'dialog');
-    csempe.addEventListener('click', () => muveletek.menu(terv));
+    gomb.append(jel, elem('span', 'kesz-nev', terv.text));
+    gomb.setAttribute('aria-haspopup', 'dialog');
+    gomb.addEventListener('click', () => muveletek.menu(terv));
     const elemLi = elem('li');
-    elemLi.append(csempe);
+    elemLi.append(gomb);
     return elemLi;
 }
 
@@ -90,9 +105,9 @@ export function listaKirajzolasa(tervek, muveletek) {
     const kesz = tervek.filter(t => t.completed);
     rajzolHaladast(kesz.length, tervek.length);
     document.getElementById('varnak').hidden = !varnak.length;
-    document.getElementById('varnak-lista').replaceChildren(...varnak.map((t, i) => tervSor(t, i + 1, muveletek)));
+    document.getElementById('varnak-lista').replaceChildren(...varnak.map(t => tervSor(t, muveletek)));
     document.getElementById('kesz-tervek').hidden = !kesz.length;
-    document.getElementById('kesz-lista').replaceChildren(...kesz.map(t => keszCsempe(t, muveletek)));
+    document.getElementById('kesz-lista').replaceChildren(...kesz.map(t => keszSor(t, muveletek)));
     document.getElementById('terv-otletek').hidden = tervek.length > 0;
     document.querySelector('.tervek-oldal-tartalom').classList.add('betoltve');
 }

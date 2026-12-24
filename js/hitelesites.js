@@ -9,7 +9,8 @@ import { oldalKulcsbol } from './segedek/oldalak.js';
 import { ut } from './segedek/utvonal.js';
 
 export const TOS_VERSION = '2026-11';
-const KEEP_KEYS = new Set(['goats_theme', 'goats_tos_pending']);
+// kijelentkezve is megmarad: a meghívó linkből mentett kód különben a belépésig elveszne
+const KEEP_KEYS = new Set(['goats_theme', 'goats_tos_pending', 'goats_meghivo']);
 // Az utoljára ismert állapot (localStorage, az app bezárása után is megmarad): oldalbetöltéskor
 // ebből azonnal kirajzolható a felület, a friss állapot a háttérben érkezik (onChange).
 // Csak megjelenítésre szolgál: a jogosultságot az RLS dönti el. Kijelentkezéskor törlődik.

@@ -1,7 +1,7 @@
 /* ==========================================================================
    KÖZÖS ABLAK (a "C" terv): telefonon teljes képernyő, gépen középső kártya.
    Felül sáv: balra a bezárás (×), középen a cím, jobbra a fő művelet.
-   Alatta görgethető törzs, benne csoportokba fogott sorok (balra címke, jobbra érték).
+   Alatta görgethető törzs, benne vonallal elválasztott sorok (balra címke, jobbra érték).
 
    Markup:
    <div id="..." class="ablak-hatter" hidden>
@@ -29,8 +29,7 @@
     align-items: center;
     justify-content: center;
     padding: 24px;
-    background: rgba(8, 6, 16, 0.72);
-    backdrop-filter: blur(4px);
+    background: rgba(0, 0, 0, 0.66);
 }
 
 .ablak {
@@ -41,12 +40,10 @@
     flex-direction: column;
     overflow: hidden;
     box-sizing: border-box;
-    border-radius: 20px;
-    border: 1px solid var(--border-color);
-    /* a --card-bg több témában félig átlátszó: a lap alapszínére rétegezve tömör lesz */
-    background: linear-gradient(var(--card-bg), var(--card-bg)), var(--bg-color);
+    border-radius: 16px;
+    background: var(--card-bg);
     color: var(--text-primary);
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
 }
 
 /* ---------- Felső sáv ---------- */
@@ -58,7 +55,6 @@
     flex-shrink: 0;
     min-height: 58px;
     padding: 0 10px;
-    border-bottom: 1px solid var(--border-color);
 }
 
 .ablak-bezar {
@@ -95,14 +91,13 @@
 
 .ablak-fo {
     justify-self: end;
-    min-height: 38px;
+    min-height: 40px;
     padding: 0 16px;
     border: 0;
-    border-radius: 999px;
+    border-radius: 8px;
     background: var(--accent-color);
     color: var(--on-accent);
     font: inherit;
-    font-size: var(--fs-sm);
     font-weight: 700;
     white-space: nowrap;
     cursor: pointer;
@@ -133,7 +128,7 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
-    padding: 18px 16px 24px;
+    padding: 18px 20px 24px;
 }
 
 /* a törzs elemei ne zsugorodjanak össze (különben telefonon a csoportok lecsípődnek
@@ -143,9 +138,8 @@
 }
 
 .ablak-szakasz {
-    margin: 12px 4px 0;
-    font-size: var(--fs-xs);
-    font-weight: 600;
+    margin: 18px 0 0;
+    font-size: 15px;
     color: var(--text-secondary);
 }
 
@@ -154,8 +148,8 @@
 }
 
 .ablak-megjegyzes {
-    margin: 2px 4px 0;
-    font-size: var(--fs-xs);
+    margin: 2px 0 0;
+    font-size: var(--fs-sm);
     line-height: 1.45;
     color: var(--text-secondary);
 }
@@ -173,10 +167,6 @@
 .ablak-csoport {
     display: flex;
     flex-direction: column;
-    overflow: hidden;
-    border-radius: 16px;
-    border: 1px solid var(--border-color);
-    background: color-mix(in srgb, var(--text-primary) 5%, transparent);
 }
 
 .ablak-csoport:empty {
@@ -188,46 +178,23 @@
     align-items: center;
     gap: 12px;
     min-height: 52px;
-    padding: 0 16px;
+    padding: 0;
     box-sizing: border-box;
     border-bottom: 1px solid var(--border-color);
     color: var(--text-primary);
     font-size: var(--fs-base);
 }
 
-.ablak-sor:last-child {
-    border-bottom: 0;
-}
-
-/* a fókuszban lévő mező sora kap keretet (a mező maga keret nélküli) */
+/* a fókuszban lévő mező sora alatt sárga a vonal (a mező maga keret nélküli) */
 .ablak-sor:focus-within {
-    box-shadow: inset 0 0 0 2px var(--accent-color);
-}
-
-/* A csoport első és utolsó LÁTHATÓ sora (és benne a fókuszkeret, a kiemelt háttér) a csoport
-   lekerekítését követi; 15px = a csoport 16px-es sarka mínusz az 1px-es kerete.
-   Az "1 of :not([hidden])" a rejtett sorokat (pl. Kiszerelés) átugorja. */
-.ablak-csoport > :nth-child(1 of :not([hidden])),
-.ablak-csoport > .ablak-lenyilo:nth-child(1 of :not([hidden])) > .ablak-sor {
-    border-top-left-radius: 15px;
-    border-top-right-radius: 15px;
-}
-
-.ablak-csoport > :nth-last-child(1 of :not([hidden])),
-.ablak-csoport > .ablak-lenyilo:nth-last-child(1 of :not([hidden])) > :nth-last-child(1 of :not([hidden])) {
-    border-bottom-left-radius: 15px;
-    border-bottom-right-radius: 15px;
-}
-
-/* az utolsó látható sor alatt nincs elválasztó vonal */
-.ablak-csoport > :nth-last-child(1 of :not([hidden])) {
-    border-bottom: 0;
+    border-bottom-color: var(--accent-color);
+    box-shadow: inset 0 -1px 0 var(--accent-color);
 }
 
 .ablak-cimke {
-    flex: 0 0 96px;
+    flex: 0 0 104px;
     color: var(--text-secondary);
-    font-size: var(--fs-sm);
+    font-size: 15px;
 }
 
 .ablak-sor-szoveg {
@@ -302,13 +269,12 @@ input.ablak-mezo[type="number"]::-webkit-outer-spin-button {
     width: 100%;
     min-height: 52px;
     margin-top: 12px;
-    border-radius: 16px;
-    border: 1px solid var(--border-color);
-    background: color-mix(in srgb, var(--text-primary) 5%, transparent);
+    border: 0;
+    border-radius: 8px;
+    background: var(--inner-bg);
     color: var(--hiba-color);
     font: inherit;
-    font-size: var(--fs-base);
-    font-weight: 600;
+    font-weight: 700;
     cursor: pointer;
 }
 
@@ -342,8 +308,8 @@ input.ablak-mezo[type="number"]::-webkit-outer-spin-button {
     width: 24px;
     height: 24px;
     box-sizing: border-box;
-    border-radius: 50%;
-    border: 2px solid var(--border-color);
+    border-radius: 4px;
+    border: 2px solid var(--text-secondary);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -363,7 +329,7 @@ input.ablak-mezo[type="number"]::-webkit-outer-spin-button {
 }
 
 .ablak-valaszto:has(> input:focus-visible) {
-    box-shadow: inset 0 0 0 2px var(--accent-color);
+    box-shadow: inset 0 0 0 2px var(--accent-text);
 }
 
 .ablak-valaszto:has(> input:focus:not(:focus-visible)) {
@@ -383,10 +349,6 @@ input.ablak-mezo[type="number"]::-webkit-outer-spin-button {
     display: flex;
     flex-direction: column;
     border-bottom: 1px solid var(--border-color);
-}
-
-.ablak-lenyilo:last-child {
-    border-bottom: 0;
 }
 
 .ablak-lenyilo > .ablak-sor {
@@ -425,7 +387,7 @@ input.ablak-mezo[type="number"]::-webkit-outer-spin-button {
 
 .ablak-lenyilo-gomb:focus-visible {
     outline: none;
-    box-shadow: inset 0 0 0 2px var(--accent-color);
+    box-shadow: inset 0 0 0 2px var(--accent-text);
 }
 
 .ablak-lenyilo-lista {
@@ -433,12 +395,11 @@ input.ablak-mezo[type="number"]::-webkit-outer-spin-button {
     overflow-y: auto;
     overscroll-behavior: contain;
     border-top: 1px solid var(--border-color);
-    background: color-mix(in srgb, var(--text-primary) 4%, transparent);
 }
 
 .ablak-lenyilo-lista .ablak-sor {
     min-height: 48px;
-    padding-left: 24px;
+    padding: 0 4px 0 12px;
 }
 
 /* a "Mindenki" sor a lista tetején */
@@ -457,15 +418,10 @@ input.ablak-mezo[type="number"]::-webkit-outer-spin-button {
 /* ---------- Kétállású kapcsoló (pl. Egyenlő / Egyedi) ---------- */
 .ablak-szegmens {
     display: flex;
-    gap: 4px;
-    padding: 4px;
-    border-radius: 14px;
-    border: 1px solid var(--border-color);
-    background: color-mix(in srgb, var(--text-primary) 5%, transparent);
+    gap: 22px;
 }
 
 .ablak-szegmens label {
-    flex: 1;
     position: relative;
     display: flex;
 }
@@ -478,27 +434,20 @@ input.ablak-mezo[type="number"]::-webkit-outer-spin-button {
     margin: 0;
 }
 
-/* a választott lehetőség világosabb, kiemelt "pirula" (mint a telefonok szegmens-kapcsolója);
-   nem kiemelés-színű, hogy ne versenyezzen a fejléc fő gombjával */
+/* a választott alatt sárga vonal, mint a szöveges füleknél */
 .ablak-szegmens span {
-    flex: 1;
-    min-height: 40px;
     display: flex;
     align-items: center;
-    justify-content: center;
-    padding: 0 8px;
-    border-radius: 10px;
+    min-height: 32px;
+    padding: 5px 0 2px;
+    border-bottom: 3px solid transparent;
     color: var(--text-secondary);
-    font-size: var(--fs-sm);
-    font-weight: 600;
-    text-align: center;
+    font-weight: 500;
     cursor: pointer;
-    transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .ablak-szegmens input:checked + span {
-    background: color-mix(in srgb, var(--text-primary) 14%, transparent);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    border-bottom-color: var(--accent-color);
     color: var(--text-primary);
     font-weight: 700;
 }
@@ -513,7 +462,13 @@ input.ablak-mezo[type="number"]::-webkit-outer-spin-button {
     display: flex;
     flex-direction: column;
     gap: 2px;
-    padding: 2px 4px 6px;
+    padding: 2px 0 6px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.ablak-osszeg:focus-within {
+    border-bottom-color: var(--accent-color);
+    box-shadow: inset 0 -1px 0 var(--accent-color);
 }
 
 .ablak-osszeg-sor {
@@ -534,7 +489,7 @@ input.ablak-mezo[type="number"]::-webkit-outer-spin-button {
     color: var(--text-primary);
     font: inherit;
     font-size: 2.4rem;
-    font-weight: 800;
+    font-weight: 700;
     outline: none;
     -moz-appearance: textfield;
 }
@@ -555,24 +510,19 @@ input.ablak-mezo[type="number"]::-webkit-outer-spin-button {
     color: var(--text-secondary);
 }
 
-.ablak-osszeg:focus-within input {
-    color: var(--accent-text);
-}
-
 /* ---------- Rögzített alsó rész (pl. a Mentés gomb), a törzs fölötte görget ---------- */
 .ablak-lab {
     flex-shrink: 0;
     display: grid;
     gap: 10px;
-    padding: 12px 16px 16px;
-    border-top: 1px solid var(--border-color);
+    padding: 12px 20px 20px;
 }
 
 .ablak-lab-gomb {
     width: 100%;
     min-height: 52px;
     border: 0;
-    border-radius: 14px;
+    border-radius: 8px;
     background: var(--accent-color);
     color: var(--on-accent);
     font: inherit;
@@ -595,7 +545,7 @@ input.ablak-mezo[type="number"]::-webkit-outer-spin-button {
     min-height: 44px;
     padding: 0 8px;
     border: 0;
-    border-radius: 10px;
+    border-radius: 8px;
     background: transparent;
     color: var(--text-secondary);
     font: inherit;
@@ -622,7 +572,7 @@ input.ablak-mezo[type="number"]::-webkit-outer-spin-button {
 }
 
 .alulrol .ablak-cim {
-    font-size: 1.25rem;
+    font-size: 1.375rem;
     text-align: left;
 }
 
@@ -643,7 +593,6 @@ input.ablak-mezo[type="number"]::-webkit-outer-spin-button {
         width: 100%;
         height: 100dvh;
         max-height: none;
-        border: 0;
         border-radius: 0;
         box-shadow: none;
         padding-top: env(safe-area-inset-top);
@@ -657,7 +606,7 @@ input.ablak-mezo[type="number"]::-webkit-outer-spin-button {
 
     .ablak-hatter.alulrol {
         align-items: flex-end;
-        background: rgba(8, 6, 16, 0.6);
+        background: rgba(0, 0, 0, 0.6);
         /* a billentyűzet fölé tolódik */
         padding-bottom: var(--billentyuzet, 0);
     }
@@ -666,7 +615,7 @@ input.ablak-mezo[type="number"]::-webkit-outer-spin-button {
         height: auto;
         max-height: calc(100dvh - 40px - env(safe-area-inset-top) - var(--billentyuzet, 0px));
         padding-top: 0;
-        border-radius: 28px 28px 0 0;
+        border-radius: 20px 20px 0 0;
         transform: translateY(var(--lap-huzas, 0));
         transition: transform 0.18s ease;
         animation-name: lap-be;
@@ -739,10 +688,9 @@ html:has(.par-hatter:not([hidden])) {
 
 .nagy-mezo-cimke {
     display: block;
-    margin: 4px 2px 8px;
+    margin: 4px 0 0;
     color: var(--text-secondary);
-    font-size: var(--fs-sm);
-    font-weight: 700;
+    font-size: 15px;
 }
 
 .nagy-mezo-cimke:not(:first-child) {
@@ -752,10 +700,11 @@ html:has(.par-hatter:not([hidden])) {
 .nagy-mezo {
     width: 100%;
     box-sizing: border-box;
-    padding: 14px 16px;
-    border: 1px solid var(--border-color);
-    border-radius: 14px;
-    background: var(--input-bg);
+    padding: 8px 0 10px;
+    border: 0;
+    border-bottom: 1px solid var(--text-secondary);
+    border-radius: 0;
+    background: transparent;
     color: var(--text-primary);
     font: inherit;
     font-size: var(--fs-xl);
@@ -763,8 +712,9 @@ html:has(.par-hatter:not([hidden])) {
 }
 
 .nagy-mezo:focus-visible {
-    outline: 2px solid var(--accent-color);
-    outline-offset: 2px;
+    border-bottom-color: var(--accent-color);
+    box-shadow: 0 1px 0 var(--accent-color);
+    outline: none;
 }
 
 .otlet-chipek {
@@ -775,22 +725,22 @@ html:has(.par-hatter:not([hidden])) {
 }
 
 .otlet-chip {
-    padding: 8px 14px;
-    border: 1px solid var(--border-color);
-    border-radius: 999px;
+    min-height: 40px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 8px;
     background: var(--inner-bg);
     color: var(--text-primary);
     font: inherit;
-    font-size: var(--fs-sm);
     cursor: pointer;
 }
 
 .otlet-chip:hover {
-    border-color: var(--accent-color);
+    background: color-mix(in srgb, var(--text-primary) 12%, var(--inner-bg));
 }
 
 .otlet-chip:focus-visible {
-    outline: 2px solid var(--accent-color);
+    outline: 2px solid var(--accent-text);
     outline-offset: 2px;
 }
 
@@ -798,8 +748,8 @@ html:has(.par-hatter:not([hidden])) {
 .kapcsolo {
     position: relative;
     flex-shrink: 0;
-    width: 40px;
-    height: 24px;
+    width: 48px;
+    height: 28px;
     cursor: pointer;
 }
 
@@ -816,8 +766,10 @@ html:has(.par-hatter:not([hidden])) {
 .kapcsolo-csuszka {
     position: absolute;
     inset: 0;
+    box-sizing: border-box;
+    border: 2px solid var(--text-secondary);
     border-radius: 999px;
-    background: color-mix(in srgb, var(--text-secondary) 45%, var(--inner-bg));
+    background: var(--inner-bg);
     pointer-events: none;
     transition: background 0.15s ease;
 }
@@ -826,20 +778,22 @@ html:has(.par-hatter:not([hidden])) {
     content: '';
     position: absolute;
     top: 3px;
-    left: 3px;
+    left: 4px;
     width: 18px;
     height: 18px;
     border-radius: 50%;
-    background: var(--kapcsolo-gomb);
+    background: var(--text-secondary);
     transition: transform 0.15s ease;
 }
 
 .kapcsolo input:checked + .kapcsolo-csuszka {
+    border-color: var(--accent-color);
     background: var(--accent-color);
 }
 
 .kapcsolo input:checked + .kapcsolo-csuszka::after {
-    transform: translateX(16px);
+    background: var(--on-accent);
+    transform: translateX(20px);
 }
 
 .kapcsolo input:focus-visible + .kapcsolo-csuszka {

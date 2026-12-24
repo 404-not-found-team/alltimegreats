@@ -6,11 +6,8 @@
     gap: 10px;
     margin: 0 0 14px;
     padding: 10px 8px 10px 12px;
-    border-radius: 14px;
-    border: 1px solid color-mix(in srgb, var(--accent-color) 45%, var(--border-color));
-    background: linear-gradient(90deg,
-            color-mix(in srgb, var(--accent-color) 28%, var(--card-bg)),
-            color-mix(in srgb, var(--accent-color) 12%, var(--card-bg)));
+    border-radius: 8px;
+    background: var(--inner-bg);
     color: var(--text-primary);
     animation: ios-sav-be 0.25s ease-out;
 }
@@ -35,7 +32,7 @@
 .ios-telepito-hogyan {
     flex: none;
     border: 0;
-    border-radius: 999px;
+    border-radius: 8px;
     padding: 7px 12px;
     background: var(--accent-color);
     color: var(--on-accent);
@@ -146,7 +143,7 @@
     place-items: center;
     background: var(--accent-color);
     color: var(--on-accent);
-    font-weight: 800;
+    font-weight: 700;
     font-size: var(--fs-xs);
 }
 
@@ -155,7 +152,7 @@
     margin-top: 16px;
     padding: 12px;
     border: 0;
-    border-radius: 999px;
+    border-radius: 8px;
     background: var(--inner-bg);
     color: var(--text-primary);
     font: inherit;

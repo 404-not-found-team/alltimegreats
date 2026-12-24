@@ -1,4 +1,4 @@
-// Tabella – megjelenítés: az Állás (rangsor), a Meccsek kártyái és az üres oldal. Minden az állapotból épül
+// Tabella – megjelenítés: az Állás (rangsor), a Meccsek és az üres oldal. Minden az állapotból épül
 // újra, így az összpont sosem csúszik el. Az adatbázist nem ismeri; a gombok a vezérlőtől kapott
 // callbackeket hívják:
 //   muveletek = { ujMeccs(), ujJatek(), jatekFelvesz(nev, gomb), meccsMenu(jatek, meccs) }
@@ -23,8 +23,8 @@ export function szinBeallitasa(e, szin) {
 }
 
 // Kerek szűrő- vagy választógomb; a játék színe pöttyként látszik rajta
-export function csip(felirat, valasztott, katt, szin) {
-    const g = elem('button', 'meccs-csip');
+export function csip(felirat, valasztott, katt, szin, osztaly = 'meccs-csip') {
+    const g = elem('button', osztaly);
     g.type = 'button';
     g.setAttribute('aria-pressed', String(valasztott));
     if (szin) {
@@ -159,7 +159,7 @@ function meccsekKirajzolasa(allapot, muveletek) {
     const lejatszott = jatekok.filter(j => j.meccsek.length);
     if (szuroJatekId && !lejatszott.some(j => j.id === szuroJatekId)) szuroJatekId = null;
 
-    // "Mind" + egy gomb minden lejátszott játékra; egy játéknál nincs mit szűrni
+    // "Mind" + egy fül minden lejátszott játékra; egy játéknál nincs mit szűrni
     const szuro = document.getElementById('meccsSzuro');
     const szur = (id) => () => {
         szuroJatekId = id;
@@ -167,8 +167,8 @@ function meccsekKirajzolasa(allapot, muveletek) {
         meccsekKirajzolasa(allapot, muveletek);
     };
     szuro.hidden = lejatszott.length < 2;
-    szuro.replaceChildren(csip(tr('filter_all', 'Mind'), !szuroJatekId, szur(null)),
-        ...lejatszott.map(j => csip(j.nev, szuroJatekId === j.id, szur(j.id))));
+    szuro.replaceChildren(csip(tr('filter_all', 'Mind'), !szuroJatekId, szur(null), null, 'szoveg-ful'),
+        ...lejatszott.map(j => csip(j.nev, szuroJatekId === j.id, szur(j.id), null, 'szoveg-ful')));
 
     const meccsek = lejatszott
         .filter(j => !szuroJatekId || j.id === szuroJatekId)
@@ -200,7 +200,6 @@ function meccsekKirajzolasa(allapot, muveletek) {
 
 function meccsKartya(jatek, meccs, { jatekosok, jatekosSzinek }, muveletek) {
     const kartya = elem('article', 'meccs-kartya');
-    szinBeallitasa(kartya, jatek.szin);
 
     const menu = elem('button', 'meccs-menu-gomb');
     menu.type = 'button';

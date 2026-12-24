@@ -11,8 +11,7 @@ body {
     width: 100%;
 }
 
-/* A görgetősáv helyét mindig lefoglaljuk, hogy a megjelenése/eltűnése (pl. egy panel nyílásakor)
-   ne skálázza át a body rögzített (background-attachment: fixed) színátmenetét – e nélkül "beugrik" a háttér. */
+/* A görgetősáv helyét mindig lefoglaljuk, hogy a megjelenése/eltűnése (pl. egy panel nyílásakor) ne tolja el a lapot */
 html {
     scrollbar-gutter: stable;
     /* Android Chrome alapból egy kék négyzetet tesz minden megérintett gombra/linkre – ezt kapcsoljuk ki.
@@ -22,8 +21,7 @@ html {
 
 body {
     font-size: var(--fs-base);
-    background: var(--bg-gradient, var(--bg-color));
-    background-attachment: fixed;
+    background: var(--bg-color);
     color: var(--text-primary);
     display: flex;
     flex-direction: column;
@@ -61,8 +59,9 @@ h1 {
 }
 
 ::-webkit-scrollbar-thumb:hover {
-    background: var(--accent-color);
+    background: var(--text-secondary);
 }
+
 /* Natív jelölők a téma akcentusszínével (a böngésző alapértelmezett fehér vezérlője helyett) */
 input[type="checkbox"],
 input[type="radio"] {
@@ -71,7 +70,7 @@ input[type="radio"] {
 
 /* Billentyűzetes fókusz: látható keret a téma akcentusszínével */
 :focus-visible {
-    outline: 2px solid var(--accent-color);
+    outline: 2px solid var(--accent-text);
     outline-offset: 2px;
 }
 
@@ -82,30 +81,4 @@ input[type="radio"] {
 [hidden] {
     /* stylelint-disable-next-line declaration-no-important */
     display: none !important;
-}
-
-/* Halvány fény a lap tetején a téma kiemelőszínéből, minden oldalon, ahol menü van (mint a natív appban).
-   Nem görög a lappal. A böngésző a body hátterét a lap alá festi, ezért a -1 réteg még a tartalom alatt,
-   de a háttér fölött van. */
-body:has(#navBar)::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    background: radial-gradient(ellipse max(95vw, 370px) 370px at 50% 0,
-        color-mix(in srgb, var(--accent-color) var(--fejfeny-kozep), transparent) 0%,
-        color-mix(in srgb, var(--accent-color) var(--fejfeny-szel), transparent) 45%,
-        transparent 100%);
-    pointer-events: none;
-}
-
-@media (min-width: 960px) {
-    body:has(#navBar)::before {
-        background-size: 100% 460px;
-        background-image: radial-gradient(ellipse 62% 460px at 50% 0,
-            color-mix(in srgb, var(--accent-color) var(--fejfeny-kozep), transparent) 0%,
-            color-mix(in srgb, var(--accent-color) var(--fejfeny-szel), transparent) 45%,
-            transparent 100%);
-        background-repeat: no-repeat;
-    }
 }

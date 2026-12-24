@@ -35,7 +35,7 @@
     gap: 10px;
     background: var(--google-hatter);
     color: var(--google-szoveg);
-    font-weight: bold;
+    font-weight: 700;
     padding: 12px;
     border-radius: 8px;
     border: none;
@@ -142,7 +142,7 @@
     align-items: center;
     justify-content: center;
     border-radius: 16px;
-    background: color-mix(in srgb, var(--accent-color) 16%, transparent);
+    background: color-mix(in srgb, var(--text-primary) 9%, transparent);
     color: var(--accent-text);
 }
 
@@ -233,10 +233,10 @@ body.csoport-nelkul :is(.container-tartozasok, .tervek-oldal-tartalom, .hn-oldal
     margin-bottom: 6px;
     border: 2px solid var(--accent-color);
     border-radius: 50%;
-    background: color-mix(in srgb, var(--accent-color) 22%, var(--card-bg));
+    background: color-mix(in srgb, var(--text-primary) 12%, var(--card-bg));
     color: var(--accent-text);
     font-size: 1.75rem;
-    font-weight: 800;
+    font-weight: 700;
 }
 
 .meghivo-kicsi {
@@ -249,7 +249,7 @@ body.csoport-nelkul :is(.container-tartozasok, .tervek-oldal-tartalom, .hn-oldal
     margin: 0;
     color: var(--text-primary);
     font-size: 1.6rem;
-    font-weight: 800;
+    font-weight: 700;
     overflow-wrap: anywhere;
 }
 
@@ -315,7 +315,7 @@ body.csoport-nelkul :is(.container-tartozasok, .tervek-oldal-tartalom, .hn-oldal
 }
 
 .vissza-gomb:hover {
-    border-color: color-mix(in srgb, var(--accent-color) 50%, var(--border-color));
+    border-color: var(--border-color);
 }
 
 .vissza-gomb:active {
@@ -323,7 +323,7 @@ body.csoport-nelkul :is(.container-tartozasok, .tervek-oldal-tartalom, .hn-oldal
 }
 
 .vissza-gomb:focus-visible {
-    outline: 2px solid var(--accent-color);
+    outline: 2px solid var(--accent-text);
     outline-offset: 2px;
 }
 
@@ -340,4 +340,80 @@ body.csoport-nelkul :is(.container-tartozasok, .tervek-oldal-tartalom, .hn-oldal
     font-size: var(--fs-sm);
     font-weight: 700;
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+/* Haladás- vagy rekordsáv: <progress class="sav-jelzo">, szögletes; a színe alapból a sárga, a --szp osztállyal
+   (js/segedek/szin-pottyok.js) lehet más is */
+.sav-jelzo {
+    display: block;
+    width: 100%;
+    height: 10px;
+    border: 0;
+    background: var(--inner-bg);
+    appearance: none;
+}
+
+.sav-jelzo::-webkit-progress-bar {
+    background: transparent;
+}
+
+.sav-jelzo::-webkit-progress-value {
+    background: var(--szp, var(--accent-color));
+}
+
+.sav-jelzo::-moz-progress-bar {
+    background: var(--szp, var(--accent-color));
+}
+
+/* Szöveges fülek: az aktív alatt sárga vonal (aria-pressed, aria-selected vagy aria-checked jelöli) */
+.szoveg-fulek {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 22px;
+}
+
+.szoveg-fulek[hidden] {
+    display: none;
+}
+
+.szoveg-ful {
+    min-height: 40px;
+    padding: 8px 0 5px;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    background: none;
+    color: var(--text-secondary);
+    font: inherit;
+    font-size: var(--fs-base);
+    font-weight: 500;
+    cursor: pointer;
+}
+
+/* rádiógombokkal: a fül a rejtett gomb felirata */
+.szoveg-fulek.radios label {
+    position: relative;
+}
+
+.szoveg-fulek.radios input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+}
+
+.szoveg-fulek.radios .szoveg-ful {
+    display: block;
+}
+
+.szoveg-fulek.radios input:focus-visible + .szoveg-ful {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 2px;
+}
+
+:checked + .szoveg-ful,
+.szoveg-ful:is([aria-pressed="true"], [aria-selected="true"], [aria-checked="true"]) {
+    border-bottom-color: var(--accent-color);
+    color: var(--text-primary);
+    font-weight: 700;
 }

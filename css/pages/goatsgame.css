@@ -1,38 +1,38 @@
 /* ==========================================================================
-   TABELLA (goatsgame/index.html): Állás és Meccsek kártya, gépen egymás mellett; a lapok tartalma
+   TABELLA (goatsgame/index.html): Állás és Meccsek, gépen egymás mellett; a lapok tartalma
    ========================================================================== */
 
 .goatsgame-container {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     align-items: start;
-    gap: 14px;
+    gap: 34px;
     width: 100%;
     padding-bottom: 40px;
     box-sizing: border-box;
 }
 
 /* Színek: a --szin változót a szinOsztaly() osztálya adja (nincs inline stílus). A --szin-elenk a tag
-   vagy a játék színe, de legalább ilyen világos (oklch), hogy a sötétre választott szín is jól látsszon. */
+   vagy a játék színe, sötét témában világosabbra, világosban sötétebbre húzva (oklch), hogy mindig látsszon. */
 .szines {
     --szin-elenk: var(--szin, var(--ok-color));
 }
 
 @supports (color: oklch(from red l c h)) {
     .szines {
-        --szin-elenk: oklch(from var(--szin, var(--ok-color)) max(l, 0.74) max(c, 0.09) h);
+        --szin-elenk: oklch(from var(--szin, var(--ok-color)) max(l, 0.6) c h);
+    }
+
+    [data-theme="light"] .szines {
+        --szin-elenk: oklch(from var(--szin, var(--ok-color)) min(l, 0.75) c h);
     }
 }
 
 .gg-kartya {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
+    gap: 12px;
     min-width: 0;
-    padding: 16px;
-    border: 1px solid var(--uveg-keret);
-    border-radius: 26px;
-    background: var(--card-bg);
 }
 
 .gg-kartya[hidden] {
@@ -48,8 +48,8 @@
 
 .gg-kartya-fej h2 {
     margin: 0;
-    color: var(--text-primary);
-    font-size: 1.35rem;
+    font-size: var(--fs-szakasz);
+    font-weight: 700;
 }
 
 .gg-halvany {
@@ -69,16 +69,13 @@
 /* sáv: a kitöltés hossza osztály (sav-0 … sav-20 = 0–100%, 5%-onként), a színe a sor --szin-elenk-je */
 .sav {
     display: block;
-    height: 7px;
-    overflow: hidden;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--szin-elenk) 25%, transparent);
+    height: 10px;
+    background: var(--inner-bg);
 }
 
 .sav-tolt {
     display: block;
     height: 100%;
-    border-radius: inherit;
     background: var(--szin-elenk);
 }
 
@@ -115,12 +112,13 @@
 .allas-sor {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 14px;
     width: 100%;
-    padding: 10px 14px;
-    border: 1px solid color-mix(in srgb, var(--szin, var(--ok-color)) 55%, transparent);
-    border-radius: 20px;
-    background: color-mix(in srgb, var(--szin-elenk) 16%, transparent);
+    min-height: 54px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: none;
     color: var(--text-primary);
     font: inherit;
     text-align: left;
@@ -153,10 +151,11 @@
 }
 
 .allas-pont {
+    min-width: 34px;
     font-size: 1.6rem;
     font-weight: 700;
-    font-variant-numeric: tabular-nums;
     line-height: 1;
+    text-align: right;
 }
 
 .allas-bontas {
@@ -175,31 +174,13 @@
     align-items: center;
     gap: 6px;
     padding: 4px 10px;
-    border-radius: 999px;
+    border-radius: 8px;
     background: var(--inner-bg);
-    color: var(--text-primary);
-    font-size: var(--fs-xs);
+    font-size: var(--fs-sm);
     overflow-wrap: anywhere;
 }
 
-.allas-tipp {
-    text-align: center;
-}
-
 /* ---------- Meccsek ---------- */
-.meccs-csipek {
-    display: flex;
-    gap: 8px;
-    overflow-x: auto;
-    /* a fókuszkeretnek hely, hogy a görgetés ne vágja le */
-    margin: -3px;
-    padding: 3px;
-    scrollbar-width: none;
-}
-
-.meccs-csipek[hidden] {
-    display: none;
-}
 
 .meccs-csip {
     display: inline-flex;
@@ -209,7 +190,7 @@
     min-height: 40px;
     padding: 0 14px;
     border: 0;
-    border-radius: 999px;
+    border-radius: 8px;
     background: var(--inner-bg);
     color: var(--text-primary);
     font: inherit;
@@ -224,22 +205,9 @@
 }
 
 .meccs-kartya {
-    position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 6px;
-    padding: 6px 14px 12px 19px;
-    overflow: hidden;
-    border-radius: 18px;
-    background: var(--inner-bg);
-}
-
-.meccs-kartya::before {
-    content: "";
-    position: absolute;
-    inset: 0 auto 0 0;
-    width: 5px;
-    background: var(--szin-elenk);
 }
 
 .meccs-fej {
@@ -251,8 +219,8 @@
 .meccs-cim {
     flex: 1;
     margin: 0;
-    color: var(--text-primary);
-    font-size: var(--fs-base);
+    font-size: 17px;
+    font-weight: 700;
 }
 
 .meccs-menu-gomb {
@@ -264,7 +232,7 @@
     margin-right: -12px;
     padding: 0;
     border: 0;
-    border-radius: 12px;
+    border-radius: 8px;
     background: transparent;
     color: var(--text-secondary);
     cursor: pointer;
@@ -293,7 +261,7 @@
 .meccs-tobb {
     min-height: 44px;
     border: 0;
-    border-radius: 12px;
+    border-radius: 8px;
     background: transparent;
     color: var(--accent-text);
     font: inherit;
@@ -320,10 +288,11 @@
     display: flex;
     align-items: center;
     gap: 14px;
-    padding: 14px;
+    min-height: 60px;
+    padding: 6px 0;
     border: 0;
-    border-radius: 16px;
-    background: var(--inner-bg);
+    border-radius: 8px;
+    background: none;
     color: var(--text-primary);
     font: inherit;
     text-align: left;
@@ -334,7 +303,7 @@
 }
 
 .felvetel-sor:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--accent-color) 12%, var(--inner-bg));
+    background: var(--inner-bg);
 }
 
 .felvetel-sor:disabled {
@@ -346,21 +315,8 @@
     display: grid;
     flex: none;
     place-items: center;
-    width: 40px;
-    height: 40px;
-    border-radius: 12px;
-    background: color-mix(in srgb, var(--accent-color) 20%, transparent);
-    color: var(--accent-text);
-}
-
-.felvetel-ikon.zold {
-    background: color-mix(in srgb, var(--ok-color) 18%, transparent);
-    color: var(--ok-color);
-}
-
-.felvetel-ikon.piros {
-    background: color-mix(in srgb, var(--hiba-color) 18%, transparent);
-    color: var(--hiba-color);
+    width: 32px;
+    height: 32px;
 }
 
 .felvetel-sor strong,
@@ -382,15 +338,11 @@
     overflow-wrap: anywhere;
 }
 
-.jatekok-sor {
-    padding-right: 6px;
-}
-
 .lap-torles {
     min-height: 44px;
     padding: 0 12px;
     border: 0;
-    border-radius: 12px;
+    border-radius: 8px;
     background: transparent;
     color: var(--hiba-color);
     font: inherit;
@@ -432,7 +384,7 @@
     padding: 0;
     border: 0;
     border-radius: 50%;
-    background: color-mix(in srgb, var(--accent-color) 20%, transparent);
+    background: color-mix(in srgb, var(--text-primary) 12%, transparent);
     color: var(--accent-text);
     font: inherit;
     font-size: 1.25rem;
@@ -445,7 +397,7 @@
     height: 40px;
     padding: 0;
     border: 0;
-    border-radius: 10px;
+    border-radius: 8px;
     background: transparent;
     color: var(--text-primary);
     font: inherit;
@@ -469,7 +421,7 @@
 .lap-torles:focus-visible,
 .pont-gomb:focus-visible,
 .pont-mezo:focus-visible {
-    outline: 2px solid var(--accent-color);
+    outline: 2px solid var(--accent-text);
     outline-offset: 1px;
 }
 
@@ -497,6 +449,6 @@
 
     .goatsgame-container:has(#allas:not([hidden])) {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 28px;
+        gap: 56px;
     }
 }

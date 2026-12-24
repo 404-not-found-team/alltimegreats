@@ -94,8 +94,7 @@
     width: 6px;
     height: 300px;
     border-radius: 0 6px 6px 0;
-    background: linear-gradient(180deg, transparent, var(--accent-color), transparent);
-    box-shadow: 0 0 22px 6px color-mix(in srgb, var(--accent-color) 45%, transparent);
+    background: var(--accent-color);
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.2s;

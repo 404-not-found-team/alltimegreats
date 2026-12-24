@@ -62,7 +62,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
 });
 
-// Meghívó: a belépés kártya tetején "Meghívtak ide: <csoport neve>"; a nyitó cím és a képek ilyenkor elrejtve
+// Meghívó: a belépő képernyőn "Meghívtak ide: <csoport neve>"; a sziluett és a képek ilyenkor elrejtve
 // (.meghivo-mod). Ha a kód már nem érvényes, egy rövid jelzés, és a sima nyitó oldal marad.
 async function meghivoMegjelenites() {
     const meghivo = taroltMeghivo();

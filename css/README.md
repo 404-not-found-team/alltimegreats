@@ -8,7 +8,7 @@ stílusát (`pages/bejelentkezes.css`, `pages/fooldal.css`). A többi oldal ezen
 | Mappa | Mi van benne |
 |---|---|
 | `base/` | `valtozok.css` (**a témák színei** CSS-változóként, betűméret-skála), `visszaallitas.css` (reset), `segedosztalyok.css` (apró, újrahasználható osztályok) |
-| `elemek/` | Közös komponensek több oldalon: `navbar.css`, `modals.css`, `oldal-fejlec.css`, `lebego-cimke.css`, `valaszto-kartyak.css` (téma/nyelv kártyák), `ital-szinezes.css` (italok rétegei), `tartozasok-egyenlitese.css`, `telepites.css`, `ablakok.css` (toast és megerősítő ablakok) |
+| `elemek/` | Közös komponensek több oldalon: `navbar.css`, `modals.css`, `oldal-fejlec.css`, `lebego-cimke.css`, `kapcsolo.css` (be/ki kapcsoló), `ital-szinezes.css` (italok rétegei), `tartozasok-egyenlitese.css`, `telepites.css`, `ablakok.css` (toast és megerősítő ablakok) |
 | `pages/` | Oldalanként egy fájl, az oldal nevével (`ranglista.css` = `ranglista.html`). A nagy oldalak kiegészítő fájlja kötőjellel, és az alap UTÁN töltődik be: `ranglista-ablakok.css` (ital adatlap, új ital ablak). Kivétel: `bejelentkezes.css` = a főoldal (`app.html`) képsávja, közelgő eseményei és Hány napja kártyája; `fooldal.css` = a nyitó oldal (`index.html`); `jogi.css` = jogi oldalak és Újdonságok |
 | `kulso/fontawesome-6.5.1/` | Font Awesome ikonok (csak a „solid”), saját tárhelyen |
 

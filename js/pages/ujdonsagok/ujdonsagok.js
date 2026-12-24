@@ -63,9 +63,9 @@ function csoportosit(tetelek) {
     return [...csoportok].sort((a, b) => sorrend.indexOf(a[0]) - sorrend.indexOf(b[0]));
 }
 
-function ikon(terulet, kicsi = false) {
+function ikon(terulet) {
     const doboz = document.createElement('span');
-    doboz.className = `ujdonsag-ikon terulet-${terulet}` + (kicsi ? ' kicsi' : '');
+    doboz.className = `ujdonsag-ikon terulet-${terulet}`;
     doboz.setAttribute('aria-hidden', 'true');
     doboz.append(document.createElement('span'));
     return doboz;
@@ -135,7 +135,7 @@ function kirajzol() {
         attekintes.className = 'ujdonsag-attekintes';
         const db = document.createElement('span');
         db.textContent = tr('news_change_count', '{n} változás', { n: tetelek.length });
-        attekintes.append(db, ...csoportok.map(([terulet]) => ikon(terulet, true)));
+        attekintes.append(db, ...csoportok.map(([terulet]) => ikon(terulet)));
         osszegzes.append(cim, attekintes);
 
         const tartalom = document.createElement('div');

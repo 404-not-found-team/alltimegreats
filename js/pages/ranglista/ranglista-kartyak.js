@@ -99,7 +99,7 @@ export function epitTierek() {
         db.type = 'button';
         db.setAttribute('aria-haspopup', 'dialog');
         db.addEventListener('click', () => nyisdSzintAblakot(kod));
-        fej.append(ujElem('b', 'rl-sav-betu', kod), ujElem('h2', 'rl-sav-nev', nev), db);
+        fej.append(ujElem('b', 'rl-sav-betu', kod), ujElem('h2', 'csak-olvaso', nev), db);
 
         const kartyaHely = ujElem('div', 'ranglista-dropzone');
         kartyaHely.dataset.tier = kod;
@@ -181,7 +181,7 @@ export function epitForrasDobozok() {
         const ut = document.createElementNS('http://www.w3.org/2000/svg', 'path');
         ut.setAttribute('d', 'M9 6l6 6-6 6');
         nyil.appendChild(ut);
-        const haladas = ujElem('progress', 'forras-haladas');
+        const haladas = ujElem('progress', 'sav-jelzo forras-haladas');
         haladas.max = 1;
         haladas.value = 1;
         haladas.setAttribute('aria-hidden', 'true');

@@ -65,8 +65,7 @@ export function frissitsRadVar() {
         ? tr('waiting_for_you', '{n} ital vár rád', { n })
         : tr('skipped_drinks', '{n} italt még nem ittál', { n });
     document.getElementById('rl-rad-var-alcim').textContent = uj
-        ? tr('rate_quickly', 'Értékeld őket gyorsan')
-        : tr('skipped_drinks_sub', 'Ha közben megkóstoltad, értékeld');
+        ? '' : tr('skipped_drinks_sub', 'Ha közben megkóstoltad, értékeld');
 }
 
 // ---------- Az ablak ----------

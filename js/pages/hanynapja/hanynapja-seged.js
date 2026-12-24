@@ -34,3 +34,8 @@ export function napokKozott(a, b) {
 
 // Összehasonlító kulcs a nevekhez (kis- és nagybetűtől, szélső szóközöktől függetlenül)
 export const kulcs = (mit) => String(mit || '').trim().toLocaleLowerCase();
+
+// "még 7 nap a rekordodig", vagy ha most éri el (vagy épp most dönti meg) a rekordot
+export const rekordSzoveg = (napok, rekord) => (napok >= rekord
+    ? tr('record_now', 'ez most a rekordod')
+    : tr('record_left', 'még {n} nap a rekordodig', { n: rekord - napok }));

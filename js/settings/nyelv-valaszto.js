@@ -1,12 +1,12 @@
-// Nyelvválasztó a Profil oldalon (zászlós kártyák) + a választás szinkronizálása a fiókkal (public.profiles.language).
+// Nyelvválasztó a Profil oldalon (szöveges fülek) + a választás szinkronizálása a fiókkal (public.profiles.language).
 // Maga a nyelvváltás a js/segedek/nyelv.js-ben van (window.goatsNyelv), ami minden oldalon fut.
-// - Amíg senki nem választott, a nyelvet a készülék (böngésző/telefon) beállítása adja magától, és az a
-//   kártya látszik kiválasztottnak; a fiókban ilyenkor nincs nyelv (null).
-// - Kártyára kattintva kézi választás lesz: helyben (localStorage) azonnal érvényes, és a fiókba is mentjük.
+// - Amíg senki nem választott, a nyelvet a készülék (böngésző/telefon) beállítása adja magától, és az
+//   látszik kiválasztva; a fiókban ilyenkor nincs nyelv (null).
+// - Egy fülre kattintva kézi választás lesz: helyben (localStorage) azonnal érvényes, és a fiókba is mentjük.
 // - Ha ezen az eszközön még nem választottak, de a fiókban van választás (másik eszközről), az érvényes.
 // - Ha itt kézzel választottak, és a fiókban más van, a helyi választás kerül a fiókba.
 
-import { ut } from '../segedek/utvonal.js';
+import { szovegFulek } from '../segedek/szoveg-fulek.js';
 import { hibaVan } from '../supabase_hibakezeles.js';
 
 const NYELVEK = [
@@ -48,36 +48,13 @@ async function szinkronFiokkal() {
     if (helyi && fiokNyelve !== helyi) await mentesFiokba(helyi);
 }
 
-function nyelvKartya(n) {
-    const gomb = document.createElement('button');
-    gomb.type = 'button';
-    gomb.className = 'valaszto-kartya nyelv-kartya';
-    gomb.setAttribute('role', 'radio');
-    gomb.dataset.nyelv = n.id;
-
-    const zaszlo = document.createElement('img');
-    zaszlo.className = 'nyelv-zaszlo';
-    zaszlo.src = ut(`img/zaszlok/${n.id}.svg`);
-    zaszlo.alt = '';
-    zaszlo.width = 54;
-    zaszlo.height = 36;
-
-    const nev = document.createElement('span');
-    nev.className = 'valaszto-nev';
-    nev.textContent = n.name;
-    nev.lang = n.id;
-
-    gomb.append(zaszlo, nev);
-    return gomb;
-}
-
 export function initLangPicker() {
-    const racs = document.getElementById('nyelv-kartyak');
+    const doboz = document.getElementById('nyelv-kartyak');
+    let kijelol = null;
 
     function jelol() {
         const aktualis = nyelv()?.aktualis() || 'hu';
-        racs?.querySelectorAll('.nyelv-kartya').forEach(k =>
-            k.setAttribute('aria-checked', String(k.dataset.nyelv === aktualis)));
+        kijelol?.(aktualis);
         const ertek = document.getElementById('pr-nyelv-ertek');
         if (ertek) ertek.textContent = NYELVEK.find(n => n.id === aktualis)?.name || '';
     }
@@ -93,13 +70,7 @@ export function initLangPicker() {
         }
     }
 
-    if (racs) {
-        racs.replaceChildren(...NYELVEK.map(n => {
-            const kartya = nyelvKartya(n);
-            kartya.addEventListener('click', () => valaszt(n.id));
-            return kartya;
-        }));
-    }
+    if (doboz) kijelol = szovegFulek(doboz, NYELVEK.map(({ id, name }) => ({ id, nev: name, lang: id })), valaszt);
 
     // a beillesztett ablakok is tartalmazhatnak fordítandó szöveget, és a választónak a mostani nyelvet kell mutatnia
     nyelv()?.alkalmaz();

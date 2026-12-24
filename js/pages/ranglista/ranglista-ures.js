@@ -1,4 +1,4 @@
-// Ranglista: amíg a csoportnál egy ital sincs a szintekben, a szintek helyén egy lila kártya van
+// Ranglista: amíg a csoportnál egy ital sincs a szintekben, a szintek helyén az üres oldal kártyája van
 // (js/segedek/ures-kartya.js) hat itallal, amit elsőként értékelhetsz; rábökve az ital lapja nyílik.
 import { uresKartya } from '../../segedek/ures-kartya.js';
 import { nyisdItalLapot } from './ital-lap.js';

@@ -4,6 +4,24 @@
 // A kirajzolás az ujdonsagok.js-ben van.
 export const UJDONSAGOK = [
     {
+        datum: '2026-12-24',
+        hu: [
+            'Új, letisztult kinézet minden oldalon: sárga kiemelés, új betűtípus, keretek és kártyák nélkül',
+            'Három téma: Világos, Sötét és Rendszer, amely a készüléked beállítását követi. A korábbi többi téma helyett a Sötétet kapod',
+            'Javítva: a meghívó linkkel érkező, még be nem lépett vendég is látja, melyik csoportba hívták',
+        ],
+        en: [
+            'A new, cleaner look on every page: yellow accents, a new typeface, no more frames and cards',
+            'Three themes: Light, Dark and System, which follows your device. If you used one of the other themes, you now get Dark',
+            'Fixed: guests arriving with an invite link see which group they were invited to before signing in',
+        ],
+        de: [
+            'Ein neues, klareres Aussehen auf jeder Seite: gelbe Akzente, neue Schrift, keine Rahmen und Karten mehr',
+            'Drei Designs: Hell, Dunkel und System, das deinem Gerät folgt. Statt der anderen bisherigen Designs bekommst du Dunkel',
+            'Behoben: Wer über einen Einladungslink kommt, sieht schon vor der Anmeldung, in welche Gruppe er eingeladen wurde',
+        ],
+    },
+    {
         datum: '2026-12-23',
         hu: [
             'Új menü: lebegő sáv, telefonon alul, gépen felül minden oldal nevével; a Tartozásoknál szám mutatja, hány nyitott tételed van',

@@ -8,7 +8,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     align-items: start;
-    gap: 18px;
+    gap: 28px;
     width: 100%;
     padding-bottom: 24px;
     box-sizing: border-box;
@@ -17,7 +17,7 @@
 .pr-oszlop {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 18px;
+    gap: 28px;
 }
 
 /* ---------- Fejléc: vissza, saját kör, név ---------- */
@@ -35,7 +35,6 @@
     width: 56px;
     height: 56px;
     font-size: var(--fs-xxl);
-    box-shadow: 0 0 0 2px var(--bg-color), 0 0 0 5px var(--accent-color);
 }
 
 .pr-fej h1 {
@@ -52,7 +51,7 @@
     margin: 2px 0 0;
     overflow: hidden;
     color: var(--text-secondary);
-    font-size: 13px;
+    font-size: var(--fs-sm);
     text-overflow: ellipsis;
     white-space: nowrap;
 }
@@ -68,30 +67,19 @@
     color: var(--text-primary);
 }
 
-/* ---------- Szakasz: kis cím, alatta egy doboz a sorokkal ---------- */
-.pr-szakasz h2,
-.pr-nyilt h3 {
-    margin: 0 4px 6px;
-    color: var(--text-secondary);
-    font-size: 12px;
+/* ---------- Szakasz: cím, alatta a sorok vékony vonallal ---------- */
+.pr-szakasz h2 {
+    margin: 0 0 2px;
+    font-size: var(--fs-szakasz);
     font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
 }
 
 .pr-doboz {
-    border: 1px solid var(--uveg-keret);
-    border-radius: 18px;
-    background: var(--card-bg);
-    overflow: hidden;
+    display: grid;
 }
 
-.pr-sor + .pr-sor {
-    border-top: 1px solid var(--uveg-keret);
-}
-
-.pr-sor[hidden] + .pr-sor {
-    border-top: 0;
+.pr-sor {
+    border-bottom: 1px solid var(--border-color);
 }
 
 .pr-sor > summary,
@@ -101,12 +89,12 @@
     align-items: center;
     gap: 12px;
     width: 100%;
-    min-height: 52px;
-    padding: 8px 14px;
+    min-height: 56px;
+    padding: 8px 0;
     box-sizing: border-box;
     color: var(--text-primary);
     font: inherit;
-    font-size: var(--fs-base);
+    font-size: 17px;
     text-align: left;
     text-decoration: none;
 }
@@ -126,6 +114,7 @@
 
 button.pr-link {
     border: 0;
+    border-bottom: 1px solid var(--border-color);
     background: none;
 }
 
@@ -133,29 +122,13 @@ button.pr-link {
     display: none;
 }
 
-.pr-link > span:nth-child(2),
-.pr-sor > summary > span:nth-child(2) {
+.pr-link > span:first-child,
+.pr-sor > summary > span:first-child {
     flex: 1;
     min-width: 0;
 }
 
-.pr-ikon {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 32px;
-    height: 32px;
-    border-radius: 10px;
-    background: color-mix(in srgb, var(--accent-color) 17%, transparent);
-    color: var(--accent-text);
-}
-
 .pr-sor.veszely {
-    color: var(--hiba-color);
-}
-
-.veszely > .pr-ikon {
-    background: color-mix(in srgb, var(--hiba-color) 15%, transparent);
     color: var(--hiba-color);
 }
 
@@ -163,7 +136,7 @@ button.pr-link {
     max-width: 45%;
     overflow: hidden;
     color: var(--text-secondary);
-    font-size: var(--fs-sm);
+    font-size: var(--fs-base);
     text-overflow: ellipsis;
     white-space: nowrap;
 }
@@ -188,9 +161,9 @@ button.pr-link {
 .pr-sor > summary:focus-visible,
 .pr-link:focus-visible,
 .pr-csoport-sor:focus-visible {
-    outline: 2px solid var(--accent-color);
+    outline: 2px solid var(--accent-text);
     outline-offset: -3px;
-    border-radius: 14px;
+    border-radius: 8px;
 }
 
 @media (hover: hover) {
@@ -202,17 +175,19 @@ button.pr-link {
 
 /* ---------- Lenyitott rész ---------- */
 .pr-nyilt {
-    padding: 4px 14px 16px;
+    padding: 4px 0 18px;
 }
 
 .pr-nyilt h3 {
-    margin: 16px 0 4px;
+    margin: 20px 0 4px;
+    font-size: var(--fs-base);
+    font-weight: 700;
 }
 
 .pr-nyilt p {
     margin: 8px 0 0;
     color: var(--text-secondary);
-    font-size: 13px;
+    font-size: var(--fs-sm);
 }
 
 .pr-nyilt .szin-pottyok {
@@ -223,7 +198,7 @@ button.pr-link {
     display: flex;
     align-items: center;
     border: 1px solid var(--border-color);
-    border-radius: 12px;
+    border-radius: 8px;
     background: var(--inner-bg);
 }
 
@@ -251,7 +226,6 @@ button.pr-link {
     display: flex;
     align-items: center;
     min-height: 44px;
-    padding-left: 44px;
     color: var(--accent-text);
     font-size: var(--fs-sm);
     text-decoration: none;
@@ -267,7 +241,7 @@ button.pr-link {
 
 .pr-kapcsolo small {
     color: var(--text-secondary);
-    font-size: 13px;
+    font-size: var(--fs-sm);
 }
 
 .pr-kapcsolo .ertesites-kapcsolo {
@@ -285,7 +259,7 @@ button.pr-link {
 
 .pr-allapot {
     margin: 0;
-    font-size: 13px;
+    font-size: var(--fs-sm);
     font-weight: 600;
 }
 
@@ -299,14 +273,14 @@ button.pr-link {
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     padding: 12px 14px;
-    border-radius: 14px;
+    border-radius: 8px;
     background: var(--inner-bg);
 }
 
 .pr-kod label {
     grid-column: 1 / -1;
     color: var(--text-secondary);
-    font-size: 13px;
+    font-size: var(--fs-sm);
 }
 
 .pr-kod input {
@@ -347,7 +321,7 @@ button.pr-link {
     min-height: 44px;
     padding: 0 12px;
     border: 0;
-    border-radius: 12px;
+    border-radius: 8px;
     background: var(--inner-bg);
     color: var(--text-primary);
     font: inherit;
@@ -418,7 +392,7 @@ button.pr-link {
     padding: 3px 10px;
     border: 0;
     border-radius: 999px;
-    background: color-mix(in srgb, var(--accent-color) 17%, transparent);
+    background: color-mix(in srgb, var(--text-primary) 10%, transparent);
     color: var(--accent-text);
     font-size: 12px;
     font-weight: 700;
@@ -436,7 +410,7 @@ button.pr-link {
 
     .profil-oldal {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        column-gap: 28px;
+        column-gap: 56px;
     }
 
     .pr-vissza,

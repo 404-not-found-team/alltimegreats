@@ -36,8 +36,6 @@ function egyenlegKirajzol({ osszesites, szinek }) {
 
     const nettoElem = document.getElementById('fo-egyenleg-netto');
     nettoElem.textContent = (netto > 0 ? '+' : netto < 0 ? '−' : '') + formatFt(Math.abs(netto));
-    nettoElem.classList.toggle('fo-plusz', netto > 0);
-    nettoElem.classList.toggle('fo-minusz', netto < 0);
 
     // a nagyobb összegek elöl
     const tagok = [...parok].sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).map(([id]) => id);

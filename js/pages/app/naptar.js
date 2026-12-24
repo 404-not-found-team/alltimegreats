@@ -1,7 +1,7 @@
 // Kezdőlap: a csoport közös naptára (Supabase "esemenyek" tábla). Telefonon az aktuális hét látszik, a hónap
 // nevére bökve az egész hónap nyílik ki (lapozható); gépen a hónap alapból nyitva van. Az események pöttyök
 // a napokon a saját színükkel. Egy napra bökve alatta annak a napnak az eseményei (alapból a mai); egy
-// eseményre bökve szerkeszthető vagy törölhető, a "+ Esemény" a kiválasztott napra vesz fel újat.
+// eseményre bökve szerkeszthető vagy törölhető, a "Új esemény" a kiválasztott napra vesz fel újat.
 // Egy esemény alapból egész napos (csak datum). Lehet időpontja (kezdo_ido, opcionálisan veg_ido),
 // és lehet több napos (veg_datum = az utolsó nap); a több napos esemény minden érintett napnál látszik.
 import { client } from '../../supabase-client.js';
@@ -299,7 +299,7 @@ function esemenyekKirajzolasa() {
         mikor.textContent = idotartamSzoveg(es) || tr('all_day', 'Egész nap');
         const cim = document.createElement('b');
         cim.textContent = es.cim;
-        elem.append(mikor, cim);
+        elem.append(cim, mikor);
         elem.addEventListener('click', () => nyisdEsemenySzerkesztest(es));
         return elem;
     }));
