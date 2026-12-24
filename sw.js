@@ -1,6 +1,6 @@
 // Cache verzió: minden éles kiadás után EMELD (pl. 'goats-v8'), hogy a felhasználók
 // eszközén a régi, lecserélt fájlok biztosan frissüljenek.
-const CACHE_NEV = 'goats-v261';
+const CACHE_NEV = 'goats-v262';
 
 // Az italok rétegképei (a ?v= verzióval együtt) külön, tartós tárba kerülnek: onnan azonnal jönnek,
 // nem kérjük le őket újra minden megnyitáskor, és a CACHE_NEV emelésekor sem törlődnek (az activate a
@@ -253,6 +253,10 @@ const ADMIN = [
 ];
 
 const UJDONSAGOK = [
+    'tesztelok/',
+    'css/pages/tesztelok.css',
+    'js/pages/tesztelok/tesztelok.js',
+    'img/sziluett.svg',
     'ujdonsagok/',
     'js/pages/ujdonsagok/ujdonsagok.js',
     'js/pages/ujdonsagok/ujdonsagok-lista.js',
