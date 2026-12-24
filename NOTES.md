@@ -8,6 +8,7 @@
 - `css/elemek/` – közös stílusok: ablak.css (új ablak-alap + görgetés-tiltás), ablakok.css, oldal-fejlec.css, navbar.css, tartozasok-egyenlitese.css (pár-panel); `css/base/valtozok.css` – témák
 - `nyelvek/*.json` – fordítások; `sw.js` – gyorsítótár (CACHE_NEV, ALAP lista); `js/pages/ujdonsagok/ujdonsagok-lista.js` – Újdonságok
 - Android: a Play-ben natív app van (külön repó); a TWA 2026-12-23-án kikerült innen. A `tesztelok/` 2026-12-24 óta újra él: nyilvános toborzó oldal a zárt teszthez (legalább 12 tesztelő, 14 nap); a menüben nincs benne, linkben küldjük. A `.well-known/assetlinks.json` a natív app meghívó linkjeihez kell. A natív app az Újdonságokat és a jogi oldalakat `?nyelv=<kód>&app=nativ` paraméterrel nyitja: a `nyelv.js` azon a nyelven mutatja (csak abban a fülben), a `nativ-vissza.js` a vissza gombot az `atg://vissza` címre állítja, ami a natív appot hozza előre.
+- `nativ-verzio.json` – a natív app olvassa: a `legkisebb` a legkisebb még működő Android-verziókód. Akinek ennél régebbi van, annak frissítenie kell (teljes képernyős kérés). Csak akkor emeld, ha az új verzió a Play-ben már mindenkinek elérhető; 0 = nincs kötelező frissítés.
 
 # Kész
 - Ital-ranglista adatbázis: az `ital_ranglista` („ital-316” szöveges azonosító, meghívókód) helyett `ital_csoport_szintek` (igazi hivatkozás italra és csoportra, csak az adatbázis írja). Az `ital_ranglista` átmenetileg nézet a régi appoknak, később törölhető. SQL: projektmappa sql/ranglista-es-jogosultsagok.sql.
