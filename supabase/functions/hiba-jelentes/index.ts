@@ -65,11 +65,11 @@ Deno.serve(async (req) => {
     const { data: { user } } = await db.auth.getUser(auth.replace(/^Bearer\s+/i, ''));
     if (!user) return valasz(401, { hiba: 'bejelentkezes' });
 
-    const { data: tagsag } = await db.from('group_members').select('group_id').eq('user_id', user.id).limit(1).maybeSingle();
+    const { data: tagsag } = await db.schema('csoport').from('tagok').select('group_id:csoport_id').eq('felhasznalo_id', user.id).limit(1).maybeSingle();
     if (!tagsag) return valasz(403, { hiba: 'nincs_csoport' });
     const [{ data: csoport }, { data: profil }] = await Promise.all([
-        db.from('groups').select('group_name').eq('id', tagsag.group_id).maybeSingle(),
-        db.from('profiles').select('display_name').eq('id', user.id).maybeSingle(),
+        db.schema('csoport').from('csoportok').select('group_name:nev').eq('id', tagsag.group_id).maybeSingle(),
+        db.schema('fiok').from('profilok').select('display_name:nev').eq('id', user.id).maybeSingle(),
     ]);
 
     const csoportNev = rovid(csoport?.group_name, 80) || 'ismeretlen csoport';

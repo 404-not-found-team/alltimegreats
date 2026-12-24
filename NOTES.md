@@ -62,6 +62,7 @@
 # Döntések és szabályok
 - Supabase-műveletek előtt kérdezni, a pontos SQL-lel együtt; csak kifejezett jóváhagyás után.
 - 30 percnél hosszabb szünet után kérdezni: helyi mappa (ő commitol) vagy GitHub main; GitHubra tétel előtt mindig kérdezni.
+- Adatbázis-nevek (2026-12-24): a kód az új sémákat hívja (`client.schema('penz').from('tartozasok')`), a lekérdezések az oszlopokat az app megszokott mezőneveire fordítják (`miert:leiras`). A `public` régi nevei (nézetek) csak a régi verziók miatt élnek, új kódban nem használjuk. Valódi tábla maradt a `public`-ban: goatgame_szinek, ital_szavazatok, ital_ranglista_naplo, naptar_*, push_*. Az API-ban látható sémák listája SQL-ben van (`alter role authenticator set pgrst.db_schemas`), ezért a Supabase felületén állított lista nem hat.
 - Tanár mód: magyarázat + tipp (fájl/sor), kódot csak kifejezett kérésre; kért változtatást kérdés nélkül a helyi mappába írni.
 - Helyi fájlok CRLF, repó LF. A VS Code nyitva hagyott fájljai felülírhatják a változtatást.
 - CSP: semmi inline stílus vagy szkript (style-src-attr 'none'); csak .css fájlok, !important nélkül; dinamikus szín: szinOsztaly(), dinamikus méret: adoptedStyleSheets; gombok: data-katt.

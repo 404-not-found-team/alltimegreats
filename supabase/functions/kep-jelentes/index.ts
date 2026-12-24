@@ -1,7 +1,7 @@
 // Kép jelentése + a kép másolata a privát "jelentett" bucketbe.
 //
 // 1. A jelentést a BEJELENTKEZETT FELHASZNÁLÓ nevében szúrja be (az ő JWT-jével), így a
-//    public.jelentesek szabályai érvényesek: csak csoporttag jelenthet, óránként legfeljebb 20-at.
+//    rendszer.jelentesek szabályai érvényesek: csak csoporttag jelenthet, óránként legfeljebb 20-at.
 // 2. Utána a service role-lal szerveroldalon lemásolja a képet: kepek/<útvonal> ->
 //    jelentett/<jelentés-azonosító>.<kiterjesztés>. A "jelentett" bucketre nincs storage-policy,
 //    így a csoporttagok nem látják és nem törölhetik; a másolat akkor is megmarad, ha az eredetit
@@ -77,8 +77,8 @@ Deno.serve(async (req) => {
 
     // 1. A jelentés a felhasználó nevében (RLS: csoporttagság + óránkénti korlát)
     const { data: jelentes, error: jelentesHiba } = await felhasznalo
-        .from('jelentesek')
-        .insert({ group_id: groupId, cel_tipus: 'kep', cel_azonosito: utvonal, ok, leiras })
+        .schema('rendszer').from('jelentesek')
+        .insert({ csoport_id: groupId, cel_tipus: 'kep', cel_azonosito: utvonal, ok, leiras })
         .select('id')
         .single();
     if (jelentesHiba || !jelentes) {
@@ -98,7 +98,7 @@ Deno.serve(async (req) => {
     }
 
     const { error: frissitesHiba } = await admin
-        .from('jelentesek')
+        .schema('rendszer').from('jelentesek')
         .update({ masolat_utvonal: `${CEL_BUCKET}/${cel}` })
         .eq('id', jelentes.id);
     if (frissitesHiba) console.error('A masolat_utvonal mentése nem sikerült:', jelentes.id, frissitesHiba.message);

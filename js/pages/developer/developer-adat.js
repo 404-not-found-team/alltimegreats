@@ -15,7 +15,7 @@ function eredmeny({ data, error }, muvelet) {
 
 // Mindig friss lekérdezés (nem a munkamenet-gyorsítótárból)
 export async function kapcsolokLekerese() {
-    return eredmeny(await client.from('app_kapcsolok').select('kulcs, ertek'), 'a kapcsolók betöltésekor');
+    return eredmeny(await client.schema('rendszer').from('kapcsolok').select('kulcs, ertek'), 'a kapcsolók betöltésekor');
 }
 
 export async function beallitasMentese(kulcs, ertek) {
@@ -32,8 +32,8 @@ export async function italJavaslatokLekerese() {
 // { italok, receptek } (hibánál üres tömbök)
 export async function italJavaslatReszletei(azonositok) {
     const [italRes, receptRes] = await Promise.all([
-        client.from('italok').select('id, kategoria_id, alkohol_fok, kiszereles, recept_mod').in('id', azonositok),
-        client.from('ital_osszetevok').select('ital_id, sorrend, nev, mennyiseg, egyseg').in('ital_id', azonositok).order('sorrend'),
+        client.schema('ital').from('katalogus').select('id, kategoria_id, alkohol_fok, kiszereles, recept_mod').in('id', azonositok),
+        client.schema('ital').from('osszetevok').select('ital_id, sorrend, nev, mennyiseg, egyseg').in('ital_id', azonositok).order('sorrend'),
     ]);
     hibaVan(italRes.error, 'a javaslatok részleteinek betöltésekor');
     hibaVan(receptRes.error, 'a javaslatok receptjeinek betöltésekor');
@@ -47,14 +47,14 @@ export async function italJavaslatDontes(rpc, italId) {
 
 // Jóváhagyás előtti javítás: a javasolt ital neve és márkája
 export async function italSzerkesztese(id, valtozas) {
-    return eredmeny(await client.from('italok').update(valtozas).eq('id', id), 'az ital mentésekor');
+    return eredmeny(await client.schema('ital').from('katalogus').update(valtozas).eq('id', id), 'az ital mentésekor');
 }
 
 // A katalógus (jóváhagyott italok) és italonként a szavazatok / csoportok száma:
 // { italok: { data, error }, hasznalat: Map(ital_id -> { szavazatok, csoportok }) }
 export async function katalogusLekerese() {
     const [italok, hasznalat] = await Promise.all([
-        client.from('italok').select('id, nev, marka, kategoria_id').eq('jovahagyva', true).order('nev').range(0, 1999),
+        client.schema('ital').from('katalogus').select('id, nev, marka, kategoria_id').eq('jovahagyva', true).order('nev').range(0, 1999),
         client.rpc('developer_ital_hasznalat'),
     ]);
     hibaVan(hasznalat.error, 'az italok használatának betöltésekor');
@@ -85,7 +85,7 @@ export async function sablonTorlese(id) {
 export async function sablonokLekerese() {
     const [fuggo, jovahagyott] = await Promise.all([
         client.rpc('list_pending_hn_templates'),
-        client.from('hanynapja_sablonok').select('id, nev, nev_en, nev_de').eq('jovahagyva', true).order('nev'),
+        client.schema('hanynapja').from('sablonok').select('id, nev, nev_en, nev_de').eq('jovahagyva', true).order('nev'),
     ]);
     return {
         fuggo: eredmeny(fuggo, 'a sablonjavaslatok betöltésekor'),
@@ -94,11 +94,11 @@ export async function sablonokLekerese() {
 }
 
 export async function sablonAtnevezese(id, nev) {
-    return eredmeny(await client.from('hanynapja_sablonok').update({ nev }).eq('id', id), 'a sablon átnevezésekor');
+    return eredmeny(await client.schema('hanynapja').from('sablonok').update({ nev }).eq('id', id), 'a sablon átnevezésekor');
 }
 
 export async function sablonMentese(id, nev, nevEn, nevDe) {
-    return eredmeny(await client.from('hanynapja_sablonok')
+    return eredmeny(await client.schema('hanynapja').from('sablonok')
         .update({ nev, nev_en: nevEn, nev_de: nevDe })
         .eq('id', id), 'a sablon mentésekor');
 }
@@ -138,7 +138,7 @@ export async function kategoriakBetoltese() {
 
 export async function italokLekerese() {
     return eredmeny(await client
-        .from('italok')
+        .schema('ital').from('katalogus')
         .select('id, marka, nev, kategoria_id, alkategoria_id, alkategoria_kezi, zero, jovahagyva')
         .order('nev', { ascending: true })
         .range(0, 1999), 'az italok betöltésekor');
@@ -147,32 +147,32 @@ export async function italokLekerese() {
 // Két alkategória sorrendjének cseréje; true, ha mindkettő sikerült
 export async function sorrendCsere(a, b) {
     const [r1, r2] = await Promise.all([
-        client.from('ital_kategoriak').update({ sorrend: b.sorrend }).eq('id', a.id),
-        client.from('ital_kategoriak').update({ sorrend: a.sorrend }).eq('id', b.id),
+        client.schema('ital').from('kategoriak').update({ sorrend: b.sorrend }).eq('id', a.id),
+        client.schema('ital').from('kategoriak').update({ sorrend: a.sorrend }).eq('id', b.id),
     ]);
     return !(hibaVan(r1.error, 'a sorrend mentésekor') | hibaVan(r2.error, 'a sorrend mentésekor'));
 }
 
 export async function alkategoriaModositasa(id, valtozas) {
-    return eredmeny(await client.from('ital_kategoriak').update(valtozas).eq('id', id), 'az alkategória mentésekor');
+    return eredmeny(await client.schema('ital').from('kategoriak').update(valtozas).eq('id', id), 'az alkategória mentésekor');
 }
 
 // A kézzel ide sorolt italok visszakerülnek a szabály szerinti besorolásra, utána törlődik az alkategória
 export async function alkategoriaTorlese(id) {
     const vissza = eredmeny(await client
-        .from('italok')
+        .schema('ital').from('katalogus')
         .update({ alkategoria_kezi: false, alkategoria_id: null })
         .eq('alkategoria_id', id), 'az italok visszaállításakor');
     if (vissza.error) return vissza;
-    return eredmeny(await client.from('ital_kategoriak').delete().eq('id', id), 'az alkategória törlésekor');
+    return eredmeny(await client.schema('ital').from('kategoriak').delete().eq('id', id), 'az alkategória törlésekor');
 }
 
 export async function alkategoriaLetrehozasa(sor) {
-    return eredmeny(await client.from('ital_kategoriak').insert(sor), 'az alkategória létrehozásakor');
+    return eredmeny(await client.schema('ital').from('kategoriak').insert(sor), 'az alkategória létrehozásakor');
 }
 
 export async function italBesorolasMentese(id, valtozas) {
-    return eredmeny(await client.from('italok').update(valtozas).eq('id', id), 'az ital besorolásának mentésekor');
+    return eredmeny(await client.schema('ital').from('katalogus').update(valtozas).eq('id', id), 'az ital besorolásának mentésekor');
 }
 
 // ---------- Statisztika (developer-statisztika.js) ----------

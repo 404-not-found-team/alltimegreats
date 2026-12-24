@@ -1,4 +1,4 @@
-// Képek – adatréteg: Storage (a képfájlok), a public.kepek tábla (feltöltő, időpont) és a kep-jelentes
+// Képek – adatréteg: Storage (a képfájlok), a kep.kepek tábla (feltöltő, időpont) és a kep-jelentes
 // Edge Function. A felülethez nem nyúl; hiba esetén a hibaVan naplóz, a visszatérési érték mondja meg,
 // mi történt (a felület a hibaüzenetet is kiírja, ezért a módosítások magát a hibát adják vissza).
 import { client } from '../../supabase-client.js';
@@ -19,13 +19,13 @@ export async function kepekLekerese(csoport) {
     if (hiba) return undefined;
     const utak = mappak.flat();
 
-    // Feltöltő és időpont a public.kepek táblából (FELADAT9); ha egy képnek nincs sora, ezek üresek
+    // Feltöltő és időpont a kep.kepek táblából (FELADAT9); ha egy képnek nincs sora, ezek üresek
     const adatok = new Map();
     if (utak.length > 0) {
         const { data, error } = await client
-            .from('kepek')
-            .select('utvonal, feltoltotte_id, letrehozva')
-            .eq('group_id', csoport.id);
+            .schema('kep').from('kepek')
+            .select('utvonal, feltoltotte_id:letrehozo_id, letrehozva')
+            .eq('csoport_id', csoport.id);
         hibaVan(error, 'a képadatok lekérésekor');
         (data || []).forEach(s => adatok.set(s.utvonal, s));
     }
@@ -44,7 +44,7 @@ export async function kepTorlese(path) {
     const { error } = await client.storage.from(BUCKET).remove([path]);
     if (hibaVan(error, 'a kép törlésekor')) return error;
 
-    const { error: sorHiba } = await client.from('kepek').delete().eq('utvonal', path);
+    const { error: sorHiba } = await client.schema('kep').from('kepek').delete().eq('utvonal', path);
     hibaVan(sorHiba, 'a képsor törlésekor');
     return null;
 }
@@ -94,11 +94,11 @@ export async function kepFeltoltese(eleresiUt, blob) {
 // A sor rögzítése a kepek táblában (FELADAT9); két sikertelen próba után a fájlt töröljük,
 // hogy ne maradjon a táblában nem szereplő kép. true, ha a sor bekerült.
 export async function kepSorRogzitese(groupId, eleresiUt, meret) {
-    const sor = { group_id: groupId, utvonal: eleresiUt, meret };
-    let sorHiba = (await client.from('kepek').insert(sor)).error;
+    const sor = { csoport_id: groupId, utvonal: eleresiUt, meret };
+    let sorHiba = (await client.schema('kep').from('kepek').insert(sor)).error;
     if (sorHiba) {
         console.warn('A kepek sor beszúrása nem sikerült, újrapróbálás:', sorHiba);
-        sorHiba = (await client.from('kepek').insert(sor)).error;
+        sorHiba = (await client.schema('kep').from('kepek').insert(sor)).error;
     }
     if (hibaVan(sorHiba, 'a képsor második beszúrásakor')) {
         const { error: takaritasHiba } = await client.storage.from(BUCKET).remove([eleresiUt]);

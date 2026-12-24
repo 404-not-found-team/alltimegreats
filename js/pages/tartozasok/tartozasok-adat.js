@@ -9,9 +9,9 @@ import { hibaVan } from '../../supabase_hibakezeles.js';
 // Az állapot (mennyi nyitott) nézetből jön, a leírás és a közös költség külön lekérdezésből.
 async function nyitottTetelek(groupId) {
     const { data: allapotok, error } = await client
-        .from('tartozasok_allapot')
+        .schema('penz').from('tartozasok_allapota')
         .select('id, kiadas_id, ados_id, hitelezo_id, eredeti_osszeg, nyitott_osszeg')
-        .eq('group_id', groupId)
+        .eq('csoport_id', groupId)
         .eq('rendezve', false);
     if (hibaVan(error, 'a nyitott tételek betöltésekor')) return undefined;
     // a párosítatlan régi sorok külön listában vannak (legacy)
@@ -20,9 +20,10 @@ async function nyitottTetelek(groupId) {
 
     const kiadasIdk = [...new Set(nyitottak.map(a => a.kiadas_id).filter(Boolean))];
     const [tetelRes, kiadasRes] = await Promise.all([
-        client.from('tartozasok').select('id, miert, felvetel_ideje, felvette_id').in('id', nyitottak.map(a => a.id)),
+        client.schema('penz').from('tartozasok')
+            .select('id, miert:leiras, felvetel_ideje:letrehozva, felvette_id:letrehozo_id').in('id', nyitottak.map(a => a.id)),
         kiadasIdk.length
-            ? client.from('kiadasok').select('id, teljes_osszeg, resztvevok_szama').in('id', kiadasIdk)
+            ? client.schema('penz').from('kiadasok').select('id, teljes_osszeg, resztvevok_szama').in('id', kiadasIdk)
             : Promise.resolve({ data: [], error: null }),
     ]);
     if (hibaVan(tetelRes.error, 'a tételek leírásának betöltésekor')) return undefined;
@@ -49,15 +50,15 @@ export async function tartozasokLekerese(groupId) {
         osszesitesLekerese(),
         nyitottTetelek(groupId),
         client
-            .from('tartozasok')
-            .select('*')
-            .eq('group_id', groupId)
+            .schema('penz').from('tartozasok')
+            .select('id, miert:leiras, mennyiert:osszeg, ados_id, hitelezo_id')
+            .eq('csoport_id', groupId)
             .or('ados_id.is.null,hitelezo_id.is.null')
             .order('id', { ascending: false }),
         client
-            .from('tartozas_egyenlitesek')
-            .select('id, fel_a, fel_b, osszeg, tipus, letrehozta, letrehozva')
-            .eq('group_id', groupId)
+            .schema('penz').from('egyenlitesek')
+            .select('id, fel_a, fel_b, osszeg, tipus, letrehozta:letrehozo_id, letrehozva')
+            .eq('csoport_id', groupId)
             .not('visszavonva', 'is', true)
             .order('letrehozva', { ascending: false })
             .limit(15),
@@ -110,10 +111,10 @@ export const zaradekNelkul = (miert) => String(miert || '').replace(REGI_ZARADEK
 // true, ha sikerült
 export async function tartozasTorlese(id, groupId) {
     const { error } = await client
-        .from('tartozasok')
+        .schema('penz').from('tartozasok')
         .delete()
         .eq('id', id)
-        .eq('group_id', groupId);
+        .eq('csoport_id', groupId);
     return !hibaVan(error, 'a tartozás törlésekor');
 }
 
@@ -122,8 +123,8 @@ export async function reszletekLekerese(adosId, hitelezoId) {
     const [reszletekRes, elozmenyekRes] = await Promise.all([
         client.rpc('tartozas_reszletek', { p_a: adosId, p_b: hitelezoId }),
         client
-            .from('tartozas_egyenlitesek')
-            .select('*')
+            .schema('penz').from('egyenlitesek')
+            .select('id, fel_a, fel_b, osszeg, tipus, letrehozta:letrehozo_id, letrehozva, visszavonva')
             .or(`and(fel_a.eq.${adosId},fel_b.eq.${hitelezoId}),and(fel_a.eq.${hitelezoId},fel_b.eq.${adosId})`)
             .order('letrehozva', { ascending: false }),
     ]);
