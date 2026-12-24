@@ -1,6 +1,6 @@
 // Cache verzió: minden éles kiadás után EMELD (pl. 'goats-v8'), hogy a felhasználók
 // eszközén a régi, lecserélt fájlok biztosan frissüljenek.
-const CACHE_NEV = 'goats-v258';
+const CACHE_NEV = 'goats-v259';
 
 // Az italok rétegképei (a ?v= verzióval együtt) külön, tartós tárba kerülnek: onnan azonnal jönnek,
 // nem kérjük le őket újra minden megnyitáskor, és a CACHE_NEV emelésekor sem törlődnek (az activate a
@@ -287,7 +287,8 @@ const STATIKUS_HOSTOK = new Set(['cdn.jsdelivr.net', 'cdnjs.cloudflare.com']);
 self.addEventListener('install', (event) => {
     event.waitUntil(
         caches.open(CACHE_NEV).then((cache) =>
-            Promise.all(ELOGYORSITOTT.map((fajl) => cache.add(fajl).catch(() => null)))
+            // cache: 'reload': mindig a szerverről, különben a böngésző saját tára egy épp lecserélt, régi fájlt is adhat
+            Promise.all(ELOGYORSITOTT.map((fajl) => cache.add(new Request(fajl, { cache: 'reload' })).catch(() => null)))
         )
     );
     // Azonnal aktiváljuk az új Service Workert, ne várakozzon
@@ -335,7 +336,9 @@ self.addEventListener('fetch', (event) => {
                 cache.match(event.request, { ignoreSearch: true }).then((gyorsitott) => {
                     const frissites = fetch(event.request, { cache: 'no-cache' })
                         .then((valasz) => {
-                            if (valasz && valasz.ok && !valasz.redirected) cache.put(event.request, valasz.clone());
+                            // paraméterek nélküli címmel tesszük el: a keresés (ignoreSearch) mindig az első
+                            // találatot adja, így a ?...-es cím alá mentett friss oldal sosem kerülne sorra
+                            if (valasz && valasz.ok && !valasz.redirected) cache.put(url.origin + url.pathname, valasz.clone());
                             return valasz;
                         })
                         .catch(() => null);
