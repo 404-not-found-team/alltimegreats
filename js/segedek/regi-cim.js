@@ -9,7 +9,7 @@
 (function () {
     const GYOKER = new URL('../../', document.currentScript.src);
     const OLDALAK = ['app', 'developer', 'goatsgame', 'hanynapja', 'kepek', 'ranglista',
-        'tartozasok', 'tervek', 'ujdonsagok'];
+        'tartozasok', 'tervek', 'tesztelok', 'ujdonsagok'];
     const JOGI = ['privacy', 'felhasznalasi-feltetelek', 'fiok-torles', 'impresszum'];
 
     const UJ_HELY = {
@@ -23,10 +23,6 @@
     // az Admin oldal neve Developer lett: a régi admin címek is oda visznek
     for (const regi of ['admin', 'admin/', 'admin/index.html', 'admin.html', 'oldalak/admin.html', 'html/pages/admin.html']) {
         UJ_HELY[regi] = 'developer/';
-    }
-    // a tesztelői oldal megszűnt (a Play-es app már nem a weboldal): a régi linkjei a kezdőlapra visznek
-    for (const regi of ['tesztelok', 'tesztelok/', 'tesztelok/index.html', 'tesztelok.html', 'oldalak/tesztelok.html', 'html/pages/tesztelok.html']) {
-        UJ_HELY[regi] = './';
     }
     // a Játékszabályok oldal megszűnt: a régi linkjei a kezdőlapra visznek
     for (const regi of ['jatekszabalyok', 'jatekszabalyok/', 'jatekszabalyok/index.html', 'jatekszabalyok.html', 'oldalak/jatekszabalyok.html', 'html/pages/jatekszabalyok.html']) {
