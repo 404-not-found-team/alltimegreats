@@ -18,6 +18,13 @@ export async function szamlalokLekerese(groupId) {
     return data || [];
 }
 
+// a tagok színei a névbetűs körökhöz; hiba esetén az alapszínek maradnak
+export async function szinekLekerese(groupId) {
+    const { data, error } = await client.from('goatgame_szinek').select('user_id, szin').eq('group_id', groupId);
+    hibaVan(error, 'a színek betöltésekor');
+    return data || [];
+}
+
 // a jóváhagyott sablonok + a saját függő javaslataid (az RLS csak ezeket adja vissza)
 export async function sablonokLekerese() {
     const { data, error } = await client.from('hanynapja_sablonok')

@@ -50,9 +50,9 @@ Nincs build lépés, nincs keretrendszer, nincs npm a weboldalhoz: sima HTML, CS
 
 | Ha ezt keresed… | …itt van |
 |---|---|
-| Színek, témák | `css/base/valtozok.css` (színek), `js/settings/tema-valaszto.js` (választó), `js/segedek/tema.js` (alapértelmezett téma) |
+| Színek, témák | `css/base/valtozok.css` (színek), `js/segedek/tema.js` (alkalmazás, alaptéma), `js/pages/profil/profil-tema.js` (választó) |
 | Szövegek, fordítások | `nyelvek/hu.json`, `nyelvek/en.json`, `nyelvek/de.json`; a motor: `js/segedek/nyelv.js` |
-| Nyelvválasztó | `js/settings/nyelv-valaszto.js`, zászlók: `img/zaszlok/` |
+| Nyelvválasztó | `js/settings/nyelv-valaszto.js` |
 | Menü (alsó sáv / fiók) | `js/nav-bar.js`, az oldalak listája: `js/segedek/oldalak.js` |
 | Beállítások ablak, profil, csoport adatok | `js/settings/` (a HTML-jük: `beallitasok-sablonok.js`) |
 | Bejelentkezés, munkamenet, csoport-állapot | `js/hitelesites.js` (`window.goatsAuth`) |
@@ -182,7 +182,7 @@ RPC-k (pl. `approve_drink`, `admin_jelentesek`, `push_feliratkozas_mentese`).
 `tr('kulcs', 'magyar alapszöveg', { helyőrzők })`. Amíg a felhasználó nem választ, a készülék nyelve dönt (`navigator.languages`);
 a választás a fiókba is mentődik. Nyelvváltáskor az oldal újratölt.
 
-**Témák.** A téma a `<html data-theme="…">` attribútum; minden szín CSS-változó a `valtozok.css`-ben. Alapértelmezett: `discord-purple` (Mélylila).
+**Témák.** A téma a `<html data-theme="…">` attribútum; minden szín CSS-változó a `valtozok.css`-ben. Két színkészlet van: `graphite` (Sötét, ez az alap) és `light` (Világos); a Rendszer a készülék beállítását követi. A kiemelő sárga (`--accent-color`) csak kitöltés, szövegnek `--accent-text`.
 
 **Jogosultság.** Három szint: csoporttag, csoportadmin, developer (a csapat). Minden ellenőrzés az adatbázisban (RLS). A globális kapcsolókkal oldalak és funkciók kapcsolhatók ki mindenkinek (a developerre nem vonatkoznak).
 

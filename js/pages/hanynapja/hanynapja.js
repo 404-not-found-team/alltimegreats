@@ -6,11 +6,12 @@
 // és az Új számláló lapot (hanynapja-uj.js). Itt dől el, mi történik egy gombnyomásra.
 import { ready, getState } from '../../hitelesites.js';
 import {
-    szamlalokLekerese, sablonokLekerese, sablonJavaslasa,
+    szamlalokLekerese, sablonokLekerese, szinekLekerese, sablonJavaslasa,
     szamlaloFelvetele, szamlaloUjrakezdese, szamlaloTorlese,
 } from './hanynapja-adat.js';
 import { kirajzolas, uzenet } from './hanynapja-megjelenites.js';
 import { csipekFrissitese, ujAllapot, ujBekotese, ujZar } from './hanynapja-uj.js';
+import { szinekBeallit } from '../tartozasok/tartozasok-tagok.js';
 import { szamlaloNev, maiDatum, napokKozott, kulcs } from './hanynapja-seged.js';
 
 // a választható sablonok: a jóváhagyottak + a saját függő javaslataid (az RLS csak ezeket adja vissza)
@@ -26,7 +27,10 @@ async function betoltes() {
         return;
     }
 
-    const [szamlalok, sablonSorok] = await Promise.all([szamlalokLekerese(group.id), sablonokLekerese()]);
+    const [szamlalok, sablonSorok, szinek] = await Promise.all([
+        szamlalokLekerese(group.id), sablonokLekerese(), szinekLekerese(group.id),
+    ]);
+    szinekBeallit(szinek);
     sablonok = sablonSorok;
     if (szamlalok === undefined) {
         uzenet(tr('err_operation', 'Hiba a művelet során.'));

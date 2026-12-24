@@ -31,7 +31,7 @@
 .sm-btn {
     width: 100%;
     padding: 12px;
-    font-weight: bold;
+    font-weight: 700;
     border: none;
     border-radius: 8px;
     cursor: pointer;
@@ -91,7 +91,7 @@
 .beall-doboz {
     margin: 0;
     border: 1px solid var(--border-color);
-    border-radius: 12px;
+    border-radius: 8px;
     background: var(--inner-bg);
     box-sizing: border-box;
 }
@@ -159,7 +159,7 @@
 }
 
 .beall-ikon-gomb:focus-visible {
-    outline: 2px solid var(--accent-color);
+    outline: 2px solid var(--accent-text);
     outline-offset: 2px;
 }
 
@@ -220,7 +220,7 @@
 .tos-ujra-cim {
     margin: 0;
     font-size: 26px;
-    font-weight: 800;
+    font-weight: 700;
     letter-spacing: -0.01em;
 }
 .tos-ujra-szoveg {
@@ -241,7 +241,7 @@
     min-height: 52px;
     margin-top: 4px;
     border: 0;
-    border-radius: 14px;
+    border-radius: 8px;
     background: var(--accent-color);
     color: var(--on-accent);
     font: inherit;
@@ -294,7 +294,7 @@
     min-height: 46px;
     padding: 0 16px;
     border: 1px solid var(--accent-color);
-    border-radius: 12px;
+    border-radius: 8px;
     background: transparent;
     color: var(--accent-text);
     font: inherit;
@@ -310,7 +310,7 @@
 }
 
 .auth-gomb:hover {
-    background: color-mix(in srgb, var(--accent-color) 12%, transparent);
+    background: color-mix(in srgb, var(--text-primary) 7%, transparent);
 }
 
 .auth-gomb-fo:hover {
@@ -335,8 +335,6 @@
     margin: 24px 0 18px;
     color: var(--text-secondary);
     font-size: var(--fs-xs);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
 }
 
 .auth-vagy::before,
@@ -378,7 +376,7 @@
     margin: 18px 0;
     padding: 16px;
     border: 1px dashed var(--border-color);
-    border-radius: 12px;
+    border-radius: 8px;
     background: var(--inner-bg);
     font-size: 1.6rem;
     font-weight: 700;
@@ -434,7 +432,7 @@
 .meghivo-qr-kep {
     width: 220px;
     height: 220px;
-    border-radius: 12px;
+    border-radius: 8px;
     background: var(--qr-hatter);
     image-rendering: pixelated;
 }
@@ -487,7 +485,7 @@
     margin: 0 0 10px 38px;
     padding: 4px;
     border: 1px solid var(--border-color);
-    border-radius: 12px;
+    border-radius: 8px;
     background: var(--inner-bg);
 }
 
@@ -526,7 +524,7 @@
     min-width: 210px;
     margin: 0;
     padding: 4px;
-    background: linear-gradient(var(--card-bg), var(--card-bg)), var(--bg-color);
+    background: var(--card-bg);
     color: var(--text-primary);
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
 }

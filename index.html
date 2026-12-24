@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="hu">
+<html lang="hu" class="belepes-lap">
 
 <head>
     <meta charset="UTF-8">
@@ -58,32 +58,22 @@
 </head>
 
 <body>
-    <div id="kijelentkezett-nezet" class="index-container">
-        <!-- Nyitó rész: az app neve, egy saját hangú mondat, valódi képek az appból (img/bemutato, kitalált adatokkal),
-             alatta a belépés. Emoji nincs: a funkciók ikonjai ugyanazok a rajzolt ikonok, mint a menüben (img/nav). -->
-        <header class="nyito">
-            <p class="nyito-marka"><img src="img/icon-192.png" alt="" width="36" height="36"><span>All-Time Greats</span></p>
-            <h1 data-i18n="landing_title">A baráti társaságunk appja.</h1>
-            <p class="nyito-szoveg" data-i18n="landing_subtitle">Ki kinek tartozik, mit iszunk a legszívesebben, és mikor megyünk legközelebb. Magunknak csináltuk, most a ti társaságotok is kipróbálhatja.</p>
-        </header>
-
-        <div class="nyito-kepek" role="group" aria-label="Képek az appból" data-i18n-attr="aria-label:landing_shots">
-            <img src="img/bemutato/tartozasok.webp" width="440" height="952" alt="Tartozások: a saját egyenleg és a csoport tartozásai" data-i18n-attr="alt:landing_shot_debts">
-            <img src="img/bemutato/ranglista.webp" width="440" height="952" alt="Ital ranglista S-től D-ig" data-i18n-attr="alt:landing_shot_tierlist" loading="lazy">
-            <img src="img/bemutato/tervek.webp" width="440" height="952" alt="Közös tervek listája" data-i18n-attr="alt:landing_shot_plans" loading="lazy">
-        </div>
-
-        <section class="belepes-kartya" aria-labelledby="belepes-cim">
+    <div id="kijelentkezett-nezet">
+        <!-- Belépés, mint a natív appban: az első képernyő sárga, nagy címmel és az ikon sziluettjével, a témától
+             függetlenül. Alatta bemutatkozás, képek az appból (img/bemutato, kitalált adatokkal) és a telepítés. -->
+        <header class="belepes">
+            <h1>All-Time<br>Greats</h1>
+            <img class="belepes-sziluett" src="img/sziluett.svg" alt="" width="512" height="306">
             <!-- Meghívó link (?meghivo=KÓD) esetén látszik: a csoport neve a meghivo_csoportnev RPC-ből
-                 (js/pages/bejelentkezes/bejelentkezes-oldal.js). Ilyenkor a nyitó cím és a képek elrejtve. -->
+                 (js/pages/bejelentkezes/bejelentkezes-oldal.js). Ilyenkor a sziluett, a bemutatkozás és a képek rejtve. -->
             <div id="meghivo-resz" class="meghivo-resz" hidden>
                 <span id="meghivo-betu" class="meghivo-betu" aria-hidden="true"></span>
                 <p class="meghivo-kicsi" data-i18n="invite_you_were_invited">Meghívtak ide:</p>
                 <p id="meghivo-nev" class="meghivo-nev"></p>
                 <p class="meghivo-kicsi" data-i18n="invite_login_hint">Lépj be Google-fiókkal, utána egy koppintással csatlakozol.</p>
             </div>
+        <div class="belepes-also">
             <p id="meghivo-ervenytelen" class="meghivo-ervenytelen" role="status" hidden data-i18n="invite_invalid">Ez a meghívó link már nem érvényes. Kérj újat attól, aki küldte, vagy lépj be, és add meg a csoportkódot.</p>
-            <h2 id="belepes-cim" data-i18n="landing_login_title">Belépés</h2>
             <button id="google-login-btn" class="gomb-uj-ital gomb-google">
                 <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google logo"
                     class="ikon-20">
@@ -91,15 +81,26 @@
             </button>
             <p class="notice-text">
                 <span data-i18n="login_agreement_prefix">A bejelentkezéssel elfogadod a</span>
-                <a href="jogi/felhasznalasi-feltetelek/" target="_blank" rel="noopener" class="link-akcent"
-                    data-i18n="the_terms_link">Felhasználási feltételeket</a>
+                <a href="jogi/felhasznalasi-feltetelek/" target="_blank" rel="noopener" data-i18n="the_terms_link">Felhasználási feltételeket</a>
                 <span data-i18n="login_agreement_middle">és az</span>
-                <a href="jogi/privacy/" target="_blank" rel="noopener" class="link-akcent"
-                    data-i18n="the_privacy_link">Adatvédelmi tájékoztatót</a>
+                <a href="jogi/privacy/" target="_blank" rel="noopener" data-i18n="the_privacy_link">Adatvédelmi tájékoztatót</a>
                 <span data-i18n="login_agreement_suffix">, és kijelented, hogy elmúltál 18 éves.</span>
             </p>
             <p id="login-status" class="sm-status sm-status-small"></p>
+        </div>
+        </header>
+
+        <div class="index-container">
+        <section class="nyito">
+            <h2 data-i18n="landing_title">A baráti társaságunk appja.</h2>
+            <p class="nyito-szoveg" data-i18n="landing_subtitle">Ki kinek tartozik, mit iszunk a legszívesebben, és mikor megyünk legközelebb. Magunknak csináltuk, most a ti társaságotok is kipróbálhatja.</p>
         </section>
+
+        <div class="nyito-kepek" role="group" aria-label="Képek az appból" data-i18n-attr="aria-label:landing_shots">
+            <img src="img/bemutato/tartozasok.webp" width="440" height="952" alt="Tartozások: a saját egyenleg és a csoport tartozásai" data-i18n-attr="alt:landing_shot_debts" loading="lazy">
+            <img src="img/bemutato/ranglista.webp" width="440" height="952" alt="Ital ranglista S-től D-ig" data-i18n-attr="alt:landing_shot_tierlist" loading="lazy">
+            <img src="img/bemutato/tervek.webp" width="440" height="952" alt="Közös tervek listája" data-i18n-attr="alt:landing_shot_plans" loading="lazy">
+        </div>
 
         <section class="nyito-funkciok" aria-label="Mit tud?" data-i18n-attr="aria-label:landing_features">
             <div class="nyito-funkcio">
@@ -223,8 +224,9 @@
             <a href="jogi/" data-i18n="legal_information">Jogi információk</a> &middot;
             <a href="jogi/privacy/" data-i18n="privacy_link">Adatvédelmi tájékoztató</a> &middot;
             <a href="jogi/felhasznalasi-feltetelek/" data-i18n="terms_link">Felhasználási feltételek</a> &middot;
-            <a href="jogi/fiok-torles/" data-i18n="delete_profile">Fiók törlése</a> &middot;
+            <a href="jogi/fiok-torles/" data-i18n="delete_profile">Fiók törlése</a>
         </p>
+        </div>
     </div>
     <script src="js/segedek/sw-regisztracio.js" defer></script>
 </body>

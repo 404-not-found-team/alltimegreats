@@ -94,9 +94,9 @@
                 <section id="tetelek-szakasz" class="tartozas-szakasz" aria-labelledby="tetelek-cim">
                     <div class="tartozas-szakasz-fej">
                         <h2 id="tetelek-cim" data-i18n="recent_items">Legutóbbi tételek</h2>
-                        <div class="tetel-szuro" role="radiogroup" aria-labelledby="tetelek-cim">
-                            <label><input type="radio" name="tetel-szuro" value="mind" checked><span data-i18n="show_all">Mind</span></label>
-                            <label><input type="radio" name="tetel-szuro" value="sajat"><span data-i18n="items_mine">Saját</span></label>
+                        <div class="szoveg-fulek radios" role="radiogroup" aria-labelledby="tetelek-cim">
+                            <label><input type="radio" name="tetel-szuro" value="mind" checked><span class="szoveg-ful" data-i18n="show_all">Mind</span></label>
+                            <label><input type="radio" name="tetel-szuro" value="sajat"><span class="szoveg-ful" data-i18n="items_mine">Saját</span></label>
                         </div>
                     </div>
                     <div id="tetelek" class="tetelek"></div>
@@ -150,7 +150,7 @@
             </div>
             <div class="ablak-torzs">
                 <b id="tetel-osszeg" class="tetel-nagy"></b>
-                <div id="tetel-resz" class="tetel-resz" hidden><progress aria-hidden="true"></progress><span></span></div>
+                <div id="tetel-resz" class="tetel-resz" hidden><progress class="sav-jelzo" aria-hidden="true"></progress><span></span></div>
                 <dl id="tetel-adatok" class="tetel-adatok"></dl>
                 <div id="tetel-gombok" class="tetel-gombok">
                     <button type="button" id="tetel-fizet" class="tetel-gomb-fizet"></button>

@@ -1,4 +1,4 @@
-// Üres oldal kártyája, mint a natív appban: cím és leírás egy lila kártyán, alatta egy bökéssel felvehető
+// Üres oldal, mint a natív appban: cím és leírás, alatta egy bökéssel felvehető
 // ötletek, egy fő gomb és ha kell, egy halkabb második. Kinézet: css/elemek/ures-kartya.css. Használja a
 // Ranglista, a Hány napja, a Képek és a Tabella oldal. Minden szöveg textContent-tel kerül be.
 //   uresKartya({ cim, leiras, otletCim, otletek: ['Darts'], onOtlet(index, gomb), gomb, katt, masodlagos, onMasodlagos })

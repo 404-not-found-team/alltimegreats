@@ -96,8 +96,8 @@
         <div class="fo-oszlopok">
             <div class="fo-oszlop">
                 <!-- Egyenleg (js/pages/app/fooldal-kartyak.js) és a saját számlálók
-                     (js/pages/hanynapja/hanynapja-fooldal.js) egy kártyán -->
-                <section id="fo-attekintes" class="fo-attekintes uveg-kartya" aria-label="Áttekintés" data-i18n-attr="aria-label:home_overview">
+                     (js/pages/hanynapja/hanynapja-fooldal.js) -->
+                <section id="fo-attekintes" class="fo-attekintes" aria-label="Áttekintés" data-i18n-attr="aria-label:home_overview">
                     <a id="fo-egyenleg" class="fo-egyenleg" href="../tartozasok/">
                         <span class="fo-szoveg">
                             <span class="fo-cimke" data-i18n="home_balance">Egyenleged</span>
@@ -118,7 +118,7 @@
                 <section id="fo-kepek" class="fo-szakasz" aria-labelledby="fo-kepek-cim">
                     <div class="fo-szakasz-fej">
                         <h2 id="fo-kepek-cim" data-i18n="home_pictures">Friss képek</h2>
-                        <a id="osszesKepLink" class="fo-szakasz-link" href="../kepek/" hidden><span data-i18n="hn_all">Összes</span> <span aria-hidden="true">›</span></a>
+                        <a id="osszesKepLink" class="fo-szakasz-link" href="../kepek/" hidden><span data-i18n="hn_all">Összes</span></a>
                     </div>
                     <div id="fo-kepsav" class="fo-kepsav">
                         <span class="fo-kep csontvaz"></span><span class="fo-kep csontvaz"></span><span class="fo-kep csontvaz"></span>
@@ -131,18 +131,16 @@
             <!-- Naptár: telefonon az aktuális hét, a hónap nevére bökve az egész hónap; gépen a hónap nyitva
                  (js/pages/app/naptar.js) -->
             <section class="fo-oszlop fo-szakasz" aria-labelledby="fo-naptar-cim">
-                <div class="fo-szakasz-fej">
-                    <h2 id="fo-naptar-cim" data-i18n="calendar">Naptár</h2>
-                    <button type="button" id="naptar-uj-gomb" class="fo-szakasz-link vastag"><span aria-hidden="true">+</span> <span data-i18n="event_short">Esemény</span></button>
-                </div>
-                <div class="naptar uveg-kartya">
-                    <div class="naptar-fej">
-                        <button type="button" id="naptar-honap" class="naptar-honap" aria-expanded="false" aria-controls="naptar-napok"><span id="naptar-honap-nev"></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
-                        <div id="naptar-lepes" class="naptar-lepes" hidden>
-                            <button type="button" id="naptar-elozo" aria-label="Előző hónap" data-i18n-attr="aria-label:prev_month"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
-                            <button type="button" id="naptar-kovetkezo" aria-label="Következő hónap" data-i18n-attr="aria-label:next_month"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
-                        </div>
+                <h2 id="fo-naptar-cim" class="csak-olvaso" data-i18n="calendar">Naptár</h2>
+                <div class="fo-szakasz-fej naptar-fej">
+                    <button type="button" id="naptar-honap" class="naptar-honap" aria-expanded="false" aria-controls="naptar-napok"><span id="naptar-honap-nev"></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+                    <div id="naptar-lepes" class="naptar-lepes" hidden>
+                        <button type="button" id="naptar-elozo" aria-label="Előző hónap" data-i18n-attr="aria-label:prev_month"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
+                        <button type="button" id="naptar-kovetkezo" aria-label="Következő hónap" data-i18n-attr="aria-label:next_month"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
                     </div>
+                    <button type="button" id="naptar-uj-gomb" class="fo-szakasz-link" data-i18n="event_new">Új esemény</button>
+                </div>
+                <div class="naptar">
                     <div id="naptar-napok" class="naptar-napok"></div>
                     <div id="naptar-esemenyek" class="naptar-esemenyek" aria-live="polite"></div>
                 </div>

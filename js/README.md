@@ -69,9 +69,10 @@ Néhány külön fájl:
 | Fájl | Mire való |
 |---|---|
 | `nyelv.js` | Fordítások (`tr()`, `data-i18n`), szinkron a `<head>` elején |
-| `tema.js` | Téma alkalmazása, alapértelmezett téma |
+| `tema.js` | Téma: Világos, Sötét (alap) vagy Rendszer; a rendszersáv színe |
+| `szoveg-fulek.js` | Választó szöveges fülekből (Profil: téma, nyelv) |
 | `utvonal.js` | `ut()`: útvonal a gyökérhez képest |
-| `ures-kartya.js` | Üres oldal lila kártyája: ötletek, fő gomb (Ranglista, Hány napja, Képek, Tabella) |
+| `ures-kartya.js` | Üres oldal: cím, leírás, ötletek, fő gomb (Ranglista, Hány napja, Képek, Tabella) |
 | `ablakok.js` | Az app saját üzenetei és ablakai a böngésző `alert()`/`confirm()`/`prompt()` helyett: `toast()`, `megerosites()`, `begepeloMegerosites()`. A `main.js` tölti be, klasszikus scriptből `window.goatsAblak`. **Ne használj `alert()`/`confirm()`-ot**, ezeket hívd. |
 | `html-esemenyek.js` | `data-katt` / `data-valtozas` / `data-bevitel` kezelése (inline `onclick` helyett) |
 | `szin-osztaly.js` | Dinamikus szín CSS-osztályként (`--szin`), inline stílus nélkül |

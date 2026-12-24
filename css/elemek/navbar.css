@@ -8,7 +8,6 @@ ul {
     padding: 15px 20px;
     border-radius: var(--border-radius, 10px);
     margin-bottom: 30px;
-    box-shadow: var(--box-shadow);
     gap: 15px;
     flex-direction: column;
 }
@@ -62,7 +61,7 @@ ul {
     border: none;
     padding: 10px 20px;
     border-radius: 10px;
-    font-weight: bold;
+    font-weight: 700;
     font-size: var(--fs-sm);
     cursor: pointer;
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
@@ -116,8 +115,7 @@ ul#navBar {
     box-sizing: border-box;
     border: 1px solid color-mix(in srgb, var(--text-primary) 10%, transparent);
     border-radius: 30px;
-    /* tömör háttér (a --card-bg több témában félig átlátszó) */
-    background: linear-gradient(var(--card-bg), var(--card-bg)), var(--bg-color);
+    background: var(--card-bg);
     box-shadow: 0 8px 28px var(--sav-arnyek);
 }
 
@@ -144,7 +142,7 @@ ul#navBar > .mobile-more-btn > button {
     background: transparent;
     color: var(--text-secondary);
     font: inherit;
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 700;
     text-decoration: none;
     cursor: pointer;
@@ -160,14 +158,14 @@ ul#navBar > .mobile-more-btn > button:hover {
 ul#navBar > li.active > a,
 ul#navBar > li.active > button,
 body.drawer-nyitva ul#navBar > .mobile-more-btn > button {
-    background: color-mix(in srgb, var(--accent-color) 20%, transparent);
-    color: var(--text-primary);
+    background: var(--accent-color);
+    color: var(--on-accent);
 }
 
 ul#navBar > li > a:focus-visible,
 ul#navBar > li > button:focus-visible,
 .nav-plusz:focus-visible {
-    outline: 3px solid var(--accent-color);
+    outline: 3px solid var(--accent-text);
     outline-offset: 2px;
 }
 
@@ -220,8 +218,8 @@ ul#navBar > .nav-profil {
     padding: 0 5px;
     box-sizing: border-box;
     border-radius: 9px;
-    background: var(--hiba-color);
-    color: var(--on-hiba);
+    background: var(--text-primary);
+    color: var(--bg-color);
     font-size: 12px;
     font-weight: 700;
     line-height: 18px;
@@ -406,7 +404,7 @@ body.drawer-nyitva .jobb-kontenet {
     touch-action: pan-y;
     border: 1px solid color-mix(in srgb, var(--text-primary) 10%, transparent);
     border-radius: 24px;
-    background: linear-gradient(var(--card-bg), var(--card-bg)), var(--bg-color);
+    background: var(--card-bg);
     box-shadow: 0 8px 28px var(--sav-arnyek);
     opacity: 0;
     transform: translateY(24px);
@@ -461,13 +459,13 @@ body.drawer-nyitva .jobb-kontenet {
 }
 
 .drawer-list li.active a {
-    background: color-mix(in srgb, var(--accent-color) 14%, transparent);
-    color: var(--accent-text);
+    background: var(--accent-color);
+    color: var(--on-accent);
 }
 
 .drawer-profil:focus-visible,
 .drawer-list li a:focus-visible {
-    outline: 3px solid var(--accent-color);
+    outline: 3px solid var(--accent-text);
     outline-offset: -3px;
 }
 
@@ -475,7 +473,6 @@ body.drawer-nyitva .jobb-kontenet {
     width: 44px;
     height: 44px;
     font-size: var(--fs-lg);
-    box-shadow: 0 0 0 2px var(--card-bg), 0 0 0 4px var(--accent-color);
 }
 
 .drawer-profil-szoveg {
@@ -552,7 +549,7 @@ body.drawer-nyitva .jobb-kontenet {
 
 /* --------------------------------------------------------------------------
    LAPOZÁS HÚZÁSSAL (nav-bar.js): a tartalom követi az ujjat és halványul, a menü helyben marad,
-   a lila jelző a cél fül felé csúszik (a valódi aktív pirula háttere közben rejtve)
+   a sárga jelző a cél fül felé csúszik (a valódi aktív pirula háttere közben rejtve)
    -------------------------------------------------------------------------- */
 body.lapoz-huz .jobb-sav > :not(.jobb-kontenet) {
     transform: translateX(var(--lapoz-x, 0px));
@@ -576,7 +573,7 @@ body.lapoz-huz .nav-jelzo {
     width: var(--jelzo-w, 48px);
     height: 44px;
     border-radius: 22px;
-    background: color-mix(in srgb, var(--accent-color) 20%, transparent);
+    background: var(--accent-color);
     transform: translate(var(--jelzo-x, 0px), var(--jelzo-y, 0px));
     pointer-events: none;
     z-index: 0;

@@ -79,56 +79,24 @@ Kulcsot, ami már létezik, ne írj felül más jelentéssel; ha kétséges, ker
 
 ## Új téma
 
-**1. Színek** – `css/base/valtozok.css`: másold le az egyik témablokkot, és add meg az új nevet:
+A webnek ugyanaz a három témája van, mint a natív appnak: Világos, Sötét és Rendszer. Ha mégis kell egy új:
 
-```css
-[data-theme="erdo"] {
-    --bg-color: #10180f;
-    --bg-gradient: linear-gradient(135deg, #1b2a17 0%, #0b100a 100%);
-    --card-bg: rgba(26, 38, 24, 0.85);
-    --inner-bg: #0e150d;
-    --input-bg: #0e150d;
-    --border-color: #2f4a2a;
-    --text-primary: #e4f2df;
-    --text-secondary: #94ad8d;
-    --accent-color: #22c55e;
-    --accent-hover: #16a34a;
-    --accent-text: #86efac;
-    --on-accent: #000000;
-    --hiba-color: #f87171;
-    --ok-color: #34d399;
-    color-scheme: dark;            /* világos témánál: light */
-    --install-card-bg: linear-gradient(135deg, rgba(34, 197, 94, 0.18) 0%, rgba(16, 24, 15, 0.95) 100%);
-    --install-card-border: rgba(34, 197, 94, 0.4);
-    --install-btn-shadow: 0 4px 12px rgba(34, 197, 94, 0.35);
-    --install-btn-shadow-hover: 0 6px 16px rgba(34, 197, 94, 0.5);
-}
-```
-
-Minden változót adj meg, különben az adott helyen a sötét téma színe marad. Figyelj a kontrasztra: a
-`--text-secondary` a kártya háttérén legalább 4,5:1 legyen.
-
-**2. A választóba** – `js/settings/tema-valaszto.js`, a `temak` listába:
-
-```js
-{ id: 'erdo', name: tr('theme_forest', 'Erdő') },
-```
-
-**3. A név fordítása** – `theme_forest` a `hu.json`-ba és az `en.json`-ba.
-
-A témakártya előnézete magától elkészül (a kártya megkapja a `data-theme="erdo"` attribútumot, és a saját színeit mutatja). Más fájlhoz nem kell nyúlni.
+1. **Színek** – `css/base/valtozok.css`: másold le a `[data-theme="light"]` blokkot új névvel, és adj meg minden
+   változót, különben az adott helyen a Sötét színe marad. A `--text-secondary` a háttéren legalább 4,5:1
+   kontrasztú legyen. Az `--accent-color` csak kitöltés (rajta `--on-accent` a szöveg), sárga szöveg helyett
+   `--accent-text` való.
+2. **Alkalmazás** – `js/segedek/tema.js`: a `temaValasztas()` listájába az új név.
+3. **A választóba** – `js/pages/profil/profil-tema.js`, a `temak` listába.
+4. **A név fordítása** – a `hu.json`, az `en.json` és a `de.json` fájlba.
 
 ---
 
 ## Alapértelmezett téma átírása
 
-Három helyen kell ugyanarra átírni:
-
 | Fájl | Mit |
 |---|---|
-| `js/segedek/tema.js`, 1. sor | `localStorage.getItem('goats_theme') \|\| 'discord-purple'` |
-| `js/settings/tema-valaszto.js` | `const ALAP_TEMA = 'discord-purple';` |
-| `css/base/valtozok.css` | a `:root, [data-theme="dark"]` blokk adja az első pillanat színeit, mielőtt a JS beállítja a témát; ha az alap nem sötét, érdemes a `:root`-ot az új alaptémához tenni |
+| `js/segedek/tema.js` | a `temaValasztas()` végén a `'graphite'` |
+| `css/base/valtozok.css` | a `:root` az első pillanat színeit adja, mielőtt a JS beállítja a témát: az új alaptémához tedd |
 
 ---
 
@@ -141,10 +109,9 @@ Példa: német (`de`).
 | 1 | `nyelvek/de.json` | másold le az `en.json`-t, és fordítsd le az értékeket (a kulcsok maradnak). A hiányzó kulcsok magyarul jelennek meg. A `cat_…` kulcsok a főkategóriák nevei. |
 | 2 | `js/segedek/nyelv.js` | `const NYELVEK = ['hu', 'en', 'de'];` és a `LOCALE` objektumba: `de: 'de-DE'` |
 | 3 | `js/settings/nyelv-valaszto.js` | a `NYELVEK` listába: `{ id: 'de', name: 'Deutsch' }` (a név a saját nyelvén) |
-| 4 | `img/zaszlok/de.svg` | a zászló, 3:2 arányú SVG |
-| 5 | `sw.js` | az `ELOGYORSITOTT` listába: `'nyelvek/de.json'`, `'img/zaszlok/de.svg'` |
-| 6 | adatbázis | a `push_feliratkozasok.nyelv` oszlop ellenőrzése csak `hu`/`en`-t enged: bővíteni kell (`check (nyelv in ('hu','en','de'))`) – migrációval |
-| 7 | `supabase/functions/push-kuldes/index.ts` | a `Nyelv` típus, az értesítések szövege és a `ny === 'en' ? 'en' : 'hu'` választás bővítése, utána újratelepítés |
+| 4 | `sw.js` | az `ELOGYORSITOTT` listába: `'nyelvek/de.json'` |
+| 5 | adatbázis | a `push_feliratkozasok.nyelv` oszlop ellenőrzése csak `hu`/`en`-t enged: bővíteni kell (`check (nyelv in ('hu','en','de'))`) – migrációval |
+| 6 | `supabase/functions/push-kuldes/index.ts` | a `Nyelv` típus, az értesítések szövege és a `ny === 'en' ? 'en' : 'hu'` választás bővítése, utána újratelepítés |
 
 A készülék nyelvét az app magától felismeri (`navigator.languages`): ha a lista első támogatott nyelve `de`,
 az lesz; ha egyik sem támogatott, angol. A jogi oldalak szövege csak magyar, ezeket külön kell fordítani.

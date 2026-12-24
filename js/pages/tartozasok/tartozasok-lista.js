@@ -1,7 +1,8 @@
-// Tartozások: a Legutóbbi tételek (kártyák; balra húzva vagy egérrel fölé állva Kifizettem / Törlés, rábökve a
+// Tartozások: a Legutóbbi tételek (sorok; balra húzva vagy egérrel fölé állva Kifizettem / Törlés, rábökve a
 // részletek), a Mind | Saját kapcsoló és az Előzmények. A gombok műveleteit a tartozasok.js adja át (listaBeallit).
 import { formatFt } from './tartozasok-elosztas.js';
 import { elem, rovidDatum, sajatAzonosito, tagAvatar, tagNev, teVagyNev } from './tartozasok-tagok.js';
+import { nakNek } from '../../segedek/ragozas.js';
 import { zaradekNelkul } from './tartozasok-adat.js';
 import { lapHuzas } from '../../segedek/lap-huzas.js';
 
@@ -21,7 +22,12 @@ function irany(t) {
 }
 
 const osszegSzoveg = (t) => ({ ki: '−', be: '+', mas: '' })[irany(t)] + formatFt(t.nyitott);
-const kiKinek = (t) => `${teVagyNev(t.ados_id)} → ${teVagyNev(t.hitelezo_id)}`;
+// "Te tartozol Ferinek", "Feri tartozik neked", "Feri tartozik Rékának"
+const kiKinek = (t) => ({
+    ki: () => tr('item_you_owe', 'Te tartozol {name}', { name: nakNek(tagNev(t.hitelezo_id)) }),
+    be: () => tr('they_owe_you', '{name} tartozik neked', { name: tagNev(t.ados_id) }),
+    mas: () => tr('item_other', '{a} tartozik {b}', { a: tagNev(t.ados_id), b: nakNek(tagNev(t.hitelezo_id)) }),
+})[irany(t)]();
 const kifizetesFelirat = (t) => (irany(t) === 'ki' ? tr('paid_by_me', 'Kifizettem') : tr('paid_by_them', 'Kifizette'));
 
 // ikonSvg: csak saját, állandó SVG, soha nem felhasználói adat
@@ -48,8 +54,10 @@ function tetelSor(t) {
     const szoveg = elem('span', 'tetel-szoveg');
     szoveg.append(
         elem('span', 'tetel-nev', nev),
-        elem('span', 'tetel-al', [kiKinek(t), rovidDatum(t.felvetel_ideje)].filter(Boolean).join(' · ')));
-    kartya.append(par, szoveg, elem('b', 'tetel-ft', osszegSzoveg(t)));
+        elem('span', 'tetel-al', kiKinek(t)));
+    const jobb = elem('span', 'tetel-jobb');
+    jobb.append(elem('b', 'tetel-ft', osszegSzoveg(t)), elem('span', 'tetel-al', rovidDatum(t.felvetel_ideje) || ''));
+    kartya.append(par, szoveg, jobb);
     kartya.addEventListener('click', () => reszletekNyitasa(t));
     sor.append(kartya);
 

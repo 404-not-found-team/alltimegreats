@@ -69,17 +69,9 @@
              üresen ötletek. A js/pages/tervek/tervek-megjelenites.js tölti ki. -->
         <div class="tervek-oldal-tartalom">
             <section class="haladas" aria-labelledby="haladas-cim">
-                <div class="gyuru">
-                    <svg viewBox="0 0 72 72" fill="none" stroke-width="8" aria-hidden="true">
-                        <circle cx="36" cy="36" r="32"></circle>
-                        <circle id="gyuru-iv" cx="36" cy="36" r="32" pathLength="100" stroke-linecap="round" stroke-dasharray="0 100" hidden></circle>
-                    </svg>
-                    <b id="gyuru-szam"></b>
-                </div>
-                <div>
-                    <h2 id="haladas-cim" data-i18n="bucket_title">Bakancslista</h2>
-                    <p id="haladas-szoveg"></p>
-                </div>
+                <h2 id="haladas-cim"></h2>
+                <p id="haladas-szoveg"></p>
+                <progress id="haladas-sav" class="sav-jelzo" aria-labelledby="haladas-cim" hidden></progress>
             </section>
             <section id="varnak" aria-labelledby="varnak-cim" hidden>
                 <h2 id="varnak-cim" class="terv-szakcim" data-i18n="plans_waiting">Ezek várnak</h2>

@@ -1,86 +1,57 @@
 /* ==========================================================================
-   TERVEK (tervek/index.html), „Bakancslista” a natív app mintájára: felül a haladás gyűrűje, alatta számozva, ami még
-   vár, és zöld csempéken a megvalósultak; üresen ötletek. Gépen (960px fölött) a két lista egymás mellett.
+   TERVEK (tervek/index.html), „Bakancslista” a natív app mintájára: felül nagyban a haladás és a sávja, alatta, ami
+   még vár, és kipipálva a megvalósultak; üresen ötletek. Gépen (960px fölött) a két lista egymás mellett.
    ========================================================================== */
 
 .tervek-oldal-tartalom {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     align-content: start;
-    gap: 24px;
+    gap: 30px;
     width: 100%;
     padding-bottom: 40px;
     box-sizing: border-box;
 }
 
-/* az első adatig ne villanjon fel üres gyűrű */
+/* az első adatig ne villanjon fel üres haladás */
 .tervek-oldal-tartalom:not(.betoltve) {
     visibility: hidden;
 }
 
 .terv-szakcim {
-    margin: 0 2px 10px;
-    color: var(--text-secondary);
-    font-size: 13px;
+    margin: 0 0 8px;
+    font-size: var(--fs-szakasz);
     font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
 }
 
 /* ---------- Haladás ---------- */
 .haladas {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    padding: 16px;
-    border: 1px solid var(--uveg-keret);
-    border-radius: 22px;
-    background: linear-gradient(135deg, color-mix(in srgb, var(--accent-color) 45%, transparent), transparent), var(--card-bg);
-}
-
-.gyuru {
-    position: relative;
     display: grid;
-    flex: none;
-    place-items: center;
-    width: 76px;
-    height: 76px;
-}
-
-.gyuru svg {
-    position: absolute;
-    inset: 0;
-    transform: rotate(-90deg);
-}
-
-.gyuru circle {
-    stroke: color-mix(in srgb, var(--text-primary) 12%, transparent);
-}
-
-.gyuru #gyuru-iv {
-    stroke: var(--accent-text);
-    transition: stroke-dasharray 0.4s ease;
-}
-
-.gyuru #gyuru-iv[hidden] {
-    display: none;
-}
-
-.gyuru b {
-    font-weight: 800;
+    padding-top: 8px;
 }
 
 .haladas h2 {
     margin: 0;
-    font-size: 1.25rem;
-    font-weight: 800;
+    font-size: 2.75rem;
+    font-weight: 700;
+    line-height: 1.15;
 }
 
-/* a lila átmeneten a másodlagos szöveg is olvasható maradjon */
+.haladas h2.ures {
+    font-size: 1.625rem;
+}
+
+.haladas .sav-jelzo {
+    margin-top: 10px;
+}
+
+.haladas .sav-jelzo[hidden] {
+    display: none;
+}
+
 .haladas p {
-    margin: 3px 0 0;
-    color: color-mix(in srgb, var(--text-primary) 80%, transparent);
-    font-size: var(--fs-sm);
+    margin: 2px 0 0;
+    color: var(--text-secondary);
 }
 
 /* ---------- Ezek várnak: egy sor vízszintesen görgethető, balra húzva előjön a Törlés ---------- */
@@ -88,7 +59,7 @@
 .kesz-lista {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
+    gap: 2px;
     margin: 0;
     padding: 0;
     border-radius: 0;
@@ -100,7 +71,7 @@
     position: relative;
     display: flex;
     overflow-x: auto;
-    border-radius: 16px;
+    border-radius: 8px;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
     overscroll-behavior-x: contain;
@@ -114,24 +85,11 @@
     display: flex;
     flex: 0 0 100%;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     min-width: 0;
-    min-height: 62px;
-    padding: 9px 4px 9px 12px;
+    min-height: 60px;
     box-sizing: border-box;
-    border: 1px solid var(--uveg-keret);
-    border-radius: 16px;
-    background: var(--card-bg);
     scroll-snap-align: start;
-}
-
-.terv-szam {
-    flex: none;
-    min-width: 32px;
-    color: var(--accent-text);
-    font-size: 1.375rem;
-    font-weight: 900;
-    font-variant-numeric: tabular-nums;
 }
 
 .terv-szoveg {
@@ -141,32 +99,24 @@
 }
 
 .terv-szoveg b {
+    font-size: 17px;
     font-weight: 600;
     overflow-wrap: anywhere;
 }
 
 .terv-szoveg span {
     color: var(--text-secondary);
-    font-size: 13px;
+    font-size: 15px;
 }
 
 .terv-kartya .tag-avatar {
-    width: 26px;
-    height: 26px;
+    width: 28px;
+    height: 28px;
     font-size: var(--fs-xs);
 }
 
-/* csak a képernyőolvasónak: ki vette fel */
-.csak-olvasonak {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-}
 
-/* négyzetes jelölő; a rajza 26px, de 40px-es a bökhető felülete */
+/* négyzetes jelölő; a rajza 24px, de 40px-es a bökhető felülete */
 .terv-jelolo,
 .terv-menu-gomb {
     display: grid;
@@ -176,30 +126,32 @@
     height: 40px;
     padding: 0;
     border: 0;
-    border-radius: 12px;
+    border-radius: 8px;
     background: transparent;
     color: var(--text-secondary);
     cursor: pointer;
 }
 
 .terv-jelolo {
-    margin: 0 -8px 0 -4px;
+    justify-items: start;
+    width: 36px;
+    height: 48px;
 }
 
 .terv-jelolo svg {
     box-sizing: border-box;
-    width: 26px;
-    height: 26px;
-    padding: 3px;
-    border: 2px solid color-mix(in srgb, var(--text-secondary) 80%, transparent);
-    border-radius: 8px;
+    width: 24px;
+    height: 24px;
+    padding: 2px;
+    border: 2px solid var(--text-secondary);
+    border-radius: 4px;
     color: transparent;
 }
 
 .terv-jelolo:active svg {
-    border-color: var(--ok-color);
-    background: var(--ok-color);
-    color: var(--on-ok);
+    border-color: var(--accent-color);
+    background: var(--accent-color);
+    color: var(--on-accent);
 }
 
 .terv-menu-gomb:hover {
@@ -245,57 +197,48 @@
     }
 
     .terv-jelolo:hover svg {
-        border-color: var(--ok-color);
-        color: var(--ok-color);
+        border-color: var(--text-primary);
+        color: var(--text-primary);
     }
 }
 
-/* ---------- Megvalósult: zöld csempék ---------- */
-.kesz-lista {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-}
+/* ---------- Megvalósult: kipipált sorok ---------- */
 
-.kesz-csempe {
-    display: grid;
-    align-content: start;
-    justify-items: center;
-    gap: 6px;
-    width: 100%;
-    height: 100%;
-    min-height: 76px;
-    padding: 10px 8px;
-    border: 1px solid color-mix(in srgb, var(--ok-color) 35%, transparent);
-    border-radius: 14px;
-    background: color-mix(in srgb, var(--ok-color) 12%, transparent);
+.kesz-sor:hover {
     color: var(--text-primary);
-    font: inherit;
-    font-size: 13px;
-    font-weight: 600;
-    text-align: center;
-    cursor: pointer;
 }
 
-.kesz-csempe:hover {
-    background: color-mix(in srgb, var(--ok-color) 20%, transparent);
+.kesz-sor {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    width: 100%;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--text-secondary);
+    font: inherit;
+    font-size: 17px;
+    text-align: left;
+    cursor: pointer;
 }
 
 .kesz-jel {
     display: grid;
+    flex: none;
     place-items: center;
     width: 24px;
     height: 24px;
-    border-radius: 50%;
-    background: var(--ok-color);
-    color: var(--on-ok);
+    border-radius: 4px;
+    background: var(--accent-color);
+    color: var(--on-accent);
 }
 
 .kesz-nev {
-    display: -webkit-box;
-    max-width: 100%;
-    overflow: hidden;
+    min-width: 0;
     overflow-wrap: anywhere;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
 }
 
 /* ---------- Üres állapot: ötletek ---------- */
@@ -309,12 +252,11 @@
 .terv-otlet {
     min-height: 40px;
     padding: 0 14px;
-    border: 1px solid color-mix(in srgb, var(--accent-color) 50%, transparent);
-    border-radius: 999px;
-    background: transparent;
+    border: 0;
+    border-radius: 8px;
+    background: var(--inner-bg);
     color: var(--accent-text);
     font: inherit;
-    font-size: var(--fs-sm);
     font-weight: 600;
     cursor: pointer;
 }
@@ -324,7 +266,7 @@
 }
 
 .terv-otlet:hover {
-    background: color-mix(in srgb, var(--accent-color) 14%, transparent);
+    background: color-mix(in srgb, var(--text-primary) 12%, var(--inner-bg));
 }
 
 /* ---------- ⋮ menü ---------- */
@@ -341,7 +283,7 @@
 .terv-menu-torles {
     min-height: 48px;
     border: 0;
-    border-radius: 14px;
+    border-radius: 8px;
     background: transparent;
     color: var(--hiba-color);
     font: inherit;
@@ -355,10 +297,10 @@
 
 .terv-jelolo:focus-visible,
 .terv-menu-gomb:focus-visible,
-.kesz-csempe:focus-visible,
+.kesz-sor:focus-visible,
 .terv-otlet:focus-visible,
 .terv-menu-torles:focus-visible {
-    outline: 3px solid var(--accent-color);
+    outline: 3px solid var(--accent-text);
     outline-offset: 1px;
 }
 
@@ -386,7 +328,7 @@
 
     .tervek-oldal-tartalom:has(#varnak:not([hidden])):has(#kesz-tervek:not([hidden])) {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        column-gap: 28px;
+        column-gap: 56px;
     }
 
     .haladas {
@@ -395,11 +337,5 @@
 
     #terv-otletek .ablak-lab-gomb {
         max-width: 360px;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .gyuru #gyuru-iv {
-        transition: none;
     }
 }

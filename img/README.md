@@ -12,7 +12,7 @@ Minden kép, amit az app a saját tárhelyéről tölt be. A galéria képei **n
 | `mintak/` | A minták (pl. körök, almák, háromszög jel) formánként, eredeti méretben | nagy nézet |
 | `mintak-kicsi/` | A minták 256×256-ban, generálva | a listák |
 | `ikonok/` | Italkategória-ikonok (SVG). CSS-maszkkal a téma színét veszik fel. | ital, aminek nincs formája |
-| `zaszlok/` | Zászlók a nyelvválasztóhoz (SVG) | beállítások, kezdőlap |
+| `sziluett.svg` | A három ugráló alak sziluettje a belépő képernyőn (a natív appból) | nyitó oldal |
 
 ## Fájlok a gyökérben
 

@@ -7,7 +7,7 @@
 import { betolt } from '../../segedek/adat-gyorsitotar.js';
 import { tartozasokLekerese, tartozasTorlese, tartozasKifizetese, zaradekNelkul } from './tartozasok-adat.js';
 import { formatFt, formatSzam } from './tartozasok-elosztas.js';
-import { aktualisTagok, elem, sajatAzonosito, szinekBeallit, tagAvatar, tagNev } from './tartozasok-tagok.js';
+import { aktualisTagok, elem, sajatAzonosito, szinekBeallit, tagAvatar, tagNev, teVagyNev } from './tartozasok-tagok.js';
 import { listaBeallit, rajzolElozmenyeket, rajzolTeteleket } from './tartozasok-lista.js';
 import { rajzolKezdest } from './tartozasok-kezdes.js';
 import { ujTartozasBeallit } from './tartozasok-uj.js';
@@ -79,7 +79,6 @@ function megjelenitTartozasok(adat) {
     rajzolKezdest(ujCsoport);
     document.querySelector('.tartozas-elrendezes').hidden = ujCsoport;
     document.getElementById('minden-rendezve').hidden = !nincsNyitott;
-    if (nincsNyitott) document.getElementById('egyenleg-netto').classList.add('plusz'); // a 0 Ft is zöld
     document.getElementById('csoport-szakasz').hidden = nincsNyitott;
     document.getElementById('tetelek-szakasz').hidden = nincsNyitott;
 
@@ -97,12 +96,10 @@ function rajzolEgyenleget() {
 
     const nettoElem = document.getElementById('egyenleg-netto');
     nettoElem.textContent = (netto > 0 ? '+' : netto < 0 ? '−' : '') + formatFt(Math.abs(netto));
-    nettoElem.classList.toggle('plusz', netto > 0);
-    nettoElem.classList.toggle('minusz', netto < 0);
     document.getElementById('egyenleg-reszek').textContent = [
         jar > 0 && tr('sum_owed_to_you', '{amount} jár neked', { amount: formatFt(jar) }),
         tartozom > 0 && tr('sum_you_owe', '{amount}-tal tartozol', { amount: formatFt(tartozom) }),
-    ].filter(Boolean).join(' · ')
+    ].filter(Boolean).join(', ')
         // ha másnak sincs, a "Minden rendezve" sáv írja ki
         || (osszesitesAdatok.length ? tr('no_open_debts', 'Nincs tartozásod, és neked sem tartozik senki.') : '');
 }
@@ -133,22 +130,25 @@ function rajzolJavaslatokat() {
     }));
 }
 
-// Egy címke az adós sorában: "−500 Ferinek", nekem "−500 Neked"
+// Egy tartozás az adós sorában: "Ferinek   500 Ft", nekem "neked   500 Ft"
 function cimke(s) {
     const gomb = elem('button', 'tartozas-cimke');
     gomb.type = 'button';
     gomb.dataset.ados = s.ados_id;
     gomb.dataset.hitelezo = s.hitelezo_id;
-    const amount = formatSzam(s.nyitott_osszeg);
-    gomb.textContent = s.hitelezo_id === sajatAzonosito()
-        ? tr('chip_to_you', '−{amount} Neked', { amount })
-        : tr('chip_to', '−{amount} {name}', { amount, name: nakNek(tagNev(s.hitelezo_id)) });
+    const en = sajatAzonosito();
+    gomb.classList.add(s.ados_id === en ? 'ki' : s.hitelezo_id === en ? 'be' : 'mas');
+    gomb.append(
+        elem('span', 'tartozas-cimke-kinek', s.hitelezo_id === en
+            ? tr('chip_to_you', 'neked')
+            : tr('chip_to', '{name}', { name: nakNek(tagNev(s.hitelezo_id)) })),
+        elem('b', '', formatFt(s.nyitott_osszeg)));
     if (nyitottPar && nyitottPar.ados === s.ados_id && nyitottPar.hitelezo === s.hitelezo_id) gomb.classList.add('kivalasztva');
     return gomb;
 }
 
 // A csoport tartozásai: akinek van nyitott tartozása, annak egy sora, benne kinek mennyivel tartozik.
-// A saját sorom legfelül, kiemelve, a többiek név szerint.
+// A saját sorom legfelül, a többiek név szerint.
 function rajzolCsoportot() {
     const en = sajatAzonosito();
     const adosok = [...new Set(osszesitesAdatok.map(s => s.ados_id))].sort((a, b) =>
@@ -162,11 +162,7 @@ function rajzolCsoportot() {
     kontener.replaceChildren(...adosok.map(id => {
         const sor = elem('div', 'csoport-sor');
         const nev = elem('span', 'csoport-nev');
-        nev.append(tagAvatar(id), elem('span', 'csoport-nev-szoveg', tagNev(id)));
-        if (id === en) {
-            sor.classList.add('sajat');
-            nev.append(elem('span', 'te-jelveny', tr('you_badge', 'Te')));
-        }
+        nev.append(tagAvatar(id), elem('span', 'csoport-nev-szoveg', teVagyNev(id)));
         const cimkek = elem('span', 'csoport-cimkek');
         cimkek.append(...osszesitesAdatok.filter(s => s.ados_id === id)
             .sort((a, b) => b.nyitott_osszeg - a.nyitott_osszeg).map(cimke));

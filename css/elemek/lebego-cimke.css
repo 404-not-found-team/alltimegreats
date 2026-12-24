@@ -38,5 +38,5 @@
     transform: translateY(0);
     font-size: var(--fs-xs);
     color: var(--accent-text);
-    font-weight: bold;
+    font-weight: 700;
 }

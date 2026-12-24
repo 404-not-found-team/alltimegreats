@@ -1,11 +1,11 @@
-// Kezdőlap: a saját "Hány napja" számlálóid az áttekintő kártyán. Egyszerre egy látszik, a többi oldalra
+// Kezdőlap: a saját "Hány napja" számlálóid a rekordodig telő sávval. A többi oldalra
 // húzva vagy a pöttyökre bökve; a legutóbb nézett marad elöl (eszközönként). A névre bökve a Hány napja
 // oldal nyílik, a "Ma csináltam" megerősítés után újraindítja a számlálót.
 // Betöltéskor előbb az utoljára látott lista jelenik meg (js/segedek/adat-gyorsitotar.js), a friss a háttérben érkezik.
 import { ready, getState, oldalEngedelyezett } from '../../hitelesites.js';
 import { betolt } from '../../segedek/adat-gyorsitotar.js';
 import { ut } from '../../segedek/utvonal.js';
-import { maiDatum, napokOta, sablonNev } from './hanynapja-seged.js';
+import { maiDatum, napokOta, rekordSzoveg, sablonNev } from './hanynapja-seged.js';
 import { sajatSzamlalokLekerese, szamlaloUjrakezdese } from './hanynapja-adat.js';
 
 const LAP_KULCS = 'goats_fo_szamlalo'; // a legutóbb nézett számláló azonosítója
@@ -27,16 +27,24 @@ function lap(h) {
 
     const link = elem('a', 'fo-szoveg');
     link.href = ut('hanynapja/');
-    const ertek = elem('span', 'fo-ertek');
-    ertek.append(elem('b', 'fo-nagy', tr('hn_n_days', '{n} nap', { n: napok })));
-    const rekord = Math.max(h.rekord || 0, napok);
-    if (rekord > 0) ertek.append(elem('span', 'fo-cimke', `· ${tr('home_record', 'rekord {n}', { n: rekord })}`));
-    link.append(elem('span', 'fo-cimke fo-hn-nev', nevOf(h)), ertek);
+    link.append(elem('span', 'fo-cimke fo-hn-nev', nevOf(h)), elem('b', 'fo-nagy', tr('hn_n_days', '{n} nap', { n: napok })));
 
     const gomb = elem('button', 'fo-hn-gomb', tr('hn_reset', 'Ma csináltam'));
     gomb.type = 'button';
     gomb.addEventListener('click', () => ujrakezdes(h, gomb));
     doboz.append(link, gomb);
+
+    // a sáv a rekordodig telik, rekordnál teli
+    const rekord = Math.max(h.rekord || 0, napok);
+    if (rekord > 0) {
+        const sav = elem('progress', 'sav-jelzo');
+        sav.max = rekord;
+        sav.value = napok;
+        sav.setAttribute('aria-hidden', 'true'); // a szöveg alatta ugyanezt mondja
+        const sor = elem('span', 'fo-cimke fo-hn-rekord');
+        sor.append(elem('span', '', rekordSzoveg(napok, rekord)), elem('span', '', String(rekord)));
+        doboz.append(sav, sor);
+    }
     return doboz;
 }
 
@@ -58,7 +66,9 @@ function mentettIndex(sorok) {
     try { return Math.max(0, sorok.findIndex(h => String(h.id) === localStorage.getItem(LAP_KULCS))); } catch { return 0; }
 }
 
-const lapraUgras = (i, behavior = 'instant') => lapok.scrollTo({ left: i * lapok.clientWidth, behavior });
+// egy lap és a köz szélessége (a szomszéd lap széle kilátszik)
+const lapKoz = () => (lapok.children[1] ? lapok.children[1].offsetLeft - lapok.children[0].offsetLeft : lapok.clientWidth) || 1;
+const lapraUgras = (i, behavior = 'instant') => lapok.scrollTo({ left: i * lapKoz(), behavior });
 
 let sorok = [];
 let aktiv = 0;
@@ -93,7 +103,9 @@ function kirajzol(adat) {
 }
 
 lapok?.addEventListener('scroll', () => {
-    const i = Math.round(lapok.scrollLeft / (lapok.clientWidth || 1));
+    // a végén az utolsó lap számít, akkor is, ha nem ér a bal szélre
+    const vege = lapok.scrollLeft >= lapok.scrollWidth - lapok.clientWidth - 2;
+    const i = vege && lapok.scrollLeft > 0 ? sorok.length - 1 : Math.round(lapok.scrollLeft / lapKoz());
     if (i === aktiv || !sorok[i]) return;
     jeloles(i);
     try { localStorage.setItem(LAP_KULCS, sorok[i].id); } catch { /* nem kritikus */ }

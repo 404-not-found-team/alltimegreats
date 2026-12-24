@@ -76,9 +76,9 @@
         <div class="ranglista-fo-tarolo">
             <div class="rl-felso">
                 <!-- Pontozás: melyik ranglista látszik (ranglista.js); csak csoporttagnak, ha a developer bekapcsolta -->
-                <div id="rl-nezet" class="ablak-szegmens rl-nezet" role="radiogroup" aria-label="Nézet" data-i18n-attr="aria-label:view" hidden>
-                    <label><input type="radio" name="rl-nezet" value="csoport" checked><span data-i18n="group_view">Csoport</span></label>
-                    <label><input type="radio" name="rl-nezet" value="sajat"><span data-i18n="my_view">Saját</span></label>
+                <div id="rl-nezet" class="szoveg-fulek radios rl-nezet" role="radiogroup" aria-label="Nézet" data-i18n-attr="aria-label:view" hidden>
+                    <label><input type="radio" name="rl-nezet" value="csoport" checked><span class="szoveg-ful" data-i18n="group_view">Csoport</span></label>
+                    <label><input type="radio" name="rl-nezet" value="sajat"><span class="szoveg-ful" data-i18n="my_view">Saját</span></label>
                 </div>
                 <!-- Rád vár: amit a csoport már besorolt, de te még nem szavaztál rá (ranglista-gyors.js) -->
                 <button type="button" id="rl-rad-var" class="rl-rad-var" data-katt="nyisdGyorsErtekeles" hidden>
@@ -86,7 +86,7 @@
                         <b id="rl-rad-var-cim"></b>
                         <span id="rl-rad-var-alcim"></span>
                     </span>
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+                    <span class="rl-rad-var-gomb" data-i18n="rate_them">Értékelem</span>
                 </button>
                 <button type="button" id="szuro-gomb" class="rl-szuro-gomb" data-katt="nyisdSzuroModal"
                     data-i18n-attr="aria-label:filters" aria-label="Szűrők">

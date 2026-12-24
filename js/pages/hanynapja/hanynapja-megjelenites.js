@@ -1,11 +1,11 @@
-// Hány napja – megjelenítés, a natív app mintájára: számlálónként egy lenyitható sor (nagy szám, név, rekord és
-// helyezés; nyitva a csoport rangsora és a gombok). Az adatbázist nem ismeri; ha a felhasználó csinál valamit,
+// Hány napja – megjelenítés, a natív app mintájára: számlálónként egy lenyitható sor (név, rekord, jobbra a nagy
+// szám, alatta a rekordig telő sáv; nyitva a csoport rangsora és a gombok). Az adatbázist nem ismeri; ha a felhasználó csinál valamit,
 // a vezérlőtől kapott callbacket hívja meg:
 //   muveletek = { ma(h), masikNap(h, datum), torles(h), indul(sablon, gomb) }
 // Amit a csoport számol, de te nem: külön szakaszban (telefonon alul, gépen jobbra), gombok nélkül.
-import { szamlaloNev, maiDatum, napokOta, kulcs, sablonNev } from './hanynapja-seged.js';
+import { szamlaloNev, maiDatum, napokOta, kulcs, sablonNev, rekordSzoveg } from './hanynapja-seged.js';
 import { uresKartya } from '../../segedek/ures-kartya.js';
-import { elem, sajatAzonosito, teVagyNev } from '../tartozasok/tartozasok-tagok.js';
+import { elem, sajatAzonosito, tagAvatar, teVagyNev } from '../tartozasok/tartozasok-tagok.js';
 
 // Statikus (megbízható) ikonok
 const CSILLAG = '<svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.8.8-5 4.6 1.3 6.7-6-3.4-6 3.4 1.3-6.7-5-4.6 6.8-.8z"></path></svg>';
@@ -42,11 +42,22 @@ function helyezesek(sorok) {
     return rendezett;
 }
 
-function helyezesSor(h) {
-    const sor = elem('li', `hn-hely hn-hely-${Math.min(h.hely, 4)}${h.user_id === sajatAzonosito() ? ' hn-en' : ''}`);
+// Szögletes sáv; a számot szövegként is kiírjuk mellé, ezért a képernyőolvasónak nem kell
+function sav(ertek, max) {
+    const s = elem('progress', 'sav-jelzo');
+    s.max = Math.max(1, max);
+    s.value = ertek;
+    s.setAttribute('aria-hidden', 'true');
+    return s;
+}
+
+function helyezesSor(h, max) {
+    const sor = elem('li', `hn-hely${h.user_id === sajatAzonosito() ? ' hn-en' : ''}`);
     sor.append(
-        elem('span', 'hn-hely-szam', h.hely),
+        elem('span', 'hn-hely-szam', `${h.hely}.`),
+        tagAvatar(h.user_id),
         elem('span', 'hn-hely-nev', teVagyNev(h.user_id)),
+        sav(h.napok, max),
         elem('span', 'hn-hely-napok', tr('hn_n_days', '{n} nap', { n: h.napok })));
     return sor;
 }
@@ -67,7 +78,7 @@ function rangsor(sorok, helyek) {
     if (helyek.length) {
         const lista = elem('ol', 'hn-helyek');
         // az első három, és ha lejjebb vagy, a te sorod is
-        lista.append(...helyek.filter((h, i) => i < 3 || h.user_id === en).map(helyezesSor));
+        lista.append(...helyek.filter((h, i) => i < 3 || h.user_id === en).map(h => helyezesSor(h, helyek[0].napok)));
         elemek.push(lista);
     }
     return elemek;
@@ -102,30 +113,29 @@ function gombok(h, muveletek) {
 
     const sor = elem('div', 'hn-gombok');
     sor.append(
-        gomb('hn-gomb', h.soha ? tr('hn_did_now', 'Most csináltam') : tr('hn_reset', 'Ma csináltam'), () => muveletek.ma(h)),
+        gomb('hn-gomb hn-gomb-fo', h.soha ? tr('hn_did_now', 'Most csináltam') : tr('hn_reset', 'Ma csináltam'), () => muveletek.ma(h)),
         masik);
     return [sor, panel, gomb('hn-torles', tr('hn_delete_counter', 'Számláló törlése'), () => muveletek.torles(h))];
 }
 
-function alcim(enyem, helyek, sorok, sablonok) {
+function alcim(enyem, rekord, sablonok) {
     if (!enyem) return tr('hn_group_counts', 'fő viszi a csoportban');
     let szoveg;
     if (enyem.soha) {
         szoveg = tr('hn_never_card', 'Még sosem csináltad');
     } else {
-        // a mostani sorozat is lehet már hosszabb, mint az elmentett rekord
-        szoveg = tr('hn_sub', 'nap · rekord {n}', { n: Math.max(enyem.rekord, napokOta(enyem.utoljara)) });
-        if (sorok.length > 1) {
-            szoveg += ' · ' + tr('hn_sub_place', '{n}. helyen vagy', { n: helyek.find(h => h.user_id === enyem.user_id).hely });
-        }
+        const napok = napokOta(enyem.utoljara);
+        szoveg = napok >= rekord ? rekordSzoveg(napok, rekord) : tr('hn_sub', 'rekord {n}, még {d} nap', { n: rekord, d: rekord - napok });
     }
     const sablon = sablonok.find(x => x.id === enyem.sablon_id);
-    if (sablon && !sablon.jovahagyva) szoveg += ' · ' + tr('pending_approval_lc', 'jóváhagyásra vár');
+    if (sablon && !sablon.jovahagyva) szoveg += ', ' + tr('pending_approval_lc', 'jóváhagyásra vár');
     return szoveg;
 }
 
 function szamlaloSor({ k, enyem, sorok }, sorszam, sablonok, muveletek) {
     const helyek = helyezesek(sorok);
+    // a mostani sorozat is lehet már hosszabb, mint az elmentett rekord
+    const rekord = enyem && !enyem.soha ? Math.max(enyem.rekord, napokOta(enyem.utoljara)) : 0;
     const kartya = elem('div', `hn-kartya${enyem ? '' : ' hn-tobbi'}${enyem?.soha ? ' hn-soha' : ''}`);
 
     const fej = elem('button', 'hn-fej');
@@ -135,10 +145,11 @@ function szamlaloSor({ k, enyem, sorok }, sorszam, sablonok, muveletek) {
     const szoveg = elem('span', 'hn-fej-szoveg');
     szoveg.append(
         elem('b', 'hn-nev', szamlaloNev(sorok[0], sablonok)),
-        elem('span', 'hn-al', alcim(enyem, helyek, sorok, sablonok)));
+        elem('span', 'hn-al', alcim(enyem, rekord, sablonok)));
     const nyil = elem('span', 'hn-nyil');
     nyil.innerHTML = NYIL;
-    fej.append(szam, szoveg, nyil);
+    fej.append(szoveg, szam, nyil);
+    if (enyem && !enyem.soha) fej.append(sav(napokOta(enyem.utoljara), rekord));
 
     const reszlet = elem('div', 'hn-reszlet');
     reszlet.id = `hn-reszlet-${enyem ? 'sajat' : 'csoport'}-${sorszam}`;

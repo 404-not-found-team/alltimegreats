@@ -1,6 +1,6 @@
 // Cache verzió: minden éles kiadás után EMELD (pl. 'goats-v8'), hogy a felhasználók
 // eszközén a régi, lecserélt fájlok biztosan frissüljenek.
-const CACHE_NEV = 'goats-v259';
+const CACHE_NEV = 'goats-v260';
 
 // Az italok rétegképei (a ?v= verzióval együtt) külön, tartós tárba kerülnek: onnan azonnal jönnek,
 // nem kérjük le őket újra minden megnyitáskor, és a CACHE_NEV emelésekor sem törlődnek (az activate a
@@ -45,9 +45,6 @@ const ALAP = [
     'img/nav/clock_filled.webp',
     'img/nav/picture.webp',
     'img/nav/picture_filled.webp',
-    'img/zaszlok/de.svg',
-    'img/zaszlok/en.svg',
-    'img/zaszlok/hu.svg',
     'nyelvek/de.json',
     'nyelvek/en.json',
     'nyelvek/hu.json',
@@ -72,7 +69,15 @@ const KOZOS_CSS = [
     'css/elemek/szinvalaszto.css',
     'css/elemek/tartozasok-egyenlitese.css',
     'css/elemek/telepites.css',
-    'css/elemek/valaszto-kartyak.css',
+    'css/elemek/kapcsolo.css',
+    'css/kulso/barlow/barlow-latin-400-normal.woff2',
+    'css/kulso/barlow/barlow-latin-ext-400-normal.woff2',
+    'css/kulso/barlow/barlow-latin-500-normal.woff2',
+    'css/kulso/barlow/barlow-latin-ext-500-normal.woff2',
+    'css/kulso/barlow/barlow-latin-600-normal.woff2',
+    'css/kulso/barlow/barlow-latin-ext-600-normal.woff2',
+    'css/kulso/barlow/barlow-latin-700-normal.woff2',
+    'css/kulso/barlow/barlow-latin-ext-700-normal.woff2',
     'css/kulso/fontawesome-6.5.1/css/fontawesome.min.css',
     'css/kulso/fontawesome-6.5.1/css/solid.min.css',
     'css/kulso/fontawesome-6.5.1/webfonts/fa-solid-900.woff2',
@@ -135,6 +140,7 @@ const KOZOS_ELEMEK = [
     'js/settings/ertesites-felajanlas.js',
     'js/settings/uj-tag-profil.js',
     'js/segedek/szin-pottyok.js',
+    'js/segedek/szoveg-fulek.js',
     'js/settings/ertesitesek.js',
     'js/settings/nyelv-valaszto.js',
     'js/settings/tos-ujraelfogadas.js',

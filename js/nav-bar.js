@@ -403,7 +403,7 @@ function fiokBekotese(drawer) {
 
 // ---------- Lapozás oldalra húzással (telefonon, mint az Instán) ----------
 // Balra húzva a következő, jobbra húzva az előző fő oldal nyílik meg. Húzás közben a tartalom követi az ujjat
-// és halványul, az alsó menüben a lila kiemelés („jelző”) arányosan átcsúszik a cél fül felé. Elég messzire
+// és halványul, az alsó menüben a sárga kiemelés („jelző”) arányosan átcsúszik a cél fül felé. Elég messzire
 // (vagy gyorsan) húzva elengedéskor a jelző a helyére siklik, és megnyílik az új oldal (az átmenetet a
 // js/segedek/oldal-atmenet.js és a css/elemek/oldal-atmenet.css adja, az irány a sessionStorage-ben megy át).
 // Az alsó menü gombjainál ugyanez a jelző-csúszás és átmenet fut.
@@ -434,7 +434,7 @@ function aktualisIndex() {
     return lapozhatoOldalak.indexOf(aktualis === 'index.html' && lapozhatoOldalak.includes('app/') ? 'app/' : aktualis);
 }
 
-// a fő oldal menüpontja (a lila pirula) a címe alapján
+// a fő oldal menüpontja (a sárga pirula) a címe alapján
 function pirula(oldal) {
     const href = ut(oldal);
     return [...document.querySelectorAll('ul#navBar > li:not(.desktop-only-item) > a')].find(a => a.href === href) || null;
