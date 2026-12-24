@@ -4,16 +4,18 @@
 // a friss a háttérben érkezik.
 import { ready, getState, oldalEngedelyezett } from '../../hitelesites.js';
 import { betolt } from '../../segedek/adat-gyorsitotar.js';
+import { tagKepRa } from '../../segedek/profilkep.js';
 import { szinOsztaly } from '../../segedek/szin-pottyok.js';
 import { osszesitesLekerese, tagSzinekLekerese } from '../tartozasok/tartozasok-adat.js';
 import { formatFt } from '../tartozasok/tartozasok-elosztas.js';
 
 const KOROK = 4; // ennyi tag köre látszik, a többi "+N"
 
-function kor(tag, szin) {
+function kor(id, tag, szin) {
     const elem = document.createElement('span');
     elem.className = `fo-tag ${szin ? szinOsztaly(szin) : ''}`;
     elem.textContent = (tag || '?').trim().charAt(0).toUpperCase();
+    tagKepRa(elem, id);
     return elem;
 }
 
@@ -39,7 +41,7 @@ function egyenlegKirajzol({ osszesites, szinek }) {
 
     // a nagyobb összegek elöl
     const tagok = [...parok].sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).map(([id]) => id);
-    const elemek = tagok.slice(0, KOROK).map(id => kor(nev(id), szinTar.get(id)));
+    const elemek = tagok.slice(0, KOROK).map(id => kor(id, nev(id), szinTar.get(id)));
     if (tagok.length > KOROK) {
         const tobb = document.createElement('span');
         tobb.className = 'fo-tag-tobb';

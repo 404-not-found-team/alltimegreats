@@ -40,7 +40,7 @@
     <div class="jogi-oldal">
         <p class="jogi-vissza"><a class="vissza-gomb" href="../"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg><span data-i18n="legal_back">Jogi információk</span></a></p>
         <h1 data-i18n="privacy_statement">Adatvédelmi nyilatkozat</h1>
-        <p class="utolso-frissites"><span data-i18n="last_updated">Utolsó frissítés:</span> <time datetime="2026-12-23" data-i18n-datum>2026. december 23.</time></p>
+        <p class="utolso-frissites"><span data-i18n="last_updated">Utolsó frissítés:</span> <time datetime="2026-12-24" data-i18n-datum>2026. december 24.</time></p>
 
         <!-- Röviden: csak összefoglaló, a teljes szöveg az érvényes -->
         <aside class="jogi-roviden" aria-labelledby="roviden-cim">
@@ -79,7 +79,7 @@
             <h4 id="pont-2" data-i18n="pp_s2_title">2. Milyen adatokat kezelünk</h4>
             <p data-i18n="pp_s2_p1">Bejelentkezéskor a Google-fiókodból (OAuth-on keresztül) a következőket kapjuk meg:</p>
             <ul>
-                <li data-i18n="pp_s2_li1">a Google-fiókod neve és e-mail-címe,</li>
+                <li data-i18n="pp_s2_li1">a Google-fiókod neve és e-mail-címe, valamint a profilképed internetes címe (ha van profilképed),</li>
                 <li data-i18n="pp_s2_li2">az általad megadott megjelenített név.</li>
             </ul>
             <p data-i18n="pp_s2_p2">A csoportos működéshez az alábbi adatokat tároljuk, amelyeket te vagy a csoporttagok hoztok létre:</p>
@@ -113,7 +113,7 @@
 
             <h4 id="pont-4" data-i18n="pp_s4_title">4. Kik kapják meg az adatokat (harmadik felek)</h4>
             <ul>
-                <li data-i18n="pp_s4_li1"><strong>Google:</strong> bejelentkezés (OAuth); ha bekapcsolod a Google Naptár szinkront, a Google Calendar a csoport eseményeit és a megosztáshoz az e-mail címedet is megkapja.</li>
+                <li data-i18n="pp_s4_li1"><strong>Google:</strong> bejelentkezés (OAuth); ha bekapcsolod a Google Naptár szinkront, a Google Calendar a csoport eseményeit és a megosztáshoz az e-mail címedet is megkapja. A profilképek közvetlenül a Google szerveréről töltődnek be, ezért a betöltéskor a Google látja az IP-címedet.</li>
                 <li data-i18n="pp_s4_li2"><strong>Supabase:</strong> adatbázis, hitelesítés és fájltárolás. A szerver régiója: eu-west-1, Írország (EU).</li>
                 <li data-i18n="pp_s4_li3"><strong>GitHub Pages:</strong> az oldal kiszolgálása.</li>
                 <li data-i18n="pp_s4_li4"><strong>Google gstatic:</strong> a bejelentkezési gomb Google-logója innen töltődik be, ezért a betöltéskor látja a látogató IP-címét. A többi könyvtárat és ikont a saját oldalunkról szolgáljuk ki.</li>
@@ -146,6 +146,7 @@
 
             <h4 id="pont-11" data-i18n="pp_s11_title">11. A felhasználók által feltöltött tartalom</h4>
             <p data-i18n="pp_s11_p1">A csoportba feltöltött képeket és a felvitt adatokat csak az adott csoport tagjai látják. Az italjavaslatot a jóváhagyásig csak a javasló és a csoporttársai látják. A galériaképek feltöltőjét (a nevét) a csoport tagjai az alkalmazásban is látják, a Képek oldalon, a kép alatt.</p>
+            <p data-i18n="pp_s11_p_kep">A Google-profilképedet a csoportod tagjai a neved mellett látják. Magát a képet nem tároljuk, csak a címét. Ha a Google-fiókodban lecseréled vagy törlöd, az a következő bejelentkezésed után az alkalmazásban is megváltozik. Ha nincs profilképed, a neved kezdőbetűje látszik.</p>
             <p data-i18n="pp_s11_p_invite">A meghívó link a csoport kódját tartalmazza. Aki megnyitja, bejelentkezés nélkül is látja a csoport nevét, a tagokat és a csoport adatait viszont nem.</p>
             <p data-i18n="pp_s11_p_hn">A „Hány napja” számlálóidat a csoportod tagjai is látják: a számláló nevét és az eltelt napokat, a csoport toplistáján is. Az általad javasolt számlálósablon nevét a jóváhagyásig csak te és a stúdió (developer) látja, jóváhagyás után minden felhasználó választhatja.</p>
             <p data-i18n="pp_s11_p2">A Képek oldalon bármelyik képet jelentheted (például jogellenes vagy bántó tartalom miatt). A jelentést csak te és a stúdió (developer) tagjai látják, a kép feltöltője és a többi csoporttag nem. A jelentett képről a kivizsgáláshoz másolatot készítünk, amelyet csak a stúdió (developer) tagjai érnek el; ez akkor is megmarad, ha a képet közben törlik. A másolatot a jelentés kivizsgálásának lezárása után töröljük.</p>

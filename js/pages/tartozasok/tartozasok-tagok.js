@@ -1,4 +1,5 @@
 // Tartozások: a csoport tagjai (név, szín, monogram) és a közös dátum- és elemkészítő segédek.
+import { tagKepRa } from '../../segedek/profilkep.js';
 
 export function elem(tag, osztaly, szoveg) {
     const e = document.createElement(tag);
@@ -61,13 +62,14 @@ export function szinekBeallit(szinek) {
     tagSzinek = new Map((szinek || []).map(s => [s.user_id, s.szin]));
 }
 
-// Kerek monogram a tag színével: a név első betűje, mint a Kezdőlapon és a menüben
+// Kerek monogram a tag színével: a név első betűje, fölötte a profilkép, ha van
 export function tagAvatar(userId) {
     const avatar = elem('span', 'tag-avatar', [...(tagNev(userId) || '?').trim()][0]?.toUpperCase() || '?');
     const index = aktualisTagok().findIndex(m => m.user_id === userId);
     const szin = tagSzinek.get(userId) || (index !== -1 ? getMemberColor(index) : null);
     if (szin) avatar.classList.add(szinOsztaly(szin));
     avatar.setAttribute('aria-hidden', 'true');
+    tagKepRa(avatar, userId);
     return avatar;
 }
 
