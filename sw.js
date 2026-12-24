@@ -1,6 +1,6 @@
 // Cache verzió: minden éles kiadás után EMELD (pl. 'goats-v8'), hogy a felhasználók
 // eszközén a régi, lecserélt fájlok biztosan frissüljenek.
-const CACHE_NEV = 'goats-v263';
+const CACHE_NEV = 'goats-v264';
 
 // Az italok rétegképei (a ?v= verzióval együtt) külön, tartós tárba kerülnek: onnan azonnal jönnek,
 // nem kérjük le őket újra minden megnyitáskor, és a CACHE_NEV emelésekor sem törlődnek (az activate a
@@ -95,6 +95,7 @@ const KOZOS_JS = [
     'js/segedek/ablakok.js',
     'js/segedek/adat-gyorsitotar.js',
     'js/segedek/csoport-kepek.js',
+    'js/segedek/profilkep.js',
     'js/segedek/csoport-kod.js',
     'js/segedek/funkcio-kapcsolo.js',
     'js/segedek/gyors-atiranyitas.js',

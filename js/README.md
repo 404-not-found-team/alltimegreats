@@ -82,6 +82,7 @@ Néhány külön fájl:
 | `adat-gyorsitotar.js` | Utoljára látott adatok helyben, hogy az oldal azonnal kirajzolódjon |
 | `kep-gyorsitotar.js` | Galériaképek helyi gyorsítótára (Cache Storage) |
 | `kep-tomorites.js` | Képek kicsinyítése, tömörítése feltöltés előtt |
+| `profilkep.js` | Google-profilkép a tagok és a saját körön; ha nincs vagy nem tölt be, a kezdőbetű látszik |
 | `csoport-kepek.js`, `csoport-kod.js` | Csoport képei / csoportkód a klasszikus scripteknek |
 | `modal-fokusz.js` | Megnyíló ablak kapja a fókuszt |
 | `keslelteto.js` | Debounce |

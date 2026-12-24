@@ -25,7 +25,7 @@ const blank = () => ({
   displayName: '',
   group: null,       // { id, group_code, group_name }
   groupRole: null,   // 'admin' | 'member'
-  members: [],       // [{ user_id, display_name, group_role }]
+  members: [],       // [{ user_id, display_name, group_role, avatar_url }]
   beallitasok: {},   // globális kapcsolók (public.app_kapcsolok): { kulcs: boolean }, FELADAT15
   allapotHiba: false, // igaz, ha a profil/csoport lekérdezése hibázott: a group=null ekkor NEM jelenti biztosan, hogy nincs csoportja
   offline: false,     // igaz, ha a legutóbbi frissítés hálózati hiba miatt nem sikerült (az utoljára látott adatok látszanak)
@@ -164,6 +164,20 @@ function taroltSession() {
   }
 }
 
+// A tagok profilképének címe (profiles.avatar_url, belépéskor a Google-fiókból). Nem várunk rá: addig a
+// nevek kezdőbetűje látszik, és csak akkor szólunk az oldalnak, ha változott valami.
+async function profilkepekFrissitese() {
+  const tagok = state.members;
+  if (!tagok?.length) return;
+  const { data, error } = await client.from('profiles').select('id, avatar_url').in('id', tagok.map(m => m.user_id));
+  if (error || state.members !== tagok) return; // közben új taglista jött, vagy kijelentkezett
+  const kepek = new Map(data.map(p => [p.id, p.avatar_url]));
+  if (tagok.every(m => (kepek.get(m.user_id) ?? null) === m.avatar_url)) return;
+  state.members = tagok.map(m => ({ ...m, avatar_url: kepek.get(m.user_id) ?? null }));
+  saveSnapshot(state.user.id);
+  emit();
+}
+
 export async function refresh() {
   const { data, error: sessionErr } = await client.auth.getSession();
   if (sessionErr) console.error('Session hiba:', sessionErr);
@@ -238,11 +252,14 @@ export async function refresh() {
     '';
   state.group = group;
   state.groupRole = membership?.group_role ?? null;
-  state.members = tagok;
+  // a már ismert profilképek maradnak, amíg a frissek a háttérben megjönnek
+  const kepek = new Map((state.members || []).map(m => [m.user_id, m.avatar_url]));
+  state.members = tagok.map(m => ({ ...m, avatar_url: kepek.get(m.user_id) ?? null }));
 
   writeCache();
   saveSnapshot(session.user.id);
   emit();
+  profilkepekFrissitese();
   return state;
 }
 

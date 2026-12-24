@@ -2,6 +2,7 @@ import { ready, getState, onChange, isDeveloper, oldalEngedelyezett } from './hi
 import { jeloles } from './segedek/teljesitmeny.js';
 import { OLDALAK, DEVELOPER_OLDAL } from './segedek/oldalak.js';
 import { ut, aktualisOldal } from './segedek/utvonal.js';
+import { profilkepRa, sajatProfilkepUrl } from './segedek/profilkep.js';
 import { szinezes } from './segedek/szin-pottyok.js';
 import { tartozasJelveny } from './segedek/tartozas-jelveny.js';
 
@@ -136,7 +137,7 @@ function navIkon(o) {
     return ikon;
 }
 
-// A saját kör: a név első betűje a saját színeddel. A színt a js/settings/sajat-avatar.js frissíti
+// A saját kör: a profilképed, vagy ha nincs, a név első betűje a saját színeddel. A színt a js/settings/sajat-avatar.js frissíti
 // (.sajat-avatar), itt az utoljára látott kerül rá azonnal.
 function sajatAvatar(nev) {
     const kor = document.createElement('span');
@@ -150,6 +151,7 @@ function sajatAvatar(nev) {
         szinezes(kor, szin);
         kor.classList.add('sajat-szin');
     }
+    profilkepRa(kor, sajatProfilkepUrl());
     return kor;
 }
 

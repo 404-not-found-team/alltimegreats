@@ -9,16 +9,19 @@ export const UJDONSAGOK = [
             'Új, letisztult kinézet minden oldalon: sárga kiemelés, új betűtípus, keretek és kártyák nélkül',
             'Három téma: Világos, Sötét és Rendszer, amely a készüléked beállítását követi. A korábbi többi téma helyett a Sötétet kapod',
             'Javítva: a meghívó linkkel érkező, még be nem lépett vendég is látja, melyik csoportba hívták',
+            'A nevek mellett a Google-profilképek látszanak; akinek nincs, annál marad a kezdőbetű',
         ],
         en: [
             'A new, cleaner look on every page: yellow accents, a new typeface, no more frames and cards',
             'Three themes: Light, Dark and System, which follows your device. If you used one of the other themes, you now get Dark',
             'Fixed: guests arriving with an invite link see which group they were invited to before signing in',
+            'Google profile pictures now appear next to names; members without one keep their initial',
         ],
         de: [
             'Ein neues, klareres Aussehen auf jeder Seite: gelbe Akzente, neue Schrift, keine Rahmen und Karten mehr',
             'Drei Designs: Hell, Dunkel und System, das deinem Gerät folgt. Statt der anderen bisherigen Designs bekommst du Dunkel',
             'Behoben: Wer über einen Einladungslink kommt, sieht schon vor der Anmeldung, in welche Gruppe er eingeladen wurde',
+            'Neben den Namen erscheinen jetzt die Google-Profilbilder; wer keines hat, behält den Anfangsbuchstaben',
         ],
     },
     {

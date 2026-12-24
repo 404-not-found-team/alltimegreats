@@ -4,6 +4,7 @@
 // kiemelőszínű kör.
 import { getState, onChange } from '../hitelesites.js';
 import { client } from '../supabase-client.js';
+import { profilkepRa, sajatProfilkepUrl } from '../segedek/profilkep.js';
 import { szinezes } from '../segedek/szin-pottyok.js';
 
 const kulcs = (group, user) => `goats_sajat_szin:${group.id}:${user.id}`;
@@ -28,6 +29,7 @@ export function sajatSzinBeallit(szin) {
 }
 
 function frissites() {
+  document.querySelectorAll('.sajat-avatar').forEach(el => profilkepRa(el, sajatProfilkepUrl()));
   const { group, user } = getState();
   if (!group || !user) { szinez(null); return; }
   let mentett = null;

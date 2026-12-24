@@ -5,6 +5,7 @@ import { updateMyDisplayName } from '../../admin-muveletek.js';
 import { debounce } from '../../segedek/keslelteto.js';
 import { fokuszAllit } from '../../segedek/modal-fokusz.js';
 import { leiratkozas } from '../../settings/ertesitesek.js';
+import { profilkepRa, sajatProfilkepUrl } from '../../segedek/profilkep.js';
 import { ut } from '../../segedek/utvonal.js';
 
 export function initFiok() {
@@ -25,6 +26,7 @@ export function initFiok() {
     const s = getState();
     const nev = s.displayName || tr('no_name', 'Nincs név');
     get('pr-avatar').textContent = nev.charAt(0).toUpperCase();
+    profilkepRa(get('pr-avatar'), sajatProfilkepUrl());
     get('pr-nev').textContent = nev;
     get('pr-nev-ertek').textContent = nev;
     get('pr-adatok').textContent = [s.user?.email, s.group?.group_name].filter(Boolean).join(' · ');
