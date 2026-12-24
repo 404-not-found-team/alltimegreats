@@ -1,6 +1,6 @@
 // Cache verzió: minden éles kiadás után EMELD (pl. 'goats-v8'), hogy a felhasználók
 // eszközén a régi, lecserélt fájlok biztosan frissüljenek.
-const CACHE_NEV = 'goats-v257';
+const CACHE_NEV = 'goats-v258';
 
 // Az italok rétegképei (a ?v= verzióval együtt) külön, tartós tárba kerülnek: onnan azonnal jönnek,
 // nem kérjük le őket újra minden megnyitáskor, és a CACHE_NEV emelésekor sem törlődnek (az activate a
@@ -99,6 +99,7 @@ const KOZOS_JS = [
     'js/segedek/kep-tomorites.js',
     'js/segedek/keslelteto.js',
     'js/segedek/modal-fokusz.js',
+    'js/segedek/nativ-vissza.js',
     'js/segedek/nyelv.js',
     'js/segedek/oldal-orzo.js',
     'js/segedek/oldalak.js',

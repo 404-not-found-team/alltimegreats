@@ -34,7 +34,18 @@
     }
 
     const valasztott = () => (NYELVEK.includes(olvas(TAROLO_NYELV)) ? olvas(TAROLO_NYELV) : null);
-    let aktualis = valasztott() || eszkozNyelve();
+
+    // A címben kért nyelv (?nyelv=de): a natív app így nyitja meg az Újdonságokat és a jogi oldalakat a saját
+    // nyelvén. Csak ebben a böngészőfülben érvényes, a weben elmentett választást nem írja felül.
+    function kertNyelv() {
+        const cimbol = new URLSearchParams(location.search).get('nyelv');
+        try {
+            if (NYELVEK.includes(cimbol)) sessionStorage.setItem(TAROLO_NYELV, cimbol);
+            const mentett = sessionStorage.getItem(TAROLO_NYELV);
+            return NYELVEK.includes(mentett) ? mentett : null;
+        } catch { return NYELVEK.includes(cimbol) ? cimbol : null; }
+    }
+    let aktualis = kertNyelv() || valasztott() || eszkozNyelve();
     let forditasok = null;
     const figyelok = [];
 
@@ -117,7 +128,10 @@
         if (!NYELVEK.includes(kod)) return;
         const elozo = aktualis;
         aktualis = kod;
-        if (mentes) ir(TAROLO_NYELV, kod);
+        if (mentes) {
+            ir(TAROLO_NYELV, kod);
+            try { sessionStorage.removeItem(TAROLO_NYELV); } catch { /* privát mód */ }
+        }
         forditasok = tarolt(kod) || forditasok;
         alkalmaz();
         try {
