@@ -1146,5 +1146,7 @@
     "tst_q3_d": "Schüttle dein Handy in der App oder schreib an <a href=\"mailto:hello@alltimegreats.me\">hello@alltimegreats.me</a>.",
     "tst_q4_t": "Ich habe ein iPhone",
     "tst_q4_d": "Für den Test brauchst du ein Android-Handy. Im Browser kannst du die App trotzdem nutzen: <a href=\"https://alltimegreats.me/\">alltimegreats.me</a>",
-    "tst_lang": "Sprache"
+    "tst_lang": "Sprache",
+    "edit_suggestion": "Vorschlag bearbeiten",
+    "save_and_approve": "Speichern und freigeben"
 }

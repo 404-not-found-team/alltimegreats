@@ -11,7 +11,7 @@ import { frissitsRadVar, gyorsErtekelesBekotese, nyisdGyorsErtekeles, zardGyorsE
 import { addItalKartyaToUI, epitForrasDobozok, epitTierek, forrasKontener, rendezKartyakatContainerben, tierKontener, zardSzintAblakot } from './ranglista-kartyak.js';
 import { frissitsItalLapot, italLapBekotese, lapGombokTiltasa, mutasdEredmenyt, zardItalErtekelesModal } from './ital-lap.js';
 import { szinekBeallit } from '../tartozasok/tartozasok-tagok.js';
-import { epitFormaValaszto, epitKategoriaValaszto, epitKiszerelesValaszto, kategoriaValtozasCheck, kategoriaValtozott, kepElonezetFrissit, masodikSzinValtozott, mentUjItal, nyisdSzerkesztesModal, nyisdUjItalModal, ujHozzavaloSor, valtsModot, zardUjItalModal } from './ranglista-urlap.js';
+import { epitFormaValaszto, epitKategoriaValaszto, epitKiszerelesValaszto, kategoriaValtozasCheck, kategoriaValtozott, kepElonezetFrissit, masodikSzinValtozott, markaValtozott, mentUjItal, nevValtozott, nyisdSzerkesztesModal, nyisdUjItalModal, ujHozzavaloSor, valtsModot, zardUjItalModal } from './ranglista-urlap.js';
 
 // Ital ranglista (ranglista.html).
 // Adatok: ital.katalogus (katalógus), ital.kategoriak (fő- és alkategóriák, lásd
@@ -215,7 +215,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Szűrő ablak: a × és a Kész gomb (a háttér és az Esc a közös goatsAblak.nyit-ból jön)
     document.querySelectorAll('#szuro-modal .szuro-bezar').forEach(g => g.addEventListener('click', zardSzuroModal));
-    document.getElementById('uj-ital-nev')?.addEventListener('input', kepElonezetFrissit);
+    document.getElementById('uj-ital-nev')?.addEventListener('input', nevValtozott);
 });
 
 window.addEventListener('DOMContentLoaded', inicializalas);
@@ -225,5 +225,5 @@ window.addEventListener('DOMContentLoaded', inicializalas);
 // data-bevitel attribútumai (js/segedek/html-esemenyek.js) viszont a window-on keresik őket.
 Object.assign(window, {
     nyisdSzuroModal, nyisdGyorsErtekeles, zardGyorsErtekeles, nyisdUjItalModal, zardUjItalModal, nyisdSzerkesztesModal, zardItalErtekelesModal, zardSzintAblakot, kategoriatValaszt,
-    kategoriaValtozasCheck, kategoriaValtozott, kepElonezetFrissit, masodikSzinValtozott, valtsModot, ujHozzavaloSor, mentUjItal,
+    kategoriaValtozasCheck, kategoriaValtozott, kepElonezetFrissit, masodikSzinValtozott, valtsModot, ujHozzavaloSor, mentUjItal, markaValtozott,
 });

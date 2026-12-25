@@ -1146,5 +1146,7 @@
     "tst_q3_d": "Shake your phone in the app, or write to <a href=\"mailto:hello@alltimegreats.me\">hello@alltimegreats.me</a>.",
     "tst_q4_t": "I have an iPhone",
     "tst_q4_d": "The test needs an Android phone. You can still use the app in your browser: <a href=\"https://alltimegreats.me/\">alltimegreats.me</a>",
-    "tst_lang": "Language"
+    "tst_lang": "Language",
+    "edit_suggestion": "Edit suggestion",
+    "save_and_approve": "Save and approve"
 }

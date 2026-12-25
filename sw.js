@@ -1,6 +1,6 @@
 // Cache verzió: minden éles kiadás után EMELD (pl. 'goats-v8'), hogy a felhasználók
 // eszközén a régi, lecserélt fájlok biztosan frissüljenek.
-const CACHE_NEV = 'goats-v266';
+const CACHE_NEV = 'goats-v267';
 
 // Az italok rétegképei (a ?v= verzióval együtt) külön, tartós tárba kerülnek: onnan azonnal jönnek,
 // nem kérjük le őket újra minden megnyitáskor, és a CACHE_NEV emelésekor sem törlődnek (az activate a
@@ -248,6 +248,7 @@ const ADMIN = [
     'js/pages/developer/developer.js',
     'js/pages/developer/developer-adat.js',
     'js/pages/developer/developer-javaslatok.js',
+    'js/pages/developer/developer-ital-urlap.js',
     'js/pages/developer/developer-jelentesek.js',
     'js/pages/developer/developer-kategoriak.js',
     'js/pages/developer/developer-statisztika.js',

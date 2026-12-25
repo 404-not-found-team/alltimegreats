@@ -349,6 +349,13 @@
     max-width: 560px;
 }
 
+/* „Mentés és jóváhagyás” a javaslat űrlapja alján (developer oldal) */
+.uj-ital-jovahagyas .developer-gomb {
+    width: 100%;
+    min-height: 48px;
+    margin-top: 16px;
+}
+
 /* a lenyíló sor értéke is jobbra, mint a többi mezőé ebben az ablakban */
 .uj-ital-ablak .ablak-lenyilo-gomb .ablak-sor-szoveg {
     text-align: right;
