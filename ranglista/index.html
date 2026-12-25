@@ -205,6 +205,8 @@
                     <!-- Alapadatok: név, fajta, alkoholfok (alkoholmentesnél rejtve), kiszerelés (ha a fajtánál van) -->
                     <div class="ablak-csoport">
                         <label class="ablak-sor"><span class="ablak-cimke" data-i18n="name">Név</span><input type="text" id="uj-ital-nev" class="ablak-mezo jobbra" maxlength="80" autocomplete="off" data-i18n-attr="placeholder:drink_name" placeholder="Ital neve" /></label>
+                        <!-- Márka: csak szerkesztéskor (developer); új italnál a névből ismeri fel -->
+                        <label id="marka-group" class="ablak-sor" hidden><span class="ablak-cimke" data-i18n="brand">Márka</span><input type="text" id="uj-ital-marka" class="ablak-mezo jobbra" maxlength="40" autocomplete="off" data-bevitel="markaValtozott" /></label>
                         <label class="ablak-sor"><span class="ablak-cimke" data-i18n="drink_type">Ital Fajta</span>
                             <select id="uj-ital-kategoria" class="ablak-mezo jobbra" data-valtozas="kategoriaValtozott">
                                 <!-- a lehetőségeket a ranglista.js tölti fel a public.ital_kategoriak táblából -->
@@ -277,6 +279,12 @@
 
                         <button type="button" class="gomb-uj-hozzavalo" data-katt="ujHozzavaloSor"
                             data-i18n="new_indgridients">+ Új hozzávaló</button>
+                    </div>
+
+                    <!-- Csak a developer oldalon, jóváhagyásra váró javaslatnál (nyisdItalSzerkesztot) -->
+                    <div id="uj-ital-jovahagyas-resz" class="uj-ital-jovahagyas" hidden>
+                        <button type="button" id="uj-ital-jovahagyas-gomb" class="developer-gomb" data-katt="mentUjItal"
+                            data-arg="jovahagyas" data-i18n="save_and_approve">Mentés és jóváhagyás</button>
                     </div>
                 </div>
             </div>

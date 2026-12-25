@@ -4,6 +4,7 @@
 import { client } from '../../supabase-client.js';
 import { hibaVan } from '../../supabase_hibakezeles.js';
 import { torolCsoportKepei } from '../../segedek/csoport-kepek.js';
+import { ITAL_MEZOK } from '../ranglista/ranglista-adat.js';
 
 // Naplózás után a Supabase-válasz { data, error } része változatlanul
 function eredmeny({ data, error }, muvelet) {
@@ -32,7 +33,7 @@ export async function italJavaslatokLekerese() {
 // { italok, receptek } (hibánál üres tömbök)
 export async function italJavaslatReszletei(azonositok) {
     const [italRes, receptRes] = await Promise.all([
-        client.schema('ital').from('katalogus').select('id, kategoria_id, alkohol_fok, kiszereles, recept_mod').in('id', azonositok),
+        client.schema('ital').from('katalogus').select(ITAL_MEZOK).in('id', azonositok),
         client.schema('ital').from('osszetevok').select('ital_id, sorrend, nev, mennyiseg, egyseg').in('ital_id', azonositok).order('sorrend'),
     ]);
     hibaVan(italRes.error, 'a javaslatok részleteinek betöltésekor');
@@ -43,11 +44,6 @@ export async function italJavaslatReszletei(azonositok) {
 // Jóváhagyás vagy elutasítás (rpc: 'approve_drink' / 'reject_drink' stb.)
 export async function italJavaslatDontes(rpc, italId) {
     return eredmeny(await client.rpc(rpc, { drink_id: italId }), `a(z) ${rpc} hívásakor`);
-}
-
-// Jóváhagyás előtti javítás: a javasolt ital neve és márkája
-export async function italSzerkesztese(id, valtozas) {
-    return eredmeny(await client.schema('ital').from('katalogus').update(valtozas).eq('id', id), 'az ital mentésekor');
 }
 
 // A katalógus (jóváhagyott italok) és italonként a szavazatok / csoportok száma:

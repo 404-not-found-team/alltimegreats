@@ -115,6 +115,24 @@ function mintaValtozott() {
     kepElonezetFrissit();
 }
 
+// Névváltoztatáskor a felismert márka is követi a nevet, amíg a developer kézzel át nem írta a mezőt
+let markaKezi = false;
+export function nevValtozott() {
+    const mezo = document.getElementById('uj-ital-marka');
+    const felismert = window.italKep.markaNevbol(document.getElementById('uj-ital-nev').value);
+    if (felismert && !markaKezi) mezo.value = felismert;
+    kepElonezetFrissit();
+}
+export function markaValtozott() {
+    markaKezi = true;
+}
+
+// A márka az adatbázisban kód (kisbetű, szám, kötőjel): "Jack Daniel's" -> "jack-daniels"
+function markaKod(szoveg) {
+    return szoveg.normalize('NFD').replace(/[\u0300-\u036f'’]/g, '').toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || null;
+}
+
 // Az űrlapon most beállított színek (a 2. csak bekapcsolva, a 3. csak mintával)
 function aktualisSzinek() {
     const ertek = (n) => document.getElementById(`uj-ital-szin-${n}`)?.value || null;
@@ -225,6 +243,9 @@ export function zardUjItalModal() {
     document.getElementById('szin-3-hely').hidden = true;
     document.getElementById('hozzavalok-lista').replaceChildren();
     allapot.szerkesztettItalId = null;
+    mentesUtan = null;
+    document.getElementById('marka-group').hidden = true;
+    document.getElementById('uj-ital-jovahagyas-resz').hidden = true;
     document.getElementById('uj-ital-modal-cim').textContent = tr('new_drink', 'Új ital');
     document.getElementById('uj-ital-mentes-gomb').textContent = tr('add', 'Hozzáadás');
 }
@@ -396,19 +417,26 @@ function hozzavalokUrlapbol() {
 // A recept mentése és a helyi gyorsítótár (osszetevokItalonkent) frissítése.
 // Szerkesztéskor a régi hozzávalók előbb törlődnek.
 async function receptMentes(italId, hozzavalok, szerkesztes) {
-    if (!szerkesztes && hozzavalok.length === 0) return;
+    if (!szerkesztes && hozzavalok.length === 0) return true;
     const rendben = await receptMentese(italId, hozzavalok, szerkesztes);
     if (!rendben) {
         goatsAblak.toast(tr('err_ingredients_save', 'Az ital elmentve, de a hozzávalók mentése nem sikerült.'), 'hiba');
-        return;
+        return false;
     }
     if (hozzavalok.length > 0) osszetevokItalonkent.set(italId, hozzavalok);
     else osszetevokItalonkent.delete(italId);
+    return true;
+}
+
+// Mentés közben ne lehessen kétszer megnyomni
+function mentesGombokTiltasa(tilt) {
+    ['uj-ital-mentes-gomb', 'uj-ital-jovahagyas-gomb'].forEach(id => { document.getElementById(id).disabled = tilt; });
 }
 
 // Az "Új ital" ablak Hozzáadás / Mentés gombja: új italnál javaslatot ment (jóváhagyásig csak a
-// javasló és a csoportja látja), szerkesztéskor (developer) a meglévő italt módosítja
-export async function mentUjItal() {
+// javasló és a csoportja látja), szerkesztéskor (developer) a meglévő italt módosítja.
+// jovahagyas: a „Mentés és jóváhagyás” gomb adja át (developer oldal), a mentesUtan kapja meg
+export async function mentUjItal(jovahagyas = false) {
     const nev = document.getElementById('uj-ital-nev').value.trim();
     const fo = valasztottFoKategoria();
     const szazalek = document.getElementById('uj-ital-szazalek').value.trim();
@@ -425,7 +453,9 @@ export async function mentUjItal() {
     // Ami új italnál és szerkesztésnél is ugyanígy mentődik
     const italAdat = {
         nev,
-        marka: window.italKep ? window.italKep.markaNevbol(nev) : null,
+        marka: document.getElementById('marka-group').hidden
+            ? window.italKep.markaNevbol(nev)
+            : markaKod(document.getElementById('uj-ital-marka').value),
         kategoria_id: fo.id,
         alkohol_fok: fo.alkoholos ? (szazalek ? parseFloat(szazalek) : null) : 0,
         kiszereles: fo.kiszereles ? (document.getElementById('uj-ital-kiszereles')?.value || null) : null,
@@ -434,7 +464,9 @@ export async function mentUjItal() {
     };
     const hozzavalok = fo.recept ? hozzavalokUrlapbol() : [];
     const szerkesztettId = allapot.szerkesztettItalId;
+    const utana = mentesUtan;
 
+    mentesGombokTiltasa(true);
     const { data, error } = szerkesztettId
         ? await italModositasa(szerkesztettId, italAdat)
         : await ujItalMentese({
@@ -443,27 +475,50 @@ export async function mentUjItal() {
             javasolta_id: window.goatsAuth?.getState()?.user?.id || null,
         });
     if (error) {
+        mentesGombokTiltasa(false);
         goatsAblak.toast(tr('err_saving_msg', 'Hiba történt a mentéskor: {msg}', { msg: error.message }), 'hiba');
         return;
     }
 
-    await receptMentes(data.id, hozzavalok, !!szerkesztettId);
+    const receptRendben = await receptMentes(data.id, hozzavalok, !!szerkesztettId);
+    mentesGombokTiltasa(false);
 
+    if (utana) {
+        zardUjItalModal();
+        // hiányos recepttel nem hagyjuk jóvá
+        await utana(data, jovahagyas && receptRendben);
+        return;
+    }
     if (szerkesztettId) frissitsItalKartyaDOM(data.id, data);
     else addItalKartyaToUI(data);
     alkalmazSzurot();
     zardUjItalModal();
 }
 
-// ---------- Szerkesztés (developer): a kinagyított ital adatainak módosítása ----------
+// ---------- Szerkesztés (developer) ----------
 
+// A ranglistán a kinagyított ital adatainak módosítása
 export function nyisdSzerkesztesModal() {
     if (!allapot.aktivItalAdat || !window.goatsAuth?.isDeveloper?.()) return;
     const ital = allapot.aktivItalAdat;
-    allapot.szerkesztettItalId = ital.id;
     zardItalErtekelesModal();
+    nyisdItalSzerkesztot(ital, osszetevokItalonkent.get(ital.id) || []);
+}
 
-    document.getElementById('uj-ital-modal-cim').textContent = tr('edit_drink', 'Ital szerkesztése');
+// Az űrlap megnyitása egy meglévő ital adataival. javaslatMentve(ital, jovahagyas): a developer oldal adja meg
+// a jóváhagyásra váró javaslatoknál; ilyenkor „Mentés és jóváhagyás” gomb is van, és mentés után ez fut le.
+let mentesUtan = null;
+export function nyisdItalSzerkesztot(ital, recept, javaslatMentve = null) {
+    allapot.szerkesztettItalId = ital.id;
+    mentesUtan = javaslatMentve;
+
+    document.getElementById('uj-ital-modal-cim').textContent = javaslatMentve
+        ? tr('edit_suggestion', 'Javaslat szerkesztése')
+        : tr('edit_drink', 'Ital szerkesztése');
+    document.getElementById('uj-ital-jovahagyas-resz').hidden = !javaslatMentve;
+    document.getElementById('marka-group').hidden = false;
+    document.getElementById('uj-ital-marka').value = ital.marka || '';
+    markaKezi = false;
     document.getElementById('uj-ital-mentes-gomb').textContent = tr('save', 'Mentés');
 
     document.getElementById('uj-ital-nev').value = ital.nev || '';
@@ -475,7 +530,6 @@ export function nyisdSzerkesztesModal() {
     modGombokBeallit(ital.recept_mod === 'pontos' ? 'pontos' : 'arany');
 
     document.getElementById('hozzavalok-lista').replaceChildren();
-    const recept = osszetevokItalonkent.get(ital.id) || [];
     recept.forEach(r => ujHozzavaloSor(r.mennyiseg ?? '', r.egyseg || 'dl', r.nev || ''));
 
     // Beállítja a láthatóságokat (alkoholfok/kiszerelés/recept-rész), és ha recept-es kategória,

@@ -16,8 +16,9 @@
         return [/^-?\d+$/.test(ertek) ? Number(ertek) : ertek];
     }
 
-    Object.entries(ESEMENYEK).forEach(([kulcs, esemeny]) => {
-        document.querySelectorAll(`[data-${kulcs}]`).forEach(elem => {
+    // gyoker: a később beszúrt HTML is beköthető (window.htmlEsemenyek)
+    const bekot = (gyoker) => Object.entries(ESEMENYEK).forEach(([kulcs, esemeny]) => {
+        gyoker.querySelectorAll(`[data-${kulcs}]`).forEach(elem => {
             const nev = elem.getAttribute(`data-${kulcs}`);
             elem.addEventListener(esemeny, () => {
                 const fn = window[nev];
@@ -26,4 +27,6 @@
             });
         });
     });
+    window.htmlEsemenyek = bekot;
+    bekot(document);
 })();

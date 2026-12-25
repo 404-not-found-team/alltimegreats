@@ -1,12 +1,14 @@
 // Developer oldal, Javaslatok fül: két alfül (Italok / Hány napja). Mindkettőben fent a jóváhagyásra várók,
 // alatta a már jóváhagyottak:
-// - Italok: javaslatok (Jóváhagy / Szerkeszt: név és márka / Elutasít), alatta a katalógus kereséssel és
+// - Italok: javaslatok (Jóváhagy / Szerkeszt: a Ranglista űrlapja / Elutasít), alatta a katalógus kereséssel és
 //   törléssel (developer_ital_torlese: a szavazatok, a recept és a ranglista-helyek is törlődnek).
 // - Hány napja: sablonjavaslatok fordítással, alatta a jóváhagyott sablonok (ceruza: nevek javítása,
 //   kuka: törlés a belőle készült számlálókkal együtt, developer_hn_sablon_torlese).
 // Csak developernek (az adatbázisban: developer): az developer.js a jogosultság-ellenőrzés után tölti be, és
 // minden RPC a szerveren is ellenőrzi a szerepkört. Az adatbázis-hívások az developer-adat.js-ben vannak.
 import * as adat from './developer-adat.js';
+import { italUrlap } from './developer-ital-urlap.js';
+import { nyisdItalSzerkesztot } from '../ranglista/ranglista-urlap.js';
 
 const $ = (id) => document.getElementById(id);
 const K = () => window.italKategoriak;
@@ -121,7 +123,8 @@ function javaslatSor(javaslat, ital, recept) {
     const jovahagy = gomb(tr('approve', 'Jóváhagy'));
     jovahagy.addEventListener('click', () => dontes('approve_drink', javaslat, tr('drink_approved', '{name}: jóváhagyva, bekerült a katalógusba.', { name: javaslat.nev }), gombok));
     const szerkeszt = gomb(tr('edit', 'Szerkesztés'), 'masodlagos');
-    szerkeszt.addEventListener('click', () => li.replaceWith(javaslatSzerkesztoSor(javaslat, li)));
+    szerkeszt.disabled = !ital; // a részletek nélkül üres űrlap írná felül az italt
+    szerkeszt.addEventListener('click', () => javaslatSzerkesztese(ital, recept, gombok));
     const elutasit = gomb(tr('reject', 'Elutasít'), 'veszelyes');
     elutasit.addEventListener('click', async () => {
         if (!await goatsAblak.megerosites(tr('confirm_reject_drink', 'Biztosan elutasítod és törlöd ezt az italt: „{name}”? Ez nem vonható vissza.', { name: javaslat.nev }), { gomb: tr('reject', 'Elutasít'), veszely: true })) return;
@@ -133,33 +136,19 @@ function javaslatSor(javaslat, ital, recept) {
     return li;
 }
 
-// Jóváhagyás előtti javítás: név és márka (elgépelésnél nem kell elutasítani)
-function javaslatSzerkesztoSor(javaslat, eredetiSor) {
-    const li = ujElem('li', 'developer-sor developer-javaslat szerkesztes');
-    const nev = bemenet(javaslat.nev, tr('name', 'Név'), 60);
-    const marka = bemenet(javaslat.marka, tr('brand', 'Márka'), 40);
-    const mezok = ujElem('div', 'developer-mezok');
-    mezok.append(nev, marka);
-
-    const gombok = ujElem('div', 'developer-sor-gombok');
-    const ment = gomb(tr('save', 'Mentés'));
-    ment.addEventListener('click', async () => {
-        const ujNev = nev.value.trim();
-        if (!ujNev) return allapot(tr('err_name_required', 'Add meg a nevét.'), 'hiba');
-        ment.disabled = true;
-        const { error } = await adat.italSzerkesztese(javaslat.id, { nev: ujNev, marka: marka.value.trim() || null });
-        ment.disabled = false;
-        if (error) return allapot(tr('err_save_msg', 'A mentés nem sikerült: {msg}', { msg: error.message }), 'hiba');
-        allapot(tr('saved_x', '{name}: mentve.', { name: ujNev }), 'ok');
+// Jóváhagyás előtti javítás a Ranglista ital-űrlapján (minden adat); a kész ital mentés után egyből jóvá is hagyható
+async function javaslatSzerkesztese(ital, recept, gombok) {
+    try {
+        await italUrlap();
+    } catch (err) {
+        console.error('Az ital-űrlap betöltése nem sikerült:', err);
+        return allapot(tr('err_operation', 'Hiba a művelet során.'), 'hiba');
+    }
+    nyisdItalSzerkesztot(ital, recept || [], async (mentett, jovahagyas) => {
+        if (jovahagyas) return dontes('approve_drink', mentett, tr('drink_approved', '{name}: jóváhagyva, bekerült a katalógusba.', { name: mentett.nev }), gombok);
+        allapot(tr('saved_x', '{name}: mentve.', { name: mentett.nev }), 'ok');
         await javaslatBetoltes();
     });
-    const megse = gomb(tr('cancel', 'Mégse'), 'masodlagos');
-    megse.addEventListener('click', () => li.replaceWith(eredetiSor));
-    gombok.append(ment, megse);
-
-    li.append(mezok, gombok);
-    setTimeout(() => nev.focus(), 0);
-    return li;
 }
 
 async function dontes(rpc, javaslat, siker, gombok) {

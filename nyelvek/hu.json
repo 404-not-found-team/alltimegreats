@@ -1131,5 +1131,7 @@
     "tst_q3_d": "Rázd meg a telefont az appban, vagy írj a <a href=\"mailto:hello@alltimegreats.me\">hello@alltimegreats.me</a> címre.",
     "tst_q4_t": "iPhone-om van",
     "tst_q4_d": "A teszthez androidos telefon kell. Az appot böngészőből így is használhatod: <a href=\"https://alltimegreats.me/\">alltimegreats.me</a>",
-    "tst_lang": "Nyelv"
+    "tst_lang": "Nyelv",
+    "edit_suggestion": "Javaslat szerkesztése",
+    "save_and_approve": "Mentés és jóváhagyás"
 }
